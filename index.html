@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v63'; // change the version here only
+<script>const GAME_VERSION='v65'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -305,7 +305,7 @@ const walls=['#c8745a','#e0c9a0','#9fb7c6','#d8d4cc','#b58f78'].map(c=>new THREE
 scene.add(car);const pad_=new THREE.Group();scene.add(pad_);
 {const f=new THREE.Mesh(new THREE.PlaneGeometry(400,400),mat('#565b63'));f.rotation.x=-Math.PI/2;f.position.y=-.1;pad_.add(f);for(let x=-30;x<=30;x+=3)for(const z of[-14,14])box(.12,.02,5,'#e8e8e4',x,-.06,z,pad_)}
 let want=[],world,roads=[],blds=[],nodes={},labels=[],raw,route=[],routeLine,origin;
-let car_={x:0,z:0,h:0,v:0},view=0,R0=350;
+let car_={x:0,z:0,h:0,v:0},view=0,R0=500;
 const DRIVE=/^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|living_street|track|busway|road)(_link)?$/;
 const WIDTH={motorway:12,trunk:12,primary:12,secondary:10,tertiary:9,residential:7,unclassified:7,living_street:6,service:4,track:3.5,busway:4,road:7};
 
@@ -1275,9 +1275,9 @@ setInterval(()=>{const i=Math.round((((-car_.h*180/Math.PI)%360+360)%360)/45)%8;
 const here=()=>[origin[0]+car_.z/110540,origin[1]-car_.x/(111320*Math.cos(origin[0]*Math.PI/180))];
 let busy=false;
 setInterval(async()=>{if(window.paused||busy||!origin||!grow&&!playing())return;
- const k_=Math.cos(origin[0]*Math.PI/180)*111320,lead=grow?0:150,[y0,x0]=here(),snap=v=>+(Math.round(v/.001)*.001).toFixed(3);
+ const k_=Math.cos(origin[0]*Math.PI/180)*111320,lead=grow?0:200,[y0,x0]=here(),snap=v=>+(Math.round(v/.001)*.001).toFixed(3);
  const tLat=snap(y0+Math.cos(car_.h)*lead/110540),tLon=snap(x0-Math.sin(car_.h)*lead/k_);
- if(!grow&&Math.hypot((tLat-origin[0])*110540,(tLon-origin[1])*k_)<180)return;busy=true;
+ if(!grow&&Math.hypot((tLat-origin[0])*110540,(tLon-origin[1])*k_)<450)return;busy=true;
  const from=origin,lat=tLat,lon=tLon,q=`[out:json][timeout:25];(way[highway](around:${R0},${lat},${lon});way[building](around:${R0},${lat},${lon}););out body geom;`;
  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'])try{
   const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!res.ok)continue;
@@ -1338,9 +1338,9 @@ const leafTex=(()=>{const c=document.createElement('canvas');c.width=c.height=10
   g.fillStyle=`hsl(${88+Math.random()*30},${42+Math.random()*20}%,${16+(1-y/1024)*30+Math.random()*10}%)`;g.beginPath();g.ellipse(x,y,17,8,Math.random()*3.14,0,6.283);g.fill()}
  const t=new THREE.CanvasTexture(c);t.anisotropy=aniso;return t})();
 const leafMat=new THREE.MeshBasicMaterial({map:leafTex,alphaTest:.5,side:2});
-const label=name=>{const c=document.createElement('canvas'),g=c.getContext('2d'),f='700 190px system-ui';g.font=f;c.width=Math.ceil(g.measureText(name).width)+40;c.height=256;
+const signCache={};const label=name=>{const hit=signCache[name];if(hit)return{w:hit.w,m:new THREE.MeshBasicMaterial({map:hit.t,transparent:true,depthWrite:false,fog:false})};const c=document.createElement('canvas'),g=c.getContext('2d'),f='700 190px system-ui';g.font=f;c.width=Math.ceil(g.measureText(name).width)+40;c.height=256;
  g.font=f;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=18;g.strokeStyle='#14181d';g.fillStyle='#fff';g.strokeText(name,20,134);g.fillText(name,20,134);
- const t=new THREE.CanvasTexture(c);t.anisotropy=aniso;return{w:c.width/256*2.6,m:new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false})}};
+ const t=new THREE.CanvasTexture(c);t.anisotropy=aniso;signCache[name]={w:c.width/256*2.6,t};return{w:c.width/256*2.6,m:new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false})}};
 build=d=>{base(d);
  const balls=world.children.find(o=>o.isInstancedMesh&&o.geometry.type=='IcosahedronGeometry');
  if(balls){balls.visible=false;const m=new THREE.Matrix4(),v=new THREE.Vector3(),o=new THREE.Object3D();
@@ -2230,7 +2230,7 @@ function clearView(used,W,H,place,free,take){
  const info=$q('#info');if(info)info.style.setProperty('max-width',Math.min(260*tsScale(),W*.4)+'px','important');
  ['#map','#spd','#info','#comp','#wxl','#coinhud','#mis'].forEach(low);
  return true}
-setInterval(layout,200);addEventListener('resize',layout);addEventListener('click',()=>setTimeout(layout,0));}
+setInterval(layout,1000);addEventListener('resize',layout);addEventListener('click',()=>setTimeout(layout,0));}
 document.head.insertAdjacentHTML('beforeend','<style>body:has(#qm:not([hidden])) :is(#eye,#cal,#fill,#ahead){visibility:hidden!important}</style>');
 </script>
 <style>
