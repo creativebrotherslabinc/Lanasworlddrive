@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v68'; // change the version here only
+<script>const GAME_VERSION='v69'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -1277,19 +1277,11 @@ let busy=false;
 setInterval(async()=>{if(window.paused||busy||!origin||!grow&&!playing())return;
  const k_=Math.cos(origin[0]*Math.PI/180)*111320,lead=grow?0:200,[y0,x0]=here(),snap=v=>+(Math.round(v/.001)*.001).toFixed(3);
  const tLat=snap(y0+Math.cos(car_.h)*lead/110540),tLon=snap(x0-Math.sin(car_.h)*lead/k_);
- if(!grow&&Math.hypot((tLat-origin[0])*110540,(tLon-origin[1])*k_)<220)return;busy=true;
+ if(!grow&&Math.hypot((tLat-origin[0])*110540,(tLon-origin[1])*k_)<(Math.abs(car_.v)<1.5?220:450))return;busy=true;
  const from=origin,lat=tLat,lon=tLon,q=`[out:json][timeout:25];(way[highway](around:${R0},${lat},${lon});way[building](around:${R0},${lat},${lon}););out body geom;`;
  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'])try{
   const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!res.ok)continue;
   const d=await res.json();if(origin!==from)break;
-  if(lead){let still=0;while(origin===from){
-   still=Math.abs(car_.v)<1.5?still+1:0;
-   const[y,x]=here(),ahead=Math.hypot((y+Math.cos(car_.h)*lead/110540-from[0])*110540,(x-Math.sin(car_.h)*lead/k_-from[1])*k_);
-   if(still>=3||window.paused||!playing()||ahead>=450)break;
-   await new Promise(r=>setTimeout(r,200))}
-   if(origin!==from)break;
-   /* you went another way while it waited: fetch a better one */
-   const[y,x]=here();if(Math.hypot((y-lat)*110540,(x-lon)*k_)>400)break}
   const[cLat,cLon]=here(),{h,v}=car_,gear=document.querySelector('#gears [aria-pressed=true]')?.dataset.g;
   d.center=[lat,lon];d.r=R0;d.lht=lht;grow=false;build(d);
   const x=-(cLon-lon)*111320*Math.cos(lat*Math.PI/180),z=(cLat-lat)*110540;
