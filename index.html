@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v66'; // change the version here only
+<script>const GAME_VERSION='v67'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -3021,22 +3021,27 @@ resolveWx=(...a)=>{const k=['season','weather','time'].map(i=>$(i).value).join()
 <script>
 /* block streaming: download 500 m tiles ahead, build them in 250 m blocks, a little per frame */
 {const TILE=500,BLOCK=250;let home,seen,tiles,blocks,queue,loading=false,wait=0;const saved=new Map();
-const reset=()=>{home=world;seen=new Set([...roads,...blds].map(o=>o.id));tiles=new Set();blocks=new Map();queue=[];saved.clear()};
+const mid=(a,b)=>Math.round((a.x+b.x)/4)+','+Math.round((a.z+b.z)/4);
+const reset=()=>{home=world;seen=new Set();for(const r of roads)for(let i=1;i<r.p.length;i++)seen.add(mid(r.p[i-1],r.p[i]));tiles=new Set();blocks=new Map();queue=[];saved.clear()};
 const dist=(x,z)=>Math.hypot(x-car_.x,z-car_.z);
 async function fetchTile(ix,iz,key){loading=true;const at=world,[lat,lon]=origin,kx=111320*Math.cos(lat*Math.PI/180);
- const box=[lat+iz*TILE/110540,lon-(ix+1)*TILE/kx,lat+(iz+1)*TILE/110540,lon-ix*TILE/kx].map(v=>v.toFixed(5)).join();
  let els=saved.get(key);
- for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter']){if(els)break;
-  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(`[out:json][timeout:25];(way[highway](${box});way[building](${box}););out body geom;`),signal:AbortSignal.timeout(30000)});if(r.ok)els=(await r.json()).elements}catch(e){console.warn(e)}}
+ if(!els)try{els=await roadData(lat+(iz+.5)*TILE/110540,lon-(ix+.5)*TILE/kx,360)}catch(e){console.warn(e)}
  loading=false;if(at!==world)return;if(!els){wait=Date.now()+8000;return}
  saved.set(key,els);if(saved.size>16)saved.delete(saved.keys().next().value);tiles.add(key);
  const jobs={};
- for(const e of els){if(!e.geometry||seen.has(e.id))continue;seen.add(e.id);const p=e.geometry.map(g=>({x:-(g.lon-lon)*kx,z:(g.lat-lat)*110540}));
-  const k=Math.floor(p[0].x/BLOCK)+','+Math.floor(p[0].z/BLOCK);(jobs[k]||(jobs[k]=[])).push({e,p})}
+  const put=(e,p,keys)=>{const k=Math.floor(p[0].x/BLOCK)+','+Math.floor(p[0].z/BLOCK);(jobs[k]||(jobs[k]=[])).push({e,p,keys})};
+ for(const e of els){if(!e.geometry)continue;const p=e.geometry.map(g=>({x:-(g.lon-lon)*kx,z:(g.lat-lat)*110540}));
+  if(e.tags.building){const key='b'+e.id;if(!seen.has(key)){seen.add(key);put(e,p,[key])}continue}
+  if(!e.tags.highway)continue;
+  /* keep only the stretches of road not drawn yet */
+  let from=0,keys=[];const flush=to=>{if(keys.length)put({...e,nodes:e.nodes.slice(from,to)},p.slice(from,to),keys);keys=[]};
+  for(let i=1;i<p.length;i++){const key=mid(p[i-1],p[i]);if(seen.has(key)){flush(i);from=i}else{seen.add(key);keys.push(key)}}
+  flush(p.length)}
  for(const k in jobs)queue.push({items:jobs[k],i:0,tri:[],b:[],roads:[],blds:[],names:[],g:new THREE.Group(),x:jobs[k][0].p[0].x,z:jobs[k][0].p[0].z});
  queue.sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))}
-function addRoad(job,{e,p}){const t=e.tags||{},w=parseFloat(t.width)||(t.lanes?t.lanes*3.3:WIDTH[t.highway.replace('_link','')])||6,y=.05+w*.002;
- const one=['yes','1','true'].includes(t.oneway)||t.junction=='roundabout'||t.highway=='motorway'?1:t.oneway=='-1'?-1:0,open=!/^(no|private)$/.test(t.access||''),r={p,w,t,one,id:e.id};
+function addRoad(job,{e,p,keys}){const t=e.tags||{},w=parseFloat(t.width)||(t.lanes?t.lanes*3.3:WIDTH[t.highway.replace('_link','')])||6,y=.05+w*.002;
+ const one=['yes','1','true'].includes(t.oneway)||t.junction=='roundabout'||t.highway=='motorway'?1:t.oneway=='-1'?-1:0,open=!/^(no|private)$/.test(t.access||''),r={p,w,t,one,id:e.id,keys};
  roads.push(r);job.roads.push(r);const v=(x,z)=>job.tri.push(x,y,z);
  p.forEach((a,i)=>{for(let k=0;k<8;k++){const u=k*Math.PI/4,n=u+Math.PI/4;v(a.x,a.z);v(a.x+Math.cos(u)*w/2,a.z+Math.sin(u)*w/2);v(a.x+Math.cos(n)*w/2,a.z+Math.sin(n)*w/2)}
   const id=e.nodes[i],A=nodes[id]||(nodes[id]={id,x:a.x,z:a.z,to:[]}),b=p[i+1];if(!b)return;
@@ -3049,23 +3054,23 @@ function addRoad(job,{e,p}){const t=e.tags||{},w=parseFloat(t.width)||(t.lanes?t
 function houses(job){if(!job.b.length)return;const keepB=blds,keepW=world;blds=job.b;world=job.g;try{makeBuildings()}finally{blds=keepB;world=keepW}
  for(const b of job.b){blds.push(b);job.blds.push(b)}job.b=[]}
 function step(){requestAnimationFrame(step);if(!world||world!==home||window.paused||!queue.length)return;
- const job=queue[0],end=performance.now()+4;
+ const job=queue[0],end=performance.now()+4;try{
  while(job.i<job.items.length&&performance.now()<end){const it=job.items[job.i++],t=it.e.tags||{};
   if(t.highway&&DRIVE.test(t.highway)&&t.area!=='yes')addRoad(job,it);
-  else if(t.building&&it.p.length>3){job.b.push({p:it.p,t,id:it.e.id,est:!t.height&&!t['building:levels'],name:t.name||t.brand,h:8});if(job.b.length>=25){houses(job);break}}}
+  else if(t.building&&it.p.length>3&&!inside(it.p.reduce((s,q)=>s+q.x,0)/it.p.length,it.p.reduce((s,q)=>s+q.z,0)/it.p.length)){job.b.push({p:it.p,t,id:it.e.id,est:!t.height&&!t['building:levels'],name:t.name||t.brand,h:8});if(job.b.length>=25){houses(job);break}}}
  if(job.i<job.items.length)return;houses(job);
  if(job.tri.length){const g=new THREE.BufferGeometry(),uv=[];for(let i=0;i<job.tri.length;i+=3)uv.push(job.tri[i]/8,job.tri[i+2]/8);
   g.setAttribute('position',new THREE.Float32BufferAttribute(job.tri,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   const road=home.children.find(o=>o.isMesh&&o.material.fog===false&&!o.material.transparent&&o.geometry.attributes.uv);
   job.g.add(new THREE.Mesh(g,road?road.material:new THREE.MeshBasicMaterial({color:'#4a4e55',side:2,fog:false})))}
- job.tri=job.items=[];home.add(job.g);blocks.set(job,job);queue.shift()}
+ job.tri=job.items=[];home.add(job.g);blocks.set(job,job);queue.shift()}catch(e){console.warn(e);queue.shift()}}
 setInterval(()=>{if(!world||!origin||grow||window.paused||!playing())return;if(world!==home)reset();
  /* grass follows the car */
  const floor=world.children[0];floor.position.x=Math.round(car_.x/8)*8;floor.position.z=Math.round(car_.z/8)*8;
  for(const job of blocks.keys()){if(job.roads.some(r=>r.p.some(q=>dist(q.x,q.z)<800))||job.blds.some(b=>dist(b.p[0].x,b.p[0].z)<800)){
    for(const m of job.names)m.rotation.y=m.userData.h+(Math.cos(car_.h-m.userData.h)<0?Math.PI/2:-Math.PI/2);continue}
   home.remove(job.g);job.g.traverse(o=>o.geometry&&o.geometry.dispose());blocks.delete(job);
-  const gone=new Set([...job.roads,...job.blds]);for(const o of gone)seen.delete(o.id);roads=roads.filter(o=>!gone.has(o));blds=blds.filter(o=>!gone.has(o));tiles.clear()}
+  const gone=new Set([...job.roads,...job.blds]);for(const r of job.roads)for(const k of r.keys)seen.delete(k);for(const b of job.blds)seen.delete('b'+b.id);roads=roads.filter(o=>!gone.has(o));blds=blds.filter(o=>!gone.has(o));tiles.clear()}
  if(loading||Date.now()<wait||queue.length>6)return;
  const x=car_.x+Math.sin(car_.h)*350,z=car_.z+Math.cos(car_.h)*350,want=[];
  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const ix=Math.floor(x/TILE)+i,iz=Math.floor(z/TILE)+j,key=ix+','+iz;if(!tiles.has(key))want.push([dist((ix+.5)*TILE,(iz+.5)*TILE),ix,iz,key])}
