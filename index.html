@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v58'; // change the version here only
+<script>const GAME_VERSION='v59'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -1392,7 +1392,7 @@ build=d=>{base(d);
     if(!r.one&&k==back)for(const q of[-.14,.14])yellow.push([...at(mid,S*o+q,.112),h,.12,1,len]);
     else for(let s=s0+1;s+3<s1;s+=9)white.push([...at(s+1.5,S*o,.111),h,.12,1,3])}
    for(let s=s0+9;s<s1-4;s+=45)for(let k=0;k<n;k++){const rev=r.one<0||!r.one&&k<back;if(!r.one&&n<2)break;
-    arrows.push([...at(s,S*(-r.w/2+(k+.5)*lw),.115),rev?h+Math.PI:h])}
+    arrows.push([...at(s,S*(-r.w/2+(k+.5)*lw),.115),rev?h:h+Math.PI])}
   }}
  inst(flat(1,1),new THREE.MeshBasicMaterial({color:'#e9ebe6'}),white);
  inst(flat(1,1),new THREE.MeshBasicMaterial({color:'#f2bd1d'}),yellow);
