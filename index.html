@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v51'; // change the version here only
+<script>const GAME_VERSION='v53'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -327,7 +327,7 @@ function sprite(t,x,y,z){const c=document.createElement('canvas');c.width=512;c.
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(24,3,1);s.position.set(x,y,z);world.add(s);labels.push(s)}
 function build(d){
  raw=d;pad_.visible=false;const[lat,lon]=d.center;origin=d.center;
- if(world){scene.remove(world);world.traverse(o=>{o.geometry&&o.geometry.dispose();if(o.material&&o.material.transparent&&o.material.map)o.material.map.dispose()})}world=new THREE.Group();scene.add(world);roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;
+ let keep=null;if(world){const g=world.children.find(o=>o.userData.land);if(g){const[a,b]=g.userData.land,x=-(b-lon)*111320*Math.cos(lat*Math.PI/180),z=(lat-a)*110540;if(Math.hypot(x,z)<HALF){world.remove(g);g.position.set(x,-.03,z);keep=g}}scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.userData.ownMap){o.material.map.dispose();o.material.dispose()}o.geometry&&o.geometry.dispose();if(o.material&&o.material.transparent&&o.material.map)o.material.map.dispose()})}world=new THREE.Group();scene.add(world);if(keep)world.add(keep);roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;
  const kx=111320*Math.cos(lat*Math.PI/180);const P=g=>({x:-(g.lon-lon)*kx,z:(g.lat-lat)*110540});
  /* x is west, z is north: keeps left and right correct in the 3D view */
  const tris=[],lines=[];const tri=(a,...p)=>p.forEach(q=>a.push(q[0],q[1],q[2]));
@@ -1521,7 +1521,7 @@ function wet_(x,z){if(landAt(x,z)!=1)return false;const n=nearest({x,z});return!
 const SEASON_RGB={spring:{4:[122,178,80],5:[130,186,90],6:[84,138,70],9:[134,194,96]},autumn:{4:[152,142,76],5:[158,142,70],6:[152,94,40],7:[166,120,58],8:[192,150,82],9:[150,160,84]},
  winter:{4:[140,134,102],5:[144,138,104],6:[94,88,70],7:[118,108,86],8:[160,146,112],9:[138,140,100]},
  cover:{0:[222,226,232],1:[108,148,174],2:[226,224,216],3:[222,222,216],4:[234,238,244],5:[232,236,242],6:[202,210,216],7:[210,216,222],8:[230,233,238],9:[236,240,246]}};
-function paintLand(L_){const g=L_.canvas.getContext('2d'),cls=L_.cls,pal=SEASON_RGB[WX.cover?'cover':WX.s]||{};
+function paintLand(L_){L_.painted=WX.s+WX.cover;const g=L_.canvas.getContext('2d'),cls=L_.cls,pal=SEASON_RGB[WX.cover?'cover':WX.s]||{};
  const img=g.createImageData(LW,LW),p=img.data;
  for(let i=0;i<cls.length;i++){const k=cls[i],x=i%LW,y=i/LW|0;let[r,gg,b]=pal[k]||LAND_RGB[k],s=Math.random()*18-9;
   if(k==1){s=Math.sin(x*.21+Math.sin(y*.13)*2)*7+Math.sin(y*.34)*5;
@@ -1543,7 +1543,7 @@ async function loadLand(d){const[lat,lon]=d.center,mine=world,kx=111320*Math.cos
  if(land)land.tex.dispose();const tex=new THREE.CanvasTexture(c);tex.anisotropy=R.capabilities.getMaxAnisotropy();land={lat,lon,cls,canvas:c,tex};paintLand(land);
  const ground=new THREE.BufferGeometry(),H=HALF;ground.setAttribute('position',new THREE.Float32BufferAttribute([H,0,H,-H,0,H,-H,0,-H,H,0,H,-H,0,-H,H,0,-H],3));
  ground.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,1,0,0,1,1,0,0,0],2));ground.computeVertexNormals();
- const plane=new THREE.Mesh(ground,new THREE.MeshLambertMaterial({map:tex,side:2}));plane.position.y=-.02;world.add(plane);
+ const plane=new THREE.Mesh(ground,new THREE.MeshLambertMaterial({map:tex,side:2}));plane.position.y=-.02;plane.userData.land=[lat,lon];for(const o of world.children.filter(o=>o.userData.land)){world.remove(o);o.geometry.dispose();o.material.dispose()}world.add(plane);
  /* take trees, people and parked cars out of the water */
  const M=new THREE.Matrix4(),v=new THREE.Vector3(),none=new THREE.Matrix4().makeScale(0,0,0);
  for(const o of world.children)if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);v.setFromMatrixPosition(M);if((v.y>.3||o.userData.person)&&wet_(v.x,v.z))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}
@@ -1765,16 +1765,28 @@ function resolveWx(now=new Date()){const lat=origin?origin[0]:43.65,lon=origin?o
  let time=+t;if(t=='live'){const e=sunUp(now,lat,lon);time=e>6?0:e>-6?1:2}
  const cover=kind=='snow'||season=='winter'&&(s!='live'||!!liveW&&liveW.temp<=0);
  return{w:kind,t:time,s:season,cover}}
-async function fetchLive(){if(!origin||liveBusy)return;const[lat,lon]=origin,key='met:'+lat.toFixed(2)+','+lon.toFixed(2);
- if(liveFor!=key){liveFor=key;liveNext=0;liveW=null}
- if(Date.now()<liveNext)return;liveBusy=true;
- try{let c=null;try{c=JSON.parse(localStorage.getItem(key))}catch{}
-  if(!c||c.exp<Date.now()){const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`);if(!r.ok)throw r.status;
-   const j=await r.json();c={exp:Math.max(Date.parse(r.headers.get('Expires'))||0,Date.now()+6e5),series:j.properties.timeseries.slice(0,6)};try{localStorage.setItem(key,JSON.stringify(c))}catch{}}
-  const e=[...c.series].reverse().find(x=>Date.parse(x.time)<=Date.now())||c.series[0],n=e.data.next_1_hours||e.data.next_6_hours;
-  if(liveFor==key)liveW={temp:e.data.instant.details.air_temperature,kind:codeKind(n?n.summary.symbol_code:'')};
-  liveNext=Math.min(c.exp,Date.now()+6e5)+Math.random()*3e4}
- catch{liveNext=Date.now()+12e4}liveBusy=false}
+/* keep the last good reading: it is only dropped after moving far away, or when the forecast runs out */
+let liveAt=null,liveFail=0;
+const liveStore=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const liveFar=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos(a[0]*Math.PI/180))*111>40;
+function liveUse(c){const now=Date.now(),e=[...c.series].reverse().find(x=>Date.parse(x.time)<=now)||c.series[0];
+ if(now-Date.parse(c.series[c.series.length-1].time)>36e5)return false;
+ const n=e.data.next_1_hours||e.data.next_6_hours;liveW={temp:e.data.instant.details.air_temperature,kind:codeKind(n?n.summary.symbol_code:'')};liveAt=c.at;return true}
+async function fetchLive(){if(!origin)return;const here=[origin[0],origin[1]],key='met:'+here[0].toFixed(1)+','+here[1].toFixed(1);
+ if(liveAt&&liveFar(liveAt,here)){liveW=null;liveAt=null}
+ if(liveFor!=key){liveFor=key;liveNext=0;liveFail=0}
+ /* show something saved straight away, while a new reading is fetched */
+ let c=liveStore(key);if(!c||!c.at){const l=liveStore('wd-wx-last');c=l&&l.at&&!liveFar(l.at,here)?l:null}
+ if(c)liveUse(c);
+ if(liveBusy||Date.now()<liveNext)return;
+ if(c&&c.exp>Date.now()&&!liveFar(c.at,here)){liveNext=c.exp;return}
+ liveBusy=true;
+ try{const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${here[0].toFixed(2)}&lon=${here[1].toFixed(2)}`,{signal:AbortSignal.timeout(1e4)});if(!r.ok)throw r.status;
+  const j=await r.json(),d={at:here,exp:Math.max(Date.parse(r.headers.get('Expires'))||0,Date.now()+12e5),series:j.properties.timeseries.slice(0,12)};
+  try{localStorage.setItem(key,JSON.stringify(d));localStorage.setItem('wd-wx-last',JSON.stringify(d))}catch{}
+  if(liveFor==key){liveUse(d);liveNext=d.exp+Math.random()*3e4;liveFail=0}}
+ catch{if(liveFor==key)liveNext=Date.now()+Math.min(6e5,15e3*2**liveFail++)}
+ liveBusy=false}
 /* leaves recoloured for the season; bare twigs in winter */
 const leafCache=new Map();
 function leaves_(base,season,cover){const key=season+cover;if(season=='summer')return base;let m=leafCache.get(base);if(!m)leafCache.set(base,m={});if(m[key])return m[key];
@@ -1788,11 +1800,11 @@ function paintWorld(){const{s,cover}=WX;
  const glow=(m,hex)=>{if(m&&m.emissive)m.emissive.set(cover?hex:'#000000')};
  glow(world.children[0]&&world.children[0].material,'#8a8d96');if(bMats)glow(bMats.roof,'#8e9099');
  world.traverse(o=>{const m=o.material;if(!m||Array.isArray(m))return;
-  if(m.alphaTest==.5&&m.map){m.userData.base=m.userData.base||m.map;m.map=leaves_(m.userData.base,s,cover);m.needsUpdate=true}
+  if(m.alphaTest==.5&&m.map){m.userData.base=m.userData.base||m.map;const next=leaves_(m.userData.base,s,cover);if(m.map!==next){m.map=next;m.needsUpdate=true}}
   else if(m.isMeshLambertMaterial&&m.color&&!m.map){const base=m.userData.hex||(m.userData.hex=m.color.getHexString());
    if(base=='35622f')m.color.set(cover?'#9fb5ab':s=='autumn'?'#4f5f2c':s=='spring'?'#4b8a3c':'#'+base);
    if(base=='c3beb4'||base=='6f9a55')glow(m,'#666a72')}});
- if(land)paintLand(land)}
+ if(land&&land.painted!==s+cover)paintLand(land)}
 let painted='';
 function weatherTick(){if(['season','weather','time'].some(i=>$(i).value=='live'))fetchLive();
  WX=resolveWx();
@@ -2666,7 +2678,7 @@ build=d=>{base(d);keepOut=[];
     signs.push({name,x:m.x,z:m.z});
     for(const q of[A,B]){box('#8b929c',q.x,m.y+3.4,q.z,h,.3,6.8,.3);solid.push([q.x,q.z,.25])}
     box('#8b929c',C.x,m.y+6.8,C.z,h,span,.3,.3);
-    const S=off(m,half*.5),sm=new THREE.Mesh(new THREE.PlaneGeometry(6,2.25),panel(name,side>0));sm.position.set(S.x-m.ux*.25,m.y+6.3,S.z-m.uz*.25);sm.rotation.y=h+Math.PI;world.add(sm)}
+    const S=off(m,half*.5),sm=new THREE.Mesh(new THREE.PlaneGeometry(6,2.25),panel(name,side>0));sm.position.set(S.x-m.ux*.25,m.y+6.3,S.z-m.uz*.25);sm.rotation.y=h+Math.PI;sm.userData.ownMap=true;world.add(sm)}
   }}
  const cube=new THREE.BoxGeometry(1,1,1),O=new THREE.Object3D();
  for(const[c,list]of Object.entries(boxes)){const m=new THREE.InstancedMesh(cube,new THREE.MeshLambertMaterial({color:c}),list.length);list.forEach(([x,y,z,h,w,ht,l],i)=>{O.position.set(x,y,z);O.rotation.set(0,h,0);O.scale.set(w,ht,l);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;world.add(m)}
