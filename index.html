@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v62'; // change the version here only
+<script>const GAME_VERSION='v63'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -2184,6 +2184,7 @@ function layout(){if(!document.body.classList.contains('playing'))return;const W
  pods(W,H,put,box);
  ['#wheel','#reverse','#brake','#gas','#sig','#bar','#att'].forEach(s=>take($q(s)));
  let y=EDGE;for(const s of['#open','#eye','#cal','#fill','#ahead']){const e=$q(s);if(!box(e))continue;e.style.setProperty('right',EDGE+'px','important');e.style.setProperty('top',y+'px','important');y=box(e).bottom+GAP;take(e)}
+ const pz=$q('#pz'),mn=box($q('#open'));if(box(pz)&&mn){put(pz,0,0);const r=box(pz);put(pz,mn.left-r.width-GAP,mn.top+(mn.height-r.height)/2);take(pz)}
  const q=$q('#qm');if(box(q)){q.style.width='min(220px,55vw)';const b=q.getBoundingClientRect(),low=used.filter(u=>u.right>b.left&&u.left<b.right&&u.top>H/3).map(u=>u.top);
   q.style.maxHeight=Math.max(110,Math.min(H,...low)-b.top-GAP)+'px';take(q)}
  const top=['corner','gauge','minimal'].includes(document.body.dataset.dash)&&!document.body.classList.contains('inside');
@@ -2200,9 +2201,15 @@ function layout(){if(!document.body.classList.contains('playing'))return;const W
  const P=HUD[mode]||HUD.digital,put_=(sel,spot)=>place(sel,spot[0]=='b',spot[1]=='l'?left:spot[1]=='r'?right:w=>(W-w)/2);
  const mp=$q('#map');place('#map',false,()=>beside);
  if(mp&&mp.style.visibility=='hidden')put_('#map',P[2]);
- const info=$q('#info');if(info){info.style.setProperty('max-width',Math.min(240*tsScale(),W-beside-EDGE-60)+'px','important');place('#info',false,()=>beside);
+ const tallCol=H>W&&box($q('#spd'));
+ if(tallCol){const m=box(mp),cw=Math.round((m&&m.left>tallCol.right?m.left-GAP:150)-EDGE);let cy=tallCol.bottom+GAP;
+  for(const s of['#info','#comp']){const e=$q(s);if(!e)continue;e.style.removeProperty('visibility');if(!box(e))continue;
+   for(const[k,v]of[['box-sizing','border-box'],['width',cw+'px'],['max-width',cw+'px'],['min-width','0'],['padding','4px 6px']])e.style.setProperty(k,v,'important');
+   if(s=='#comp')e.style.setProperty('text-align','center','important');put(e,EDGE,cy);cy=box(e).bottom+GAP;take(e)}}
+ else for(const s of['#info','#comp']){const e=$q(s);if(e)for(const k of['box-sizing','width','min-width','padding','text-align'])e.style.removeProperty(k)}
+ const info=tallCol?null:$q('#info');if(info){info.style.setProperty('max-width',Math.min(240*tsScale(),W-beside-EDGE-60)+'px','important');place('#info',false,()=>beside);
   if(info.style.visibility=='hidden'){info.style.setProperty('max-width','170px','important');place('#info',false,()=>beside)}}
- let rest=['#coinhud','#comp','#wxl','#mis'];
+ let rest=['#coinhud','#comp','#wxl','#mis'].filter(s=>!(tallCol&&s=='#comp'));
  rest.forEach(s=>place(s));}
 /* signals sit above the steering wheel; lights, wipers and horn sit above the pedals */
 function pods(W,H,put,box){const set=(e,cx,bottom)=>{if(!box(e))return;put(e,0,0);const r=e.getBoundingClientRect();
@@ -2988,9 +2995,9 @@ build=d=>{
  lht=d.lht;base(d)};
 }
 </script>
-<style>#pz{position:fixed;right:10px;top:272px;z-index:2;background:#0e1420e6}body:not(.playing) #pz{display:none}
+<style>#pz{position:fixed;right:64px;top:10px;z-index:2;width:40px;height:40px;padding:0;background:#0e1420e6}#pz i{display:block;width:4px;height:14px;margin:auto;border-left:4px solid #fff;border-right:4px solid #fff;padding-left:0}body:not(.playing) #pz{display:none}
 #pzs{position:fixed;inset:0;z-index:50;display:none;place-content:center;gap:12px;background:#0e1420b3}body.paused #pzs{display:grid}</style>
-<button id="pz">Pause</button><div id="pzs"><h1>Paused</h1><button id="pzr">Resume</button><button id="pzm">Menu</button></div>
+<button id="pz" aria-label="Pause" title="Pause"><i></i></button><div id="pzs"><h1>Paused</h1><button id="pzr">Resume</button><button id="pzm">Menu</button></div>
 <script>
 {const setPause=v=>{window.paused=v;document.body.classList.toggle('paused',v);for(const k in K)K[k]=0;for(const a of wdAudio)v?a.suspend():a.resume()};
 $('pz').onclick=()=>setPause(true);$('pzr').onclick=()=>setPause(false);$('pzm').onclick=()=>{setPause(false);$('open').click()};
