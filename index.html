@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v41'; // change the version here only
+<script>const GAME_VERSION='v43'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -1533,11 +1533,11 @@ async function loadLand(d){const[lat,lon]=d.center,mine=world,kx=111320*Math.cos
   paint('landcover',t=>({wood:'#add19e',grass:'#cdebb0',sand:'#fff1ba',farmland:'#eef0d5'})[t.class]);
   paint('park',()=>'#c8facc');paint('landuse',t=>/pitch|stadium|playground/.test(t.class)?'#def6c0':null);
   paint('water',t=>t.brunnel=='tunnel'?null:'#aad3df');paint('waterway',t=>t.brunnel=='tunnel'?null:'#aad3df');
-  cls=classify(g.getImageData(0,0,LW,LW).data,LW)}catch{if(world===mine)$('msg').textContent='Water and parks did not load.';return}
+  cls=classify(g.getImageData(0,0,LW,LW).data,LW)}catch(e){console.warn('land',e);if(world===mine)$('msg').textContent='Water and parks did not load.';return}
  if(land)land.tex.dispose();const tex=new THREE.CanvasTexture(c);tex.anisotropy=R.capabilities.getMaxAnisotropy();land={lat,lon,cls,canvas:c,tex};paintLand(land);
- const geo=new THREE.BufferGeometry(),H=HALF;geo.setAttribute('position',new THREE.Float32BufferAttribute([H,0,H,-H,0,H,-H,0,-H,H,0,H,-H,0,-H,H,0,-H],3));
- geo.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,1,0,0,1,1,0,0,0],2));geo.computeVertexNormals();
- const plane=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex,side:2}));plane.position.y=-.02;world.add(plane);
+ const ground=new THREE.BufferGeometry(),H=HALF;ground.setAttribute('position',new THREE.Float32BufferAttribute([H,0,H,-H,0,H,-H,0,-H,H,0,H,-H,0,-H,H,0,-H],3));
+ ground.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,1,0,0,1,1,0,0,0],2));ground.computeVertexNormals();
+ const plane=new THREE.Mesh(ground,new THREE.MeshLambertMaterial({map:tex,side:2}));plane.position.y=-.02;world.add(plane);
  /* take trees, people and parked cars out of the water */
  const M=new THREE.Matrix4(),v=new THREE.Vector3(),none=new THREE.Matrix4().makeScale(0,0,0);
  for(const o of world.children)if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);v.setFromMatrixPosition(M);if(v.y>.3&&wet_(v.x,v.z))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}
@@ -2147,11 +2147,15 @@ function layout(){if(!document.body.classList.contains('playing'))return;const W
   const xs=prefer?[prefer(w),EDGE,W-w-EDGE]:fromBottom?[W-w-EDGE,EDGE,...used.map(u=>u.left-w-GAP)]:[EDGE,(W-w)/2,...used.map(u=>u.right+GAP)];
   for(let i=0;i<H;i+=4){const py=fromBottom?H-h-i:EDGE+i;for(const x of xs)if(free(x,py,w,h)){put(e,x,py);take(e);return}}
   e.style.setProperty('visibility','hidden','important')};
- const info=$q('#info');if(info){const right=Math.min(W,...used.filter(u=>u.top<90&&u.left>W/3).map(u=>u.left));info.style.setProperty('max-width',Math.max(130,right-EDGE-GAP-(top?104:0))+'px','important')}
+ /* v42: speed + odometer own the top left corner, street name sits beside them */
+ place('#spd',false,()=>EDGE);
+ const sp=box($q('#spd')),beside=sp?sp.right+GAP:EDGE;
  const inCab=document.body.classList.contains('inside'),mode=document.body.dataset[inCab?'idash':'dash'],left=()=>EDGE,right=w=>W-w-EDGE;
- place('#info');
  const P=HUD[mode]||HUD.digital,put_=(sel,spot)=>place(sel,spot[0]=='b',spot[1]=='l'?left:spot[1]=='r'?right:w=>(W-w)/2);
- put_('#spd',P[1]);put_('#map',P[2]);
+ const mp=$q('#map');place('#map',false,()=>beside);
+ if(mp&&mp.style.visibility=='hidden')put_('#map',P[2]);
+ const info=$q('#info');if(info){info.style.setProperty('max-width',Math.min(240,W-beside-EDGE-60)+'px','important');place('#info',false,()=>beside);
+  if(info.style.visibility=='hidden'){info.style.setProperty('max-width','170px','important');place('#info',false,()=>beside)}}
  let rest=['#coinhud','#comp','#wxl','#mis'];
  rest.forEach(s=>place(s));}
 setInterval(layout,200);addEventListener('resize',layout);addEventListener('click',()=>setTimeout(layout,0));}
@@ -2182,6 +2186,8 @@ document.head.insertAdjacentHTML('beforeend','<style>body:has(#qm:not([hidden]))
 </style>
 <style>/* v33: GPS map stays on screen in inside view */
 html body.playing.inside #map#map{display:block!important;width:140px!important;height:140px!important;z-index:2}
+/* v42: smaller map on a sideways phone so it always fits */
+@media(max-height:500px){html body.playing.inside #map#map{width:100px!important;height:100px!important}}
 </style>
 <style>/* v34: each camera shows only its own dashboard option */
 body[data-cam="1"] #pgSet [data-k=dash],body:not([data-cam="1"]) #pgSet [data-k=idash]{display:none!important}
