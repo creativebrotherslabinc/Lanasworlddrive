@@ -50,7 +50,7 @@ body.swap #pad{flex-direction:row-reverse}body.swap #pad button.pedal{margin:0 1
 #ahead{position:fixed;right:10px;top:220px;z-index:2;background:#0e1420e6}body:not(.playing) #ahead{display:none}
 body:not(.ready){background:#0e1420}body:not(.ready)>*{visibility:hidden!important}body:not(.ready)::before{content:"Loading Lana's World Drive…";position:fixed;inset:0;display:grid;place-items:center;font-size:20px;color:#d9b77a}
 </style><style>#vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 42%,#0000 55%,#000a 100%),linear-gradient(115deg,#0000 30%,#ffffff0b 40%,#0000 50%)}.playing.inside #vig{display:block}.inside #wheel{opacity:.12}</style></head><body>
-<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap">v22</small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
+<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap">v22</small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Scenery</h2><select id="scenery" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
 <div class="p" id="info"><div id="street">Loading</div><div id="msg">Fetching OpenStreetMap data…</div></div>
 <canvas id="map" width="300" height="300" aria-label="Tap to set a destination"></canvas>
 <div class="p" id="spd"><b id="v">0</b><span id="un">km/h</span> <span id="lim"></span></div>
@@ -229,13 +229,17 @@ async function roadData(lat,lon,R){const tiles=await tilesAround(lat,lon,R),els=
    for(const l of f.parts)for(const part of clip(l)){const g=part.map(p=>geo(T,p));if(near(g))ways.push({g,tags})}}
   for(const f of T.layers.building||[])for(const ring of f.parts){let area=0;for(let i=1;i<ring.length;i++)area+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];
    const cx=ring.reduce((s,p)=>s+p[0],0)/ring.length,cy=ring.reduce((s,p)=>s+p[1],0)/ring.length;if(area<=0||cx<0||cx>=1||cy<0||cy>=1||f.t.hide_3d)continue;
-   const g=ring.map(p=>geo(T,p));if(near(g))els.push({type:'way',id:id++,tags:{building:'yes',height:String(f.t.render_height||8)},geometry:g,nodes:g.map(()=>id++)})}}
+   const g=ring.map(p=>geo(T,p));if(near(g))els.push({type:'way',id:Math.abs(Math.round(g[0].lat*1e5)*100003+Math.round(g[0].lon*1e5)),tags:{building:'yes',height:String(f.t.render_height||8),...(f.t.colour&&{'building:colour':f.t.colour})},geometry:g,nodes:g.map(()=>id++)})}}
  /* join side streets to the road they meet, so junctions share a point */
  const roads=ways.filter(w=>w.tags.highway);for(const w of roads)for(const end of[w.g[0],w.g[w.g.length-1]]){const p=xy(end);
   for(const o of roads){if(o==w||o.tags.bridge!=w.tags.bridge||o.tags.tunnel!=w.tags.tunnel)continue;for(let i=1;i<o.g.length;i++){const a=xy(o.g[i-1]),b=xy(o.g[i]);if(Math.hypot(p[0]-a[0],p[1]-a[1])>1&&Math.hypot(p[0]-b[0],p[1]-b[1])>1&&dist(p,a,b)<1){o.g.splice(i,0,end);break}}}}
- for(const w of ways){const tags={...w.tags},i=w.g.length>>1,a=xy(w.g[i-1]),b=xy(w.g[i]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],n=tags.highway&&names.find(n=>dist(m,n[0],n[1])<3);
-  if(n){const name=n[2].name||n[2].name_en;if(name)tags.name=name;if(n[2].name_en)tags['name:en']=n[2].name_en}
-  els.push({type:'way',id:id++,tags,geometry:w.g,nodes:w.g.map(p=>Math.round(p.lat*1e5)*1e8+Math.round(p.lon*1e5))})}
+ /* name each stretch from the name line running alongside it, and split where the name changes */
+ const along=(a,b)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;let best,bd=3;
+  for(const[c,d,t]of names){const h=dist(m,c,d);if(h<bd&&Math.abs(dx*(d[0]-c[0])+dy*(d[1]-c[1]))>.9*L*Math.hypot(d[0]-c[0],d[1]-c[1])){best=t;bd=h}}return best};
+ for(const w of ways){const seg=w.g.slice(1).map((p,i)=>w.tags.highway?along(xy(w.g[i]),xy(p)):null);
+  for(let from=0,i=1;i<w.g.length;i++){const here=seg[from],next=seg[i];if(i<w.g.length-1&&(here&&here.name)==(next&&next.name))continue;
+   const tags={...w.tags},g=w.g.slice(from,i+1);from=i;if(here){const name=here.name||here.name_en;if(name)tags.name=name;if(here.name_en)tags['name:en']=here.name_en}
+   els.push({type:'way',id:id++,tags,geometry:g,nodes:g.map(p=>Math.round(p.lat*1e5)*1e8+Math.round(p.lon*1e5))})}}
  return els}
 window.fetch=async(u,o)=>{if(!SERVERS.includes(u))return net_(u,o);
  const m=decodeURIComponent(o.body.slice(5)).match(/around:([\d.]+),(-?[\d.]+),(-?[\d.]+)/),elements=await roadData(+m[2],+m[3],+m[1]);
@@ -436,7 +440,7 @@ function rebuild(v,paint){
  beacons=has('L')?[[-.35,'#1463ff'],[.35,'#ff2020']].map(([x,k])=>{const m=bx(x,top+.14,c*L-.3,.5,.16,.3,k,roof);m.material=new THREE.MeshBasicMaterial({color:k});return m}):[];
  v.belt=belt;v.top_=top;v.wid=w;v.eye=Math.max(belt+.3,(belt+top)/2+.05);v.ez=(e+c)/2*L-.9;
 }
-let spec;const IDS=['city','side','sound','lights','wipe','weather','steer','kind','paint','view','time','unit','lab','snames','marks','season','grip'];
+let spec;const IDS=['city','side','sound','lights','wipe','weather','steer','kind','paint','view','time','unit','lab','snames','marks','season','grip','scenery'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('wd-set'))||{}}catch{}
 try{if(!localStorage.getItem('wd-tilt-default')){delete saved.steer;localStorage.setItem('wd-tilt-default','1')}}catch{}
 var WX={w:'0',t:0,s:'summer',cover:false};
@@ -979,7 +983,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const page=(id,title,search)=>{document.body.insertAdjacentHTML('beforeend',`<section class="pg" id="${id}"><header><button class="back">‹ Back</button><b>${title}</b></header>${search?`<input type="search" placeholder="${search}" aria-label="${search}"><div class="list"></div>`:''}</section>`);const p=$(id);p.querySelector('.back').onclick=()=>p.classList.remove('on');p.onkeydown=e=>e.stopPropagation();return p};
 const cars=page('pgCar','Choose a car','Search maker, model or type'),city=page('pgCity','Choose a city','Search city or country'),set=page('pgSet','Settings');
-for(const i of['steer','side','sound','lights','wipe','weather','paint','view','time','unit','lab','snames','marks','season','grip']){const s=$(i);set.append(s.previousElementSibling,s,s.nextElementSibling)}
+for(const i of['steer','side','sound','lights','wipe','weather','paint','view','time','unit','lab','snames','marks','season','grip','scenery']){const s=$(i);set.append(s.previousElementSibling,s,s.nextElementSibling)}
 const main=document.createElement('div');main.className='main';main.innerHTML='<button id="mCar"></button><button id="mCity"></button><button id="mSet">Settings</button>';$('start').before(main);
 let town='Toronto';
 const names=()=>{$('mCar').textContent='Car: '+spec.name;$('mCity').textContent='City: '+town};
@@ -1145,7 +1149,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const back=page.querySelector('.back');back.remove();
 const grid=document.createElement('div');grid.className='sgrid';const items=[];
-for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['season','Season'],['wipe','Wipers'],['grip','Affects driving']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed']]],['View',[['view','Camera'],['lab','Building names'],['snames','Street names'],['marks','Landmarks']]],['Sound',[['sound','All sound']]]]){
+for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['season','Season'],['wipe','Wipers'],['grip','Affects driving']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed']]],['View',[['view','Camera'],['lab','Building names'],['snames','Street names'],['marks','Landmarks'],['scenery','Trees, cars, people']]],['Sound',[['sound','All sound']]]]){
  const box=document.createElement('div');box.className='sbox';box.innerHTML=`<h3>${title}</h3>`;grid.append(box);
  for(const[id,label]of list){const s=$(id),b=document.createElement('button');b.className='gold';
   const show=()=>b.textContent=label+': '+s.options[s.selectedIndex].text;
@@ -1613,7 +1617,7 @@ async function findWide(d){const[lat,lon]=d.center;if(wide.busy||Math.hypot((lat
   const n=2**14,X=o=>Math.floor((o+180)/360*n),Y=a=>Math.floor((1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*n),dy=.011,dx=dy/Math.cos(lat*Math.PI/180),jobs=[];
   for(let x=X(lon-dx);x<=X(lon+dx);x++)for(let y=Y(lat+dy);y<=Y(lat-dy);y++)jobs.push(fetch(ofmUrl.replace('{z}',14).replace('{x}',x).replace('{y}',y)).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>pois(a,x,y)));
   const els=[];(await Promise.all(jobs)).flat().forEach((p,i)=>{const t=p.t,kind=[t.subclass,t.class].find(k=>SEE.test(k||'')),name=t.name_en||t['name:en']||t.name;if(!kind||!name)return;
-   els.push({type:'ofm',id:i,lat:p.lat,lon:p.lon,kind,rank:/^(museum|monument|memorial|castle|gallery|art_gallery)$/.test(kind)?0:/^(park|garden)$/.test(kind)?2:1,tags:{name,tourism:'attraction',man_made:kind=='lighthouse'?kind:undefined,amenity:kind=='fountain'?kind:undefined,historic:/^(monument|memorial)$/.test(kind)?kind:undefined,wikidata:/^(attraction|museum|castle|monument)$/.test(kind)}})});
+   els.push({type:'ofm',id:-1-i,lat:p.lat,lon:p.lon,kind,rank:/^(museum|monument|memorial|castle|gallery|art_gallery)$/.test(kind)?0:/^(park|garden)$/.test(kind)?2:1,tags:{name,tourism:'attraction',man_made:kind=='lighthouse'?kind:undefined,amenity:kind=='fountain'?kind:undefined,historic:/^(monument|memorial)$/.test(kind)?kind:undefined,wikidata:/^(attraction|museum|castle|monument)$/.test(kind)}})});
   wide={lat,lon,els,busy:false};if(raw&&world)showMarks(raw)}catch{wide.busy=false}}
 function showMarks(d){
  const kx=111320*Math.cos(d.center[0]*Math.PI/180),P=g=>({x:-(g.lon-d.center[1])*kx,z:(g.lat-d.center[0])*110540});
@@ -1630,7 +1634,8 @@ function showMarks(d){
   else continue;
   if(Math.hypot(q.x,q.z)>2000||marks.length>=300)continue;
   if(seen.has(e.type+e.id)||marks.some(m=>m.name==name&&Math.hypot(m.x-q.x,m.z-q.z)<250))continue;seen.add(e.type+e.id);
-  const b=blds.find(b=>b.id==e.id);if(b)top=b.h;
+  /* put the sign above the building that stands on this spot */
+  const b=blds.find(b=>{let c=false;for(let i=0,j=b.p.length-1;i<b.p.length;j=i++){const u=b.p[i],v=b.p[j];if(u.z>q.z!=v.z>q.z&&q.x<(v.x-u.x)*(q.z-u.z)/(v.z-u.z)+u.x)c=!c}return c});if(b)top=b.h;
   /* structures standing on their own get a plain generic shape, sized from the map where it says */
   const kind=t.man_made||(t.amenity=='fountain'?'fountain':/^(monument|memorial)$/.test(t.historic||'')?t.historic:'');
   if(!b&&/^(monument|memorial|obelisk|lighthouse|windmill|water_tower|fountain)$/.test(kind)&&Math.hypot(q.x,q.z)<400&&!inside(q.x,q.z)&&nearest(q).d>5){
@@ -1711,4 +1716,68 @@ document.body.insertAdjacentHTML('beforeend','<div id="wxl"></div>');
 document.head.insertAdjacentHTML('beforeend','<style>#wxl{position:fixed;left:50%;top:116px;transform:translateX(-50%);z-index:1;font-size:12px;white-space:nowrap;padding:2px 8px;border-radius:8px;background:#0e1420aa;pointer-events:none}body:not(.playing) #wxl{display:none}</style>');
 setInterval(weatherTick,400);
 </script>
-<script>document.body.classList.add('ready')</script></body></html>
+<script>
+/* decoration that is not map data: trees, parked cars, people, beach umbrellas */
+function isScenery(o){if(!o.isInstancedMesh)return false;const t=o.geometry.type,p=o.geometry.parameters||{};
+ return t=='IcosahedronGeometry'||t=='ConeGeometry'||o.material.alphaTest==.5||t=='SphereGeometry'&&p.radius==.18||t=='CylinderGeometry'&&[.04,.11,.15,.18,.22].includes(p.radiusTop)||t=='BoxGeometry'&&(p.depth==4.2||p.depth==2.2)||t=='PlaneGeometry'&&p.width==4.6}
+function sceneryTick(){if(!world)return;const on=$('scenery').value=='1';let changed=false;
+ for(const o of world.children){if(!isScenery(o))continue;
+  if(!on&&o.visible){o.visible=false;o.userData.byScenery=true;changed=true}
+  else if(on&&o.userData.byScenery){o.visible=true;o.userData.byScenery=false;changed=true}}
+ if(changed)solids.w=null} /* so hidden things no longer stop the car */
+setInterval(sceneryTick,200);
+</script><script>
+/* game modes: missions use real buildings, hospitals and sights from the map tiles */
+{const MODES={free:['Free drive'],pizza:['🍕 Pizza delivery',['Deliver the pizza']],amb:['🚑 Ambulance',['Reach the patient','Get to the hospital']],
+ taxi:['🚕 Taxi',['Pick up your rider','Drop off your rider']],parcel:['📦 Parcel run',['Parcel 1 of 3','Parcel 2 of 3','Parcel 3 of 3']],tour:['📸 Landmark tour',['Visit sight 1 of 3','Visit sight 2 of 3','Visit sight 3 of 3']]};
+let job=null,mode='free',busy=false,token=0,last=performance.now(),lastV=0;
+document.head.insertAdjacentHTML('beforeend','<style>#modes{margin:10px 0}#mis{position:fixed;left:10px;top:140px;z-index:2;max-width:58vw;display:none}.playing #mis.on{display:block}#arw{display:inline-block;font-size:26px}#mis button{padding:4px 10px;margin-top:4px}</style>');
+document.body.insertAdjacentHTML('beforeend','<div class="p" id="mis"><div id="mt"></div><span id="arw">⬆</span> <b id="md"></b><br><button id="mx">End mission</button></div>');
+$('start').insertAdjacentHTML('beforebegin','<h2>Game mode</h2><div class="chips" id="modes"></div>');
+const press=()=>[...$('modes').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==mode));
+for(const[k,[label]]of Object.entries(MODES)){const b=document.createElement('button');b.textContent=label;b.dataset.m=k;b.onclick=()=>{stop();mode=k;press()};$('modes').append(b)}
+const beacon=new THREE.Mesh(new THREE.CylinderGeometry(2,2,40,16,1,true),new THREE.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.45,side:2,depthWrite:false,fog:false}));beacon.visible=false;scene.add(beacon);
+const metres=(a,b)=>Math.hypot((a[0]-b[0])*110540,(a[1]-b[1])*111320*Math.cos(a[0]*Math.PI/180));
+const say=t=>$('mt').textContent=t,show=()=>$('mis').classList.add('on');
+function stop(){job=null;token++;busy=false;beacon.visible=false;$('mis').classList.remove('on')}
+$('mx').onclick=()=>{stop();mode='free';press()};
+/* a spot on a normal road, beside a real building, between min and max metres away */
+async function spot(from,min,max){const els=await roadData(from[0],from[1],max);
+ const pts=els.filter(e=>/^(primary|secondary|tertiary|residential|unclassified|living_street)$/.test(e.tags.highway||'')&&!e.tags.tunnel).flatMap(e=>e.geometry.map(g=>[g.lat,g.lon]));
+ const homes=els.filter(e=>e.tags.building).map(e=>[e.geometry[0].lat,e.geometry[0].lon]).sort(()=>Math.random()-.5);
+ for(const h of homes){const d=metres(from,h);if(d<min||d>max)continue;const p=pts.find(p=>metres(p,h)<30);if(p)return{at:p}}
+ throw'No suitable address here. Try another place.'}
+async function places(from,r,test){const tiles=await tilesAround(from[0],from[1],r),out=[];
+ for(const T of tiles)for(const f of T.layers.poi||[]){const name=f.t.name_en||f.t.name;if(!name||!test(f.t)||!f.parts[0])continue;const g=geo(T,f.parts[0][0]),at=[g.lat,g.lon];out.push({at,name,d:metres(from,at)})}
+ return out.sort((a,b)=>a.d-b.d)}
+/* targets are moved onto the nearest road so they can always be driven to */
+async function onRoad(p){const els=await roadData(p.at[0],p.at[1],150);let best,d=1e9;
+ for(const e of els)if(/^(primary|secondary|tertiary|residential|unclassified|living_street|service)$/.test(e.tags.highway||''))for(const g of e.geometry){const n=metres(p.at,[g.lat,g.lon]);if(n<d){d=n;best=[g.lat,g.lon]}}
+ if(!best)throw'That place has no road beside it.';return{...p,at:best}}
+async function target(j){const from=here();
+ if(j.mode=='amb'&&j.stage==1){const h=(await places(from,2000,t=>t.subclass=='hospital'||t.class=='hospital'))[0];if(h)return onRoad(h);return{...await spot(from,250,600),name:'transfer point (no hospital on the map nearby)'}}
+ if(j.mode=='tour'){const list=(await places(from,900,t=>/^(museum|attraction|monument|castle|gallery|library|theatre|townhall)$/.test(t.subclass||t.class))).filter(p=>p.d>80&&!j.seen.includes(p.name));
+  if(!list.length)throw'No more sights near here.';const p=list[Math.floor(Math.random()*Math.min(5,list.length))];j.seen.push(p.name);return onRoad(p)}
+ return spot(from,200,500)}
+async function next(){const j=job,mine=token;busy=true;beacon.visible=false;j.to=null;say('Finding your destination…');$('md').textContent='';
+ try{const t=await target(j);if(mine!=token)return;j.to=t;const d=metres(here(),t.at);j.left=j.limit=Math.round(d*1.4/9+20);
+  say(MODES[j.mode][1][j.stage]+(t.name?': '+t.name:'')+' · stop at the beam')}
+ catch(e){if(mine!=token)return;say(typeof e=='string'?e:'The map did not answer. Press End mission and try again.')}busy=false}
+function begin(){stop();if(mode=='free'||!origin)return;job={mode,stage:0,score:0,bumps:0,seen:[],start:here()};show();next()}
+$('start').addEventListener('click',()=>{if(!job)begin()});
+function arrive(){const j=job,late=j.left<0;j.score+=late?50:100+Math.round(j.left)*10;
+ if(++j.stage<MODES[j.mode][1].length){next();return}
+ if(j.mode=='amb'||j.mode=='taxi')j.score+=Math.max(0,200-j.bumps*50);
+ let best=0;try{best=+localStorage.getItem('wd-best-'+j.mode)||0;localStorage.setItem('wd-best-'+j.mode,Math.max(best,j.score))}catch{}
+ const done=`Done! ${j.score} points${j.score>best?' · new best':' · best '+best}. Next job soon…`;beacon.visible=false;j.to=null;say(done);$('md').textContent='';const mine=token;setTimeout(()=>{if(mine==token)begin()},6000)}
+setInterval(()=>{const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;const v=car_.v;
+ if(job&&origin&&metres(job.start,here())>8000){stop()}
+ if(!job||!job.to||busy||!playing()||!origin){lastV=v;return}
+ if(Math.abs(lastV)>5&&Math.abs(v)<1&&!K.s&&!K[' '])job.bumps++;lastV=v;
+ job.left-=dt;const me=here(),t=job.to.at,d=metres(me,t),kx=111320*Math.cos(origin[0]*Math.PI/180);
+ const x=-(t[1]-origin[1])*kx,z=(t[0]-origin[0])*110540;beacon.position.set(x,20,z);beacon.visible=true;
+ $('arw').style.transform=`rotate(${car_.h-Math.atan2(x-car_.x,z-car_.z)}rad)`;
+ $('md').textContent=`${Math.round(d)} m · ${job.left<0?'late':Math.ceil(job.left)+' s'} · ${job.score} pts`;
+ if(d<15&&Math.abs(v)<3)arrive()},100);
+press()}
+</script><script>document.body.classList.add('ready')</script></body></html>
