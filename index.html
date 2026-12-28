@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v36'; // change the version here only
+<script>const GAME_VERSION='v39'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -79,13 +79,12 @@ const timer=setInterval(()=>{
 const go=()=>{if(ok)el.remove();else if(failed){failed=false;t0=Date.now();tries=0;document.getElementById('street').textContent='Loading';say('Loading the map');document.getElementById('go').click()}};el.onclick=go;el.onkeydown=e=>{if(e.key=='Enter'||e.key==' ')go()};el.focus()}
 </script>
 
-<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap"></small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Scenery</h2><select id="scenery" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Dashboard</h2><select id="dash" hidden><option value="corner">Top corner</option><option value="gauge">Round gauge</option><option value="pill">Slim pill</option><option value="minimal">Minimal</option><option value="classic">Classic</option></select><h2>Cab dashboard</h2><select id="idash" hidden><option value="std">Standard</option><option value="sport">Sport red</option><option value="neon">Neon blue</option><option value="digital">Digital</option></select><h2>Button size</h2><select id="btns" hidden><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select><h2>Coin hunt</h2><select id="coins" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
+<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap"></small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Scenery</h2><select id="scenery" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Dashboard</h2><select id="dash" hidden><option value="corner">Top corner</option><option value="gauge">Round gauge</option><option value="pill">Slim pill</option><option value="minimal">Minimal</option><option value="classic">Classic</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="bar">Speed bar</option></select><h2>Cab dashboard</h2><select id="idash" hidden><option value="std">Standard</option><option value="sport">Sport red</option><option value="neon">Neon blue</option><option value="digital">Digital</option><option value="race">Race lights</option><option value="retro">Retro needles</option><option value="bars">Big bars</option></select><h2>Button size</h2><select id="btns" hidden><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select><h2>Coin hunt</h2><select id="coins" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
 <div class="p" id="info"><div id="street">Loading</div><div id="msg">Fetching OpenStreetMap data…</div></div>
 <canvas id="map" width="300" height="300" aria-label="Tap to set a destination"></canvas>
 <div class="p" id="spd"><b id="v">0</b><span id="un">km/h</span> <span id="lim"></span></div>
 <canvas id="cockpit"></canvas><button id="eye"></button><button id="fill" hidden>Refuel</button><div id="pad"><svg id="wheel" viewBox="-80 -80 160 160" role="img" aria-label="Steering wheel"><circle r="78" fill="#0001"/><g id="rim" fill="none" stroke="#141a28" stroke-width="15"><circle r="66"/><path d="M-62 0H62M0 0V62" stroke-width="12"/><circle r="66" stroke="#d9b77a" stroke-width="2"/><path d="M0 -74V-58" stroke="#d9b77a" stroke-width="7"/><circle r="17" fill="#141a28" stroke="#d9b77a" stroke-width="2"/></g></svg>
-<div><button class="pedal" id="brake" data-k="s">Brake</button><button class="pedal" id="gas" data-k="w">Gas</button></div></div>
-<div id="gears"><button data-g="P" aria-label="Park">P</button><button data-g="R" aria-label="Reverse">R</button><button data-g="N" aria-label="Neutral">N</button><button data-g="D" aria-label="Drive">D</button></div>
+<div><button class="pedal" id="reverse" data-k="r" aria-label="Reverse">Rev</button><button class="pedal" id="brake" data-k="s">Brake</button><button class="pedal" id="gas" data-k="w">Gas</button></div></div>
 <div id="bar"><button id="bL" aria-label="Left signal">◀</button><button id="bZ" aria-label="Hazard lights">▲</button><button id="bR" aria-label="Right signal">▶</button><button id="blt" aria-label="Headlights">Lights</button><button id="bwp" aria-label="Wipers">Wipers</button><button id="bhn" aria-label="Horn">Horn</button></div>
 <button id="ahead" hidden>Look ahead</button><button id="cal">Recentre tilt</button>
 <div id="att"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Weather data from <a href="https://api.met.no/">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), adapted</div>
@@ -483,11 +482,11 @@ var WX={w:'0',t:0,s:'summer',cover:false};
 try{if(!localStorage.getItem('wd-live')){delete saved.weather;delete saved.time;localStorage.setItem('wd-live','1')}}catch{}
 function apply(){
  document.body.dataset.dash=$('dash').value;document.body.dataset.cam=$('view').value;document.body.dataset.btns=$('btns').value;
- document.body.classList.toggle('tilt',$('steer').value=='tilt');document.body.classList.toggle('swap',$('side').value=='r');spec=model(+$('kind').value);rebuild(spec,$('paint').value);$('gears').className=spec.sel;
+ document.body.classList.toggle('tilt',$('steer').value=='tilt');document.body.classList.toggle('swap',$('side').value=='r');spec=model(+$('kind').value);rebuild(spec,$('paint').value);
  view=+$('view').value;$('un').textContent=$('unit').selectedOptions[0].text;
  const[sky,h,d]=[['#8cc7ee',.85,.6],['#d98e73',.6,.4],['#101a30',.35,.1]][WX.t];
  scene.background.set(sky);scene.fog.color.set(sky);scene.children[0].intensity=h;sun.intensity=d;
- $('stats').innerHTML=`<b>${spec.maker} ${spec.name}</b><br>${spec.cls}, ${spec.seats}, ${spec.len} m<br>${spec.sel} gear selector, ${spec.digital?'digital':'dial'} cluster<br>`+[['Acceleration',spec.acc/22],['Top speed',spec.top/92],['Steering',spec.turn/2]].map(([n,v])=>n+'<i style="width:'+Math.min(100,v*100)+'%"></i>').join('');
+ $('stats').innerHTML=`<b>${spec.maker} ${spec.name}</b><br>${spec.cls}, ${spec.seats}, ${spec.len} m<br>${spec.digital?'digital':'dial'} cluster<br>`+[['Acceleration',spec.acc/22],['Top speed',spec.top/92],['Steering',spec.turn/2]].map(([n,v])=>n+'<i style="width:'+Math.min(100,v*100)+'%"></i>').join('');
  for(const i of IDS)[...$(i).nextElementSibling.children].forEach((b,n)=>b.setAttribute('aria-pressed',n==$(i).selectedIndex));
  try{localStorage.setItem('wd-set',JSON.stringify(Object.fromEntries(IDS.map(i=>[i,$(i).value]))))}catch{}
 }
@@ -580,7 +579,6 @@ function buildCab(){
  bx(0,-.87,.42,.32,.2,.8,soft);bx(0,-.758,.42,.25,.02,.76,trim);for(const k of[-1,1])tube([[k*.165,-.77,.8],[k*.16,-.755,.4],[k*.155,-.77,0]],.012,lea);
  bx(0,-.75,.66,.15,.012,.13,gloss);bx(0,-.741,.66,.075,.006,.11,dk);
  ring(0,-.744,.5,.062,.006,al,cab,Math.PI/2);
- if(spec.sel=='rotary'){cyl(0,-.725,.5,.043,.042,al,cab,0);ring(0,-.703,.5,.03,.003,led,cab,Math.PI/2)}else if(spec.sel=='lever'){add(new THREE.ConeGeometry(.055,.07,24),lea,0,-.72,.5);tube([[0,-.72,.5],[0,-.64,.475]],.011,al);bx(0,-.625,.47,.06,.055,.07,lea);bx(0,-.595,.47,.035,.006,.045,gloss)}else if(spec.sel=='toggle'){bx(0,-.72,.5,.07,.04,.1,al,-.2);bx(0,-.695,.49,.055,.012,.06,gloss,-.2)}else{tube([[.33,-.53,.66],[.24,-.52,.64],[.19,-.49,.62]],.013,al);cyl(.18,-.485,.615,.022,.05,lea)}
  for(const x of[-.065,.065]){ring(x,-.743,.31,.04,.007,al,cab,Math.PI/2);cyl(x,-.755,.31,.036,.004,dk,cab,0)}
  cyl(-.065,-.71,.31,.031,.09,paint,cab,0);cyl(-.065,-.662,.31,.033,.008,gloss,cab,0);
  bx(0,-.715,.05,.27,.085,.34,seat);seam([-.1,-.67,.2],[-.1,-.67,-.1]);seam([.1,-.67,.2],[.1,-.67,-.1]);
@@ -611,12 +609,18 @@ function buildCab(){
 }
 function drawScreens(){
  const u=+$('unit').value,sp=Math.round(Math.abs(car_.v)*u),un=$('unit').selectedOptions[0].text;
- const look=$('idash').value,[bg,ac,ink]={std:['#04070e',spec.col,'#fff'],sport:['#170406','#ff3b30','#fff'],neon:['#020b1f','#33e1ff','#bff4ff'],digital:['#000','#52e07a','#d8ffe4']}[look];
+ const look=$('idash').value,[bg,ac,ink]={std:['#04070e',spec.col,'#fff'],sport:['#170406','#ff3b30','#fff'],neon:['#020b1f','#33e1ff','#bff4ff'],digital:['#000','#52e07a','#d8ffe4'],race:['#0b0b0d','#ffd23f','#fff'],retro:['#2a1c0e','#ffa62b','#ffe9c4'],bars:['#0d1b2a','#4ff0ff','#fff']}[look];
  let g=clu.g;const T=(t,x,y,z,c=ink,al='center')=>{g.fillStyle=c;g.textAlign=al;g.font=z+'px Jost,sans-serif';g.fillText(t,x,y)};
  g.fillStyle=bg;g.fillRect(0,0,512,192);
  const dial=(x,f,label)=>{g.lineWidth=12;for(const[end,c]of[[1,'#ffffff22'],[Math.max(.01,Math.min(1,f)),ac]]){g.strokeStyle=c;g.beginPath();g.arc(x,104,66,2.36,2.36+4.71*end);g.stroke()}T(label,x,150,18,'#aab3c5')};
- if(look=='digital'){T(sp,96,122,88,ac);T(un,96,154,20,'#aab3c5');T((rpm/1000).toFixed(1),416,118,60,ac);T('rpm x1000',416,154,20,'#aab3c5')}else{dial(96,sp/(u>3?spec.top*3.6:spec.top*2.24),un);T(sp,96,118,46);dial(416,rpm/8000,'rpm');T((rpm/1000).toFixed(1),416,118,38)}
- T(shift,256,104,70,ac);T('Fuel '+Math.round(fuel*100)+'%',256,140,20,fuel<.15?'#ff5a47':'#aab3c5');T('Odo '+(odo*(u>3?1:.621)).toFixed(1),256,168,18,'#aab3c5');
+ const top=u>3?spec.top*3.6:spec.top*2.24,cl=f=>Math.max(0,Math.min(1,f));
+ const needle=(x,f,label)=>{g.lineWidth=3;g.strokeStyle=ink;for(let i=0;i<=8;i++){const a=2.36+4.71*i/8;g.beginPath();g.moveTo(x+58*Math.cos(a),104+58*Math.sin(a));g.lineTo(x+70*Math.cos(a),104+70*Math.sin(a));g.stroke()}const a=2.36+4.71*cl(f);g.lineWidth=6;g.strokeStyle=ac;g.beginPath();g.moveTo(x,104);g.lineTo(x+56*Math.cos(a),104+56*Math.sin(a));g.stroke();T(label,x,178,18,'#c9ad82')};
+ const bar=(x,f,v,label)=>{T(v,x+80,110,72);g.fillStyle='#ffffff22';g.fillRect(x,124,160,18);g.fillStyle=ac;g.fillRect(x,124,160*cl(f),18);T(label,x+80,170,20,'#aab3c5')};
+ if(look=='race'){for(let i=0;i<15;i++){g.fillStyle=i<rpm/8000*15?(i<8?'#3ddc84':i<12?'#ffd23f':'#ff3b30'):'#ffffff1c';g.fillRect(34+i*30,54,24,22)}T(sp,96,150,70);T(un,96,178,20,'#aab3c5');T((rpm/1000).toFixed(1),416,150,70,ac);T('rpm x1000',416,178,20,'#aab3c5')}
+ else if(look=='retro'){needle(96,sp/top,sp+' '+un);needle(416,rpm/8000,'rpm x1000')}
+ else if(look=='bars'){bar(16,sp/top,sp,un);bar(336,rpm/8000,(rpm/1000).toFixed(1),'rpm x1000')}
+ else if(look=='digital'){T(sp,96,122,88,ac);T(un,96,154,20,'#aab3c5');T((rpm/1000).toFixed(1),416,118,60,ac);T('rpm x1000',416,154,20,'#aab3c5')}else{dial(96,sp/top,un);T(sp,96,118,46);dial(416,rpm/8000,'rpm');T((rpm/1000).toFixed(1),416,118,38)}
+ T('Fuel '+Math.round(fuel*100)+'%',256,140,20,fuel<.15?'#ff5a47':'#aab3c5');T('Odo '+(odo*(u>3?1:.621)).toFixed(1),256,168,18,'#aab3c5');
  if(blink){if(sig==-1||sig==2)T('◀',200,45,40,'#52e07a');if(sig==1||sig==2)T('▶',312,45,40,'#52e07a')}
  if(+$('lights').value)T(+$('lights').value>1?'High beam':'Lights on',256,22,18,'#7ec8e3');clu.t.needsUpdate=true;
  g=nav.g;g.fillStyle=bg;g.fillRect(0,0,512,320);g.drawImage(M,0,0,320,320);
@@ -636,13 +640,9 @@ function drawDash(){
  const W=innerWidth,H=innerHeight,p=devicePixelRatio||1;if(D.width!=Math.round(W*p)||D.height!=Math.round(H*p)){D.width=W*p;D.height=H*p}
  d.setTransform(p,0,0,p,0,0);d.clearRect(0,0,W,H);if((WX.w=='1'||phase)&&Math.abs(lookY)<.4&&Math.abs(lookP)<.2)glass(H*.4,W);drawScreens();
 }
-let shift='P';
-function setGear(g){const v=car_.v;
- if((g=='P'&&Math.abs(v)>.5)||(g=='R'&&v>.5)||(g=='D'&&v<-.5)){$('msg').textContent='Stop the car before selecting '+g+'.';return}
- shift=g;if(g=='P')car_.v=0;document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==g));
- $('msg').textContent={P:'Parked. Select D or R to move.',R:'Reverse',N:'Neutral: the car rolls, gas only revs.',D:'Drive'}[g]}
-document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>setGear(b.dataset.g));
-addEventListener('keydown',e=>{const g='PRND'[e.key-1];if(g&&e.target.tagName!='INPUT')setGear(g)});
+let shift='D';
+/* no gear stick: the pedals pick the direction */
+function setGear(){shift='D'}
 setGear('P');
 let ac,eng,engG,rainG,noise,sig=0,turned=false,phase=0,clock=0,blink=false,drops=[];
 function audio(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
@@ -685,7 +685,7 @@ function extras(dt,steer){
  const old=Math.floor(phase/Math.PI);if(w)phase+=dt*(w==1?3:6);else if(phase%(2*Math.PI)>.1)phase+=dt*3;else phase=0;if(w&&Math.floor(phase/Math.PI)!=old)swish();
  rain.visible=wet||snowing;rain.position.set(car_.x,0,car_.z);if(wet||snowing)fall(dt,snowing);
  if(wet&&playing()&&drops.length<220&&Math.random()<dt*60)drops.push([Math.random()*innerWidth,Math.random()*innerHeight*.55]);if(!wet)drops=[];
- if(ac){const t=ac.currentTime,o=on();eng.frequency.setTargetAtTime(30+rpm/45,t,.05);engG.gain.setTargetAtTime(o&&fuel>0?(K.w?.09:.05):0,t,.1);rainG.gain.setTargetAtTime(o&&wet?.025:0,t,.2)}
+ if(ac){const t=ac.currentTime,o=on();eng.frequency.setTargetAtTime(30+rpm/45,t,.05);engG.gain.setTargetAtTime(o&&fuel>0?(K.w||K.r?.09:.05):0,t,.1);rainG.gain.setTargetAtTime(o&&wet?.025:0,t,.2)}
 }
 function glass(y0,W){
  const len=spec.wipers=='truck'?y0*.82:spec.wipers=='single'?Math.min(W*.6,y0*.8):Math.min(W*.46,y0*.7),a=-Math.PI+.12+(1-Math.cos(phase))*1.05;
@@ -696,11 +696,12 @@ function glass(y0,W){
 }
 let last=performance.now(),tick=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const c=car_;if(!playing())for(const k in K)K[k]=0;
- if(K.w&&shift=='P')$('msg').textContent='Parked. Select D or R to move.';
- if(K.w&&fuel>0){if(shift=='D')c.v+=spec.acc*dt;if(shift=='R')c.v-=4*dt}
+ /* GAS drives forward, Rev drives backward; pressed while rolling the other way, each one brakes first */
+ const stop=a=>c.v-=Math.sign(c.v)*Math.min(Math.abs(c.v),a*dt);
+ if(K.w&&K.r)stop(18);else if(K.w){if(c.v<-.3)stop(18);else{shift='D';if(fuel>0)c.v+=spec.acc*dt}}else if(K.r){if(c.v>.3)stop(18);else{shift='R';if(fuel>0)c.v-=4*dt}}
  const gw=$('grip').value=='1'?WX.w:'0',brk=gw=='snow'?.4:gw=='1'?.65:1;
- if(K.s)c.v-=Math.sign(c.v)*Math.min(Math.abs(c.v),18*brk*dt);if(shift=='P')c.v=0;
- if(!K.w&&!K.s)c.v*=1-.6*dt;if(K[' '])c.v*=1-4*brk*dt;
+ if(K.s)c.v-=Math.sign(c.v)*Math.min(Math.abs(c.v),18*brk*dt);
+ if(!K.w&&!K.s&&!K.r)c.v*=1-.6*dt;if(K[' '])c.v*=1-4*brk*dt;
  c.v=Math.max(-6,Math.min(spec.top,c.v));
  const tilting=$('steer').value=='tilt'&&got;
  if(tilting&&grab===null)wheelA=clamp((Math.abs(tilt)<2?0:tilt)/30)*120;else if(grab===null)wheelA*=Math.max(0,1-8*dt);
@@ -2059,6 +2060,10 @@ body[data-dash=minimal]:not(.inside) #spd{background:none!important;border:0!imp
 body[data-dash=minimal]:not(.inside) :is(#comp,#wxl){display:none!important}
 body[data-dash=pill]:not(.inside) #spd{right:8px!important;bottom:196px!important;display:flex;align-items:baseline;gap:5px;padding:4px 14px;border-radius:30px!important}
 body[data-dash=pill] #spd b{font-size:26px}
+body:is([data-dash=ring],[data-dash=lcd],[data-dash=bar]):not(.inside) #spd{box-sizing:border-box}
+body[data-dash=ring]:not(.inside) #spd{width:96px;height:96px;padding-top:18px;border-radius:50%!important;border:4px solid #ff4fd8!important;box-shadow:0 0 14px #ff4fd8,inset 0 0 14px #ff4fd8;color:#ffd6f5}
+body[data-dash=lcd]:not(.inside) #spd{min-width:104px;padding:6px 10px;border-radius:6px!important;border:4px solid #3a3f35!important;background:#a9c08a!important;color:#1d2a14;font-family:ui-monospace,monospace;text-align:right}
+body[data-dash=bar]:not(.inside) #spd{width:150px;padding:6px 10px 16px;border-radius:10px!important;background:linear-gradient(90deg,#3ddc84,#ffd23f,#ff5a47) 10px calc(100% - 7px)/calc((100% - 20px)*var(--p,0)) 6px no-repeat,#0e1420e6!important}
 /* button sizes */
 body:is([data-btns=s],[data-btns=m]) #pad{padding:6px 8px calc(30px + env(safe-area-inset-bottom))}
 body:is([data-btns=s],[data-btns=m]) #gears{bottom:calc(30px + env(safe-area-inset-bottom));padding:0;gap:3px}
@@ -2141,7 +2146,7 @@ const put=(e,x,y)=>{for(const[k,v]of[['position','fixed'],['left',x+'px'],['top'
 function layout(){if(!document.body.classList.contains('playing'))return;const W=innerWidth,H=innerHeight,used=[];
  const take=e=>{const r=box(e);if(r)used.push(r)};
  const free=(x,y,w,h)=>x>=0&&y>=0&&x+w<=W&&y+h<=H&&!used.some(r=>x<r.right+GAP&&x+w+GAP>r.left&&y<r.bottom+GAP&&y+h+GAP>r.top);
- ['#wheel','#brake','#gas','#gears','#bar','#att'].forEach(s=>take($q(s)));
+ ['#wheel','#reverse','#brake','#gas','#bar','#att'].forEach(s=>take($q(s)));
  let y=EDGE;for(const s of['#open','#eye','#cal','#fill','#ahead']){const e=$q(s);if(!box(e))continue;e.style.setProperty('right',EDGE+'px','important');e.style.setProperty('top',y+'px','important');y=box(e).bottom+GAP;take(e)}
  const q=$q('#qm');if(box(q)){q.style.width='min(220px,55vw)';const b=q.getBoundingClientRect(),low=used.filter(u=>u.right>b.left&&u.left<b.right&&u.top>H/3).map(u=>u.top);
   q.style.maxHeight=Math.max(110,Math.min(H,...low)-b.top-GAP)+'px';take(q)}
@@ -2188,4 +2193,5 @@ html body.playing.inside #map#map{display:block!important;width:140px!important;
 <style>/* v34: each camera shows only its own dashboard option */
 body[data-cam="1"] #pgSet [data-k=dash],body:not([data-cam="1"]) #pgSet [data-k=idash]{display:none!important}
 </style>
+<style>#gears{display:none!important}#pad #reverse{height:92px;border-color:#8fd0ff}#pad button.pedal{width:56px;margin-left:6px}body.swap #pad button.pedal{margin:0 6px 0 0}#wheel{width:150px;height:150px}</style>
 </body></html>
