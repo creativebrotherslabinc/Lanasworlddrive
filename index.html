@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v30'; // change the version here only
+<script>const GAME_VERSION='v31'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -2072,5 +2072,31 @@ const bg=document.querySelector('#splash .bg'),art=document.getElementById('spa'
 if(bg)stamp(bg.src,u=>{if(art)art.src=u});
 const a=getComputedStyle(document.documentElement).getPropertyValue('--art').match(/data:[^)"']+/);
 if(a)stamp(a[0],u=>document.documentElement.style.setProperty('--art','url('+u+')'));}
+</script>
+<script>
+// HUD layout: places every panel in free space so none sits on another
+{const $q=s=>document.querySelector(s),GAP=6,EDGE=8;
+const box=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!='hidden'?e.getBoundingClientRect():null;
+const put=(e,x,y)=>{for(const[k,v]of[['position','fixed'],['left',x+'px'],['top',y+'px'],['right','auto'],['bottom','auto'],['transform','none'],['margin','0']])e.style.setProperty(k,v,'important')};
+function layout(){if(!document.body.classList.contains('playing'))return;const W=innerWidth,H=innerHeight,used=[];
+ const take=e=>{const r=box(e);if(r)used.push(r)};
+ const free=(x,y,w,h)=>x>=0&&y>=0&&x+w<=W&&y+h<=H&&!used.some(r=>x<r.right+GAP&&x+w+GAP>r.left&&y<r.bottom+GAP&&y+h+GAP>r.top);
+ ['#wheel','#brake','#gas','#gears','#bar','#att'].forEach(s=>take($q(s)));
+ let y=EDGE;for(const s of['#open','#eye','#cal','#fill','#ahead']){const e=$q(s);if(!box(e))continue;e.style.setProperty('right',EDGE+'px','important');e.style.setProperty('top',y+'px','important');y=box(e).bottom+GAP;take(e)}
+ const q=$q('#qm');if(box(q)){q.style.width='min(220px,55vw)';const b=q.getBoundingClientRect(),low=used.filter(u=>u.right>b.left&&u.left<b.right&&u.top>H/3).map(u=>u.top);
+  q.style.maxHeight=Math.max(110,Math.min(H,...low)-b.top-GAP)+'px';take(q)}
+ const top=['corner','gauge','minimal'].includes(document.body.dataset.dash);
+ const place=(s,fromBottom)=>{const e=$q(s);if(!e)return;e.style.removeProperty('visibility');if(!box(e))return;put(e,0,0);
+  const r=e.getBoundingClientRect(),w=Math.ceil(r.width),h=Math.ceil(r.height);
+  const xs=fromBottom?[W-w-EDGE,EDGE,...used.map(u=>u.left-w-GAP)]:[EDGE,(W-w)/2,...used.map(u=>u.right+GAP)];
+  for(let i=0;i<H;i+=4){const py=fromBottom?H-h-i:EDGE+i;for(const x of xs)if(free(x,py,w,h)){put(e,x,py);take(e);return}}
+  e.style.setProperty('visibility','hidden','important')};
+ const info=$q('#info');if(info){const right=Math.min(W,...used.filter(u=>u.top<90&&u.left>W/3).map(u=>u.left));info.style.setProperty('max-width',Math.max(130,right-EDGE-GAP-(top?104:0))+'px','important')}
+ if(top)place('#spd');
+ place('#info');
+ if(!top)place('#spd',true);
+ ['#map','#coinhud','#comp','#wxl','#mis'].forEach(s=>place(s));}
+setInterval(layout,200);addEventListener('resize',layout);addEventListener('click',()=>setTimeout(layout,0));}
+document.head.insertAdjacentHTML('beforeend','<style>body:has(#qm:not([hidden])) :is(#eye,#cal,#fill,#ahead){visibility:hidden!important}</style>');
 </script>
 </body></html>
