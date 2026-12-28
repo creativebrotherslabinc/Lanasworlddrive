@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v69'; // change the version here only
+<script>const GAME_VERSION='v72'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -1825,7 +1825,7 @@ function weatherTick(){if(['season','weather','time'].some(i=>$(i).value=='live'
   let[sky,h,d]=[['#8cc7ee',.85,.6],['#d98e73',.6,.4],['#2a3b5c',.7,.25]][WX.t];
   if(WX.w!='0'){sky=['#a9b4bf','#8d7f84','#141a24'][WX.t];d*=.35;h*=.95}
   scene.background.set(sky);scene.fog.color.set(sky);scene.children[0].intensity=h;sun.intensity=d;
-  const hz=$('grip').value=='1'?WX.w:'0';scene.fog.near=hz=='fog'?8:hz=='snow'?50:150;scene.fog.far=hz=='fog'?90:hz=='snow'?250:hz=='1'?400:600}
+  const hz=$('grip').value=='1'?WX.w:WX.w=='fog'?'fog':'0';scene.fog.near=hz=='fog'?8:hz=='snow'?50:150;scene.fog.far=hz=='fog'?90:hz=='snow'?250:hz=='1'?400:600}
  const live=['season','weather','time'].filter(i=>$(i).value=='live');
  $('wxl').textContent=(live.length==3?(liveW?`Live ${Math.round(liveW.temp)}°C · `:'Live weather unavailable · '):'')+{0:'Clear',cloud:'Cloudy',1:'Rain',snow:'Snow',fog:'Fog'}[WX.w]+' · '+WX.s[0].toUpperCase()+WX.s.slice(1)}
 document.body.insertAdjacentHTML('beforeend','<div id="wxl"></div>');
@@ -3017,5 +3017,61 @@ resolveWx=(...a)=>{const k=['season','weather','time'].map(i=>$(i).value).join()
  for(let i=0;i<=na;i++){const a=-hl+2*hl*i/na;for(const b of[-hw,0,hw]){const px=x+fx*a+fz*b,pz=z+fz*a-fx*b;
   if(inside(px,pz)){const r=nearest({x:px,z:pz});if(!(r.r&&r.r.t.tunnel&&r.d<r.r.w/2))n++}}}
  return n}}
+</script>
+<script>
+/* lit windows at night: emissive maps drawn in code, only some windows switched on */
+{const M=buildingMats();
+const panes={pane:[[9,9,110,110]],apartments:[[36,30,56,66]],office:[[5,10,118,104]],shop:[[22,28,34,62],[76,28,34,62]],front:[[14,42,150,78]],church:[[50,44,28,62]],industrial:[[20,18,88,16]]};
+for(const k in panes){const m=M[k],w=k=='front'?256:128,c=document.createElement('canvas'),g=c.getContext('2d');c.width=w;c.height=128;g.fillStyle='#000';g.fillRect(0,0,w,128);
+ for(const[x,y,W,H]of panes[k]){g.fillStyle='#ffd58a';g.fillRect(x,y,W,H);g.fillStyle='#000';g.fillRect(x+W/2-2,y,4,H);g.fillRect(x,y+H/2-2,W,4)}
+ m.emissiveMap=new THREE.CanvasTexture(c);m.emissiveMap.anisotropy=m.map.anisotropy;
+ m.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vLit;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvLit=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader='varying vec3 vLit;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`vec2 cell=floor(vUv)+floor(vLit.xz/${k=='pane'?'4':'23'}.)+vec2(0.,floor(vLit.y/${k=='pane'?'3':'40'}.));
+totalEmissiveRadiance*=texture2D(emissiveMap,vUv).rgb*step(.6,fract(sin(dot(mod(cell,97.),vec2(12.9898,78.233)))*43758.5453));`)};
+ m.customProgramCacheKey=()=>'lit-'+k;m.userData.cut=true;m.needsUpdate=true}
+/* off by day, soft at dusk, bright at night */
+const light=()=>{const v=[0,.35,1][WX.t]||0;for(const k in panes)M[k].emissive.setScalar(v)};light();setInterval(light,1000)}
+</script>
+<script>
+/* light-weight mist and wet-road shine: no second render of the scene */
+{const soft=document.createElement('canvas');soft.width=soft.height=64;const g=soft.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64);
+const mat=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(soft),transparent:true,opacity:.22,depthWrite:false}),mist=new THREE.Group();scene.add(mist);mist.visible=false;
+for(let i=0;i<14;i++){const m=new THREE.Sprite(mat);m.scale.set(22,7,1);m.position.set(Math.random()*80-40,1+Math.random()*2,Math.random()*80-40);mist.add(m)}
+const wet=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+ uniforms:{sky:{value:new THREE.Color()},night:{value:0}},
+ vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+ fragmentShader:`uniform vec3 sky;uniform float night;varying vec3 w;
+ void main(){vec3 v=normalize(cameraPosition-w);float f=pow(1.-clamp(v.y,0.,1.),3.);
+ float patch_=smoothstep(.2,.9,sin(w.x*.31)*sin(w.z*.23)+.5*sin((w.x+w.z)*.11)+.4);
+ float streak=night*pow(max(0.,sin(w.x*.9)*sin(w.z*.9)),8.)*f;
+ gl_FragColor=vec4(mix(sky,vec3(1.,.82,.55),streak),clamp(f*(.25+.45*patch_)+.06*patch_+streak,0.,.7));}`});
+let road,sheen,at;
+setInterval(()=>{if(!world)return;if(world!==at){road=world.children.find(o=>o.isMesh&&!o.material.transparent&&o.material.fog===false&&o.geometry.attributes.uv);sheen=null;if(road){at=world;sheen=new THREE.Mesh(road.geometry,wet);world.add(sheen)}}
+ if(sheen){sheen.visible=WX.w=='1';const fog=WX.w=='fog';if(road.material.fog!==fog){road.material.fog=fog;road.material.needsUpdate=true}}
+ wet.uniforms.sky.value.copy(scene.background).lerp(new THREE.Color('#fff'),.25);wet.uniforms.night.value=WX.t==2?1:0;
+ mist.visible=WX.w=='fog'&&playing();mat.color.copy(scene.fog.color).lerp(new THREE.Color('#fff'),.15)},500);
+/* the mist stays around the car and drifts */
+let last=performance.now();(function drift(now){requestAnimationFrame(drift);const dt=Math.min(.05,(now-last)/1000)||0;last=now;if(!mist.visible||window.paused)return;
+ for(const m of mist.children){const p=m.position;p.x+=dt*.8;if(Math.abs(p.x-car_.x)>40)p.x=car_.x-Math.sign(p.x-car_.x)*39;if(Math.abs(p.z-car_.z)>40)p.z=car_.z-Math.sign(p.z-car_.z)*39}})(last)}
+</script>
+<script>
+/* cloth: a small flag on the car, 35 points joined by springs (Verlet) */
+{const NX=7,NY=5,W=.62,H=.4,pts=[],links=[];
+for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=0,y=-j*H/(NY-1),z=-i*W/(NX-1);pts.push({x,y,z,ox:x,oy:y,oz:z,pin:i==0})}
+const link=(a,b)=>links.push([pts[a],pts[b],Math.hypot(pts[a].y-pts[b].y,pts[a].z-pts[b].z)]);
+for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const n=j*NX+i;if(i<NX-1)link(n,n+1);if(j<NY-1)link(n,n+NX);if(i<NX-1&&j<NY-1){link(n,n+NX+1);link(n+1,n+NX)}}
+const geo=new THREE.PlaneGeometry(W,H,NX-1,NY-1),cloth=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#d9b77a',emissive:'#3a2c10',side:2}));cloth.frustumCulled=false;cloth.material.userData.cut=true;
+const pole=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.2,6),new THREE.MeshLambertMaterial({color:'#c9ced3'}));pole.material.userData.cut=true;
+const flag=new THREE.Group();flag.add(cloth);car.add(flag,pole);
+let last=performance.now(),t=0;
+(function wave(now){requestAnimationFrame(wave);const dt=Math.min(.033,(now-last)/1000)||0;last=now;
+ flag.visible=pole.visible=!document.body.classList.contains('inside');if(window.paused||!flag.visible||!dt)return;t+=dt;
+ flag.position.set(spec.wid*.36,spec.top_+.75,-spec.len*.36);pole.position.set(flag.position.x,spec.top_+.15,flag.position.z);
+ const wind=1.5+Math.min(30,Math.abs(car_.v)),dir=car_.v<-.5?1:-1;
+ for(const p of pts){if(p.pin)continue;const x=p.x,y=p.y,z=p.z,gust=Math.sin(t*9+z*11+y*5);
+  p.x+=(x-p.ox)*.96+gust*wind*.35*dt*dt*10;p.y+=(y-p.oy)*.96-6*dt*dt;p.z+=(z-p.oz)*.96+dir*wind*dt*dt*1.5;p.ox=x;p.oy=y;p.oz=z}
+ for(let k=0;k<4;k++)for(const[a,b,len]of links){const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,d=Math.hypot(dx,dy,dz)||1,f=(d-len)/d,wa=a.pin?0:b.pin?1:.5,wb=b.pin?0:a.pin?1:.5;
+  a.x+=dx*f*wa;a.y+=dy*f*wa;a.z+=dz*f*wa;b.x-=dx*f*wb;b.y-=dy*f*wb;b.z-=dz*f*wb}
+ const P=geo.attributes.position;pts.forEach((p,i)=>P.setXYZ(i,p.x,p.y,p.z));P.needsUpdate=true;geo.computeVertexNormals()})(last)}
 </script>
 </body></html>
