@@ -408,7 +408,7 @@ function model(i){
  const[name,maker,cls,seats,len,type,ph,no,mk]=CAT[i]||CAT[0],[a,b,c,e,belt,top]=SH[type],[kmh,sec]=PH[ph];
  const big=['bus','artic','box','semi'].includes(type),wid=big?2.5:len<3.6?1.65:1.92;
  const big_=type=='van'||type=='rv';
- return{name,maker,cls,seats,len,type,no,wid,belt,top_:top,a,b,c,e,top:kmh/3.6,acc:Math.min(22,70/sec),turn:Math.max(.9,2.2-len*.12),
+ return{name,maker,cls,seats,len,type,no,wid,belt,top_:top,a,b,c,e,top:Math.min(kmh,120)/3.6,acc:Math.min(22,70/sec),turn:Math.max(.9,2.2-len*.12),
   col:MK[mk-1],trim:TR[mk-1],digital:mk==4||no==11,sel:big||big_?'column':SEL[no%3],wipers:big?'truck':type=='super'?'single':'pair',
   eye:big?belt+.85:(belt+top)/2+.1,ez:len*(big?.36:type=='van'||type=='rv'?.2:-.02)}}
 function prism(pts,w,m,g){const q=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(...p))),{depth:w,bevelEnabled:false});q.rotateY(-Math.PI/2);const o=new THREE.Mesh(q,m);o.position.x=w/2;g.add(o)}
