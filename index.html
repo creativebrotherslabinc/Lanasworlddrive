@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v53'; // change the version here only
+<script>const GAME_VERSION='v58'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -79,7 +79,7 @@ const timer=setInterval(()=>{
 const go=()=>{if(ok)el.remove();else if(failed){failed=false;t0=Date.now();tries=0;document.getElementById('street').textContent='Loading';say('Loading the map');document.getElementById('go').click()}};el.onclick=go;el.onkeydown=e=>{if(e.key=='Enter'||e.key==' ')go()};el.focus()}
 </script>
 
-<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap"></small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Solid barriers</h2><select id="barriers" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Scenery</h2><select id="scenery" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Dashboard</h2><select id="dash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Inside layout</h2><select id="idash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Button size</h2><select id="btns" hidden><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select><h2>Coin hunt</h2><select id="coins" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
+<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap"></small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Solid barriers</h2><select id="barriers" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Traffic and people</h2><select id="traffic" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Scenery</h2><select id="scenery" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Dashboard</h2><select id="dash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Inside layout</h2><select id="idash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Button size</h2><select id="btns" hidden><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select><h2>Coin hunt</h2><select id="coins" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
 <div class="p" id="info"><div id="street">Loading</div><div id="msg">Fetching OpenStreetMap data…</div></div>
 <canvas id="map" width="300" height="300" aria-label="Tap to set a destination"></canvas>
 <div class="p" id="spd"><b id="v">0</b><span id="un">km/h</span> <span id="lim"></span></div>
@@ -273,15 +273,18 @@ async function roadData(lat,lon,R){const tiles=await tilesAround(lat,lon,R),els=
 /* real OpenStreetMap buildings: every outline, with type, levels and roof tags. null if no server answers in time */
 const osmB=new Map();
 function osmBuildings(lat,lon,r){const key=[lat,lon,r].join();if(osmB.has(key))return osmB.get(key);
- const body='data='+encodeURIComponent(`[out:json][timeout:12];(way[building](around:${r},${lat},${lon});way[highway][junction~"^(roundabout|circular)$"](around:${r},${lat},${lon});node[highway=mini_roundabout](around:${r},${lat},${lon});way[barrier~"^(guard_rail|jersey_barrier)$"](around:${r},${lat},${lon});way[highway][maxspeed](around:${r},${lat},${lon});way[highway][~"^cycleway"~"lane|track"](around:${r},${lat},${lon});node[highway~"^(give_way|bus_stop)$"](around:${r},${lat},${lon});node[barrier=toll_booth](around:${r},${lat},${lon});nwr[amenity~"^(parking|fuel)$"](around:${r},${lat},${lon}););out body geom qt;`);
+ const body='data='+encodeURIComponent(`[out:json][timeout:12];(way[building](around:${r},${lat},${lon});way[highway][junction~"^(roundabout|circular)$"](around:${r},${lat},${lon});node[highway=mini_roundabout](around:${r},${lat},${lon});way[barrier~"^(guard_rail|jersey_barrier)$"](around:${r},${lat},${lon});way[highway][maxspeed](around:${r},${lat},${lon});way[highway][~"^cycleway"~"lane|track"](around:${r},${lat},${lon});node[highway~"^(give_way|bus_stop|traffic_signals|stop|crossing)$"](around:${r},${lat},${lon});node[barrier=toll_booth](around:${r},${lat},${lon});nwr[man_made~"^(tower|communications_tower|chimney|storage_tank|silo|obelisk)$"](around:${r},${lat},${lon});nwr[historic~"^(castle|ruins|fort|monument|memorial)$"](around:${r},${lat},${lon});nwr[leisure=stadium](around:${r},${lat},${lon});nwr[amenity~"^(parking|fuel)$"](around:${r},${lat},${lon}););out body geom qt;`);
  const job=Promise.any(SERVERS.map(async u=>{const res=await net_(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:AbortSignal.timeout(12000)});
-  if(!res.ok)throw res.status;const d=await res.json();if(d.remark)throw d.remark;return d.elements.filter(e=>e.geometry||e.type=='node')})).catch(e=>{osmB.delete(key);console.warn('OSM buildings',e);return null});
+  if(!res.ok)throw res.status;const d=await res.json();if(d.remark)throw d.remark;return d.elements.filter(e=>e.geometry||e.bounds||e.type=='node')})).catch(e=>{osmB.delete(key);console.warn('OSM buildings',e);return null});
  osmB.set(key,job);if(osmB.size>20)osmB.delete(osmB.keys().next().value);return job}
 const lands=new Map();
 function countryOf(lat,lon){const k=lat.toFixed(2)+','+lon.toFixed(2);if(!lands.has(k))lands.set(k,net_(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&lat=${lat}&lon=${lon}`,{signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(j=>{const a=j.address||{},v=Object.values(a);
  return[(a.country_code||'').toUpperCase(),v.includes('CN-HK')&&'HK',v.includes('CN-MO')&&'MO'].filter(Boolean)}).catch(()=>{lands.delete(k);return[]}));return lands.get(k)}
+/* is this backup outline already covered by a detailed one? */
+function covered(e,list){const g=e.geometry,mid=p=>[p.reduce((s,q)=>s+q.lon,0)/p.length,p.reduce((s,q)=>s+q.lat,0)/p.length],within=([x,y],p)=>{let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a.lat>y!=b.lat>y&&x<(b.lon-a.lon)*(y-a.lat)/(b.lat-a.lat)+a.lon)k=!k}return k},c=mid(g);
+ return list.some(h=>{if(!h.geometry)return false;const m=mid(h.geometry);return Math.abs(m[0]-c[0])<.004&&Math.abs(m[1]-c[1])<.004&&(within(c,h.geometry)||within(m,g))})}
 window.fetch=async(u,o)=>{if(!SERVERS.includes(u))return net_(u,o);
- const m=decodeURIComponent(o.body.slice(5)).match(/around:([\d.]+),(-?[\d.]+),(-?[\d.]+)/),[tiled,real,codes]=await Promise.all([roadData(+m[2],+m[3],+m[1]),osmBuildings(+m[2],+m[3],+m[1]),countryOf(+m[2],+m[3])]),houses=(real||[]).filter(e=>e.tags&&e.tags.building),extra=(real||[]).filter(e=>e.tags&&(!e.tags.building||e.tags.amenity=='fuel')).map(e=>{const t=e.tags;return t.junction&&e.type=='way'?{type:'ring',id:e.id,tags:{},geometry:e.geometry}:t.barrier&&e.type=='way'?{type:'barrier',id:e.id,tags:{barrier:t.barrier},geometry:e.geometry}:t.highway=='mini_roundabout'?e:{type:'extra',id:e.id,tags:{},x:t,lat:e.lat!=null?e.lat:e.bounds&&(e.bounds.minlat+e.bounds.maxlat)/2,lon:e.lon!=null?e.lon:e.bounds&&(e.bounds.minlon+e.bounds.maxlon)/2,geometry:e.geometry}}),elements=(houses.length?tiled.filter(e=>!e.tags.building).concat(houses):tiled).concat(extra);
+ const m=decodeURIComponent(o.body.slice(5)).match(/around:([\d.]+),(-?[\d.]+),(-?[\d.]+)/),[tiled,real,codes]=await Promise.all([roadData(+m[2],+m[3],+m[1]),osmBuildings(+m[2],+m[3],+m[1]),countryOf(+m[2],+m[3])]),houses=(real||[]).filter(e=>e.tags&&e.tags.building),extra=(real||[]).filter(e=>e.tags&&(!e.tags.building||e.tags.amenity=='fuel')).map(e=>{const t=e.tags;return t.junction&&e.type=='way'?{type:'ring',id:e.id,tags:{},geometry:e.geometry}:t.barrier&&e.type=='way'?{type:'barrier',id:e.id,tags:{barrier:t.barrier},geometry:e.geometry}:t.highway=='mini_roundabout'?e:{type:'extra',id:e.id,tags:{},x:t,lat:e.lat!=null?e.lat:e.bounds&&(e.bounds.minlat+e.bounds.maxlat)/2,lon:e.lon!=null?e.lon:e.bounds&&(e.bounds.minlon+e.bounds.maxlon)/2,geometry:e.geometry,box:e.bounds}}),elements=(houses.length?tiled.filter(e=>!e.tags.building||!covered(e,houses)).concat(houses):tiled).concat(extra);
  await ready_;return new Response(JSON.stringify({elements:elements.concat(codes.map((c,i)=>({type:'area',id:-1-i,tags:{'ISO3166-1':c}})))}))};
 let grow=false;
 const $=i=>document.getElementById(i),R=new THREE.WebGLRenderer({antialias:true});
@@ -327,7 +330,7 @@ function sprite(t,x,y,z){const c=document.createElement('canvas');c.width=512;c.
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(24,3,1);s.position.set(x,y,z);world.add(s);labels.push(s)}
 function build(d){
  raw=d;pad_.visible=false;const[lat,lon]=d.center;origin=d.center;
- let keep=null;if(world){const g=world.children.find(o=>o.userData.land);if(g){const[a,b]=g.userData.land,x=-(b-lon)*111320*Math.cos(lat*Math.PI/180),z=(lat-a)*110540;if(Math.hypot(x,z)<HALF){world.remove(g);g.position.set(x,-.03,z);keep=g}}scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.userData.ownMap){o.material.map.dispose();o.material.dispose()}o.geometry&&o.geometry.dispose();if(o.material&&o.material.transparent&&o.material.map)o.material.map.dispose()})}world=new THREE.Group();scene.add(world);if(keep)world.add(keep);roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;
+ let keep=null;if(world){const g=world.children.find(o=>o.userData.land);if(g){const[a,b]=g.userData.land,x=-(b-lon)*111320*Math.cos(lat*Math.PI/180),z=(a-lat)*110540;if(Math.hypot(x,z)<HALF){world.remove(g);g.position.set(x,-.03,z);keep=g}}scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.userData.ownMap){o.material.map.dispose();o.material.dispose()}o.geometry&&o.geometry.dispose();if(o.material&&o.material.transparent&&o.material.map)o.material.map.dispose()})}world=new THREE.Group();scene.add(world);if(keep)world.add(keep);roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;
  const kx=111320*Math.cos(lat*Math.PI/180);const P=g=>({x:-(g.lon-lon)*kx,z:(g.lat-lat)*110540});
  /* x is west, z is north: keeps left and right correct in the 3D view */
  const tris=[],lines=[];const tri=(a,...p)=>p.forEach(q=>a.push(q[0],q[1],q[2]));
@@ -482,7 +485,7 @@ function rebuild(v,paint){
  beacons=has('L')?[[-.35,'#1463ff'],[.35,'#ff2020']].map(([x,k])=>{const m=bx(x,top+.14,c*L-.3,.5,.16,.3,k,roof);m.material=new THREE.MeshBasicMaterial({color:k});return m}):[];
  v.belt=belt;v.top_=top;v.wid=w;v.eye=Math.max(belt+.3,(belt+top)/2+.05);v.ez=(e+c)/2*L-.9;
 }
-let spec;const IDS=['city','side','sound','lights','wipe','weather','steer','kind','paint','view','time','unit','lab','snames','marks','season','grip','barriers','scenery','dash','idash','btns','coins'];
+let spec;const IDS=['city','side','sound','lights','wipe','weather','steer','kind','paint','view','time','unit','lab','snames','marks','season','grip','barriers','traffic','scenery','dash','idash','btns','coins'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('wd-set'))||{}}catch{}
 try{if(!localStorage.getItem('wd-tilt-default')){delete saved.steer;localStorage.setItem('wd-tilt-default','1')}}catch{}
 var WX={w:'0',t:0,s:'summer',cover:false};
@@ -1023,7 +1026,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const page=(id,title,search)=>{document.body.insertAdjacentHTML('beforeend',`<section class="pg" id="${id}"><header><button class="back">‹ Back</button><b>${title}</b></header>${search?`<input type="search" placeholder="${search}" aria-label="${search}"><div class="list"></div>`:''}</section>`);const p=$(id);p.querySelector('.back').onclick=()=>p.classList.remove('on');p.onkeydown=e=>e.stopPropagation();return p};
 const cars=page('pgCar','Choose a car','Search maker, model or type'),city=page('pgCity','Choose a city','Search city or country'),set=page('pgSet','Settings');
-for(const i of['steer','side','sound','lights','wipe','weather','paint','view','time','unit','lab','snames','marks','season','grip','barriers','scenery','dash','idash','btns','coins']){const s=$(i);set.append(s.previousElementSibling,s,s.nextElementSibling)}
+for(const i of['steer','side','sound','lights','wipe','weather','paint','view','time','unit','lab','snames','marks','season','grip','barriers','traffic','scenery','dash','idash','btns','coins']){const s=$(i);set.append(s.previousElementSibling,s,s.nextElementSibling)}
 const main=document.createElement('div');main.className='main';main.innerHTML='<button id="mCar"></button><button id="mCity"></button><button id="mSet">Settings</button>';$('start').before(main);
 let town='Toronto';
 const names=()=>{$('mCar').textContent='Car: '+spec.name;$('mCity').textContent='City: '+town};
@@ -1190,7 +1193,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const back=page.querySelector('.back');back.remove();
 const grid=document.createElement('div');grid.className='sgrid';const items=[];
-for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['season','Season'],['wipe','Wipers'],['grip','Affects driving'],['barriers','Solid barriers']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed'],['dash','Screen layout'],['idash','Screen layout'],['btns','Button size'],['coins','Coin hunt']]],['View',[['view','Camera'],['lab','Building names'],['snames','Street names'],['marks','Landmarks'],['scenery','Trees, cars, people']]],['Sound',[['sound','All sound']]]]){
+for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['season','Season'],['wipe','Wipers'],['grip','Affects driving'],['barriers','Solid barriers']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed'],['dash','Screen layout'],['idash','Screen layout'],['btns','Button size'],['coins','Coin hunt']]],['View',[['view','Camera'],['lab','Building names'],['snames','Street names'],['marks','Landmarks'],['traffic','Traffic and people'],['scenery','All scenery']]],['Sound',[['sound','All sound']]]]){
  const box=document.createElement('div');box.className='sbox';box.innerHTML=`<h3>${title}</h3>`;grid.append(box);
  for(const[id,label]of list){const s=$(id),b=document.createElement('button');b.className='gold';b.dataset.k=id;
   const show=()=>b.textContent=label+': '+s.options[s.selectedIndex].text;
@@ -1230,6 +1233,11 @@ const base=build,M=new THREE.Object3D();
 const many=(geo,color,list)=>{if(!list.length){geo.dispose();return}const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color}),list.length);
  list.forEach(([x,y,z,h,sx,sz],i)=>{M.position.set(x,y,z);M.rotation.set(0,h,0);M.scale.set(sx||1,1,sz||1);M.updateMatrix();m.setMatrixAt(i,M.matrix)});m.frustumCulled=false;world.add(m)};
 const inside=(x,z,p)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].z>z)!=(p[j].z>z)&&x<(p[j].x-p[i].x)*(z-p[i].z)/(p[j].z-p[i].z)+p[i].x)r=!r;return r};
+window.keepSpots=(()=>{const mem={};return(name,list,center)=>{const[lat,lon]=center,kx=111320*Math.cos(lat*Math.PI/180),old=mem[name];let out=list;
+ if(old){const[a,b]=old.center,ox=-(b-lon)*kx,oz=(a-lat)*110540;
+  if(Math.hypot(ox,oz)<600){const was=old.items.map(q=>({...q,x:-(q.lon-lon)*kx,z:(q.lat-lat)*110540}));out=was.filter(q=>Math.hypot(q.x,q.z)<450).concat(list.filter(q=>Math.hypot(q.x-ox,q.z-oz)>=300))}}
+ out.forEach(q=>{if(q.lat===undefined){q.lat=lat+q.z/110540;q.lon=lon-q.x/kx;q.id=Math.abs(Math.round(q.lat*2e4)*31+Math.round(q.lon*2e4))}});
+ mem[name]={center:[lat,lon],items:out.map(q=>({...q}))};return out}})();
 const clear=(x,z)=>{const n=nearest({x,z});return n.d>n.r.w/2+1.5&&!blds.some(b=>inside(x,z,b.p))};
 build=d=>{base(d);
  world.children[0].material.color.set('#8f9488');
@@ -1247,7 +1255,8 @@ build=d=>{base(d);
  many(flat,'#c3beb4',walk);many(new THREE.BoxGeometry(.15,.02,3),'#f2f2f2',dash);
  many(new THREE.CylinderGeometry(.15,.22,2.4,6),'#6b4a32',trunk);many(new THREE.IcosahedronGeometry(1.8,1),'#4f8a3a',leaf);
  many(new THREE.CylinderGeometry(.08,.1,6,6),'#3a3f46',pole);many(new THREE.BoxGeometry(.7,.18,.35),'#f5e7b0',lamp);
- many(new THREE.BoxGeometry(1.8,.8,4.2),'#8d98a8',body);many(new THREE.BoxGeometry(1.6,.6,2.2),'#2c3947',top);
+ const parked=keepSpots('cars',body.map(([x,y,z,h])=>({x,z,h})),d.center);
+ many(new THREE.BoxGeometry(1.8,.8,4.2),'#8d98a8',parked.map(q=>[q.x,.7,q.z,q.h]));many(new THREE.BoxGeometry(1.6,.6,2.2),'#2c3947',parked.map(q=>[q.x,1.3,q.z,q.h]));
 };
 /* clearer north-up mini-map, same scale so tapping still works */
 const cv=$('map'),g=cv.getContext('2d');
@@ -1304,16 +1313,16 @@ const M_=new THREE.Object3D();
 const inst=(geo,m,list)=>{if(!list.length)return;const o=new THREE.InstancedMesh(geo,m,list.length);list.forEach((p,i)=>{M_.position.set(p.x,p.y,p.z);M_.updateMatrix();o.setMatrixAt(i,M_.matrix)});o.frustumCulled=false;world.add(o)};
 build=d=>{base(d);
  const ground=world.children[0];ground.material.map=grass;ground.material.color.set('#fff');ground.material.needsUpdate=true;
- const trees=[],under=[];
+ const trees=[],under=[],carUnder=[];
  for(const o of[...world.children]){
   if(o.isMesh&&o.material.isMeshBasicMaterial&&o.material.color.getHexString()=='4a4e55'){const p=o.geometry.attributes.position,uv=[];for(let i=0;i<p.count;i++)uv.push(p.getX(i)/8,p.getZ(i)/8);o.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));o.material.map=asphalt;o.material.color.set('#fff');o.material.needsUpdate=true}
-  if(o.isInstancedMesh){const k=o.geometry.type;if(k=='IcosahedronGeometry'||k=='BoxGeometry'&&o.geometry.parameters.depth==4.2){const m=new THREE.Matrix4();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);const v=new THREE.Vector3().setFromMatrixPosition(m);under.push({x:v.x,y:.135,z:v.z});if(k=='IcosahedronGeometry')trees.push(v)}}}
+  if(o.isInstancedMesh){const k=o.geometry.type;if(k=='IcosahedronGeometry'||k=='BoxGeometry'&&o.geometry.parameters.depth==4.2){const m=new THREE.Matrix4();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);const v=new THREE.Vector3().setFromMatrixPosition(m);(k=='IcosahedronGeometry'?under:carUnder).push({x:v.x,y:.135,z:v.z});if(k=='IcosahedronGeometry')trees.push(v)}}}
  }
- const flat=new THREE.PlaneGeometry(4.6,4.6);flat.rotateX(-Math.PI/2);inst(flat,shadeMat,under);
+ const flat=new THREE.PlaneGeometry(4.6,4.6);flat.rotateX(-Math.PI/2);inst(flat,shadeMat,under);if(carUnder.length){inst(flat,shadeMat,carUnder);world.children[world.children.length-1].userData.car=true}
  const leaves=c=>new THREE.MeshLambertMaterial({color:c});
  /* people standing on the sidewalks */
- const who=[];let n=0;for(const r of roads)for(let i=0;i<r.p.length-1&&who.length<120;i++){const a=r.p[i],c=r.p[i+1],L=Math.hypot(c.x-a.x,c.z-a.z);if(L<12||n++%2)continue;const o=(n%4<2?1:-1)*(r.w/2+1.2)/L,x=(a.x+c.x)/2-(c.z-a.z)*o,z=(a.z+c.z)/2+(c.x-a.x)*o;if(nearest({x,z}).d>r.w/2+.5)who.push({x,z})}
- addFigures(who);
+ const who=[];let n=0;for(const r of roads)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],c=r.p[i+1],L=Math.hypot(c.x-a.x,c.z-a.z);if(L<12||n++%2)continue;const o=(n%4<2?1:-1)*(r.w/2+1.2)/L,x=(a.x+c.x)/2-(c.z-a.z)*o,z=(a.z+c.z)/2+(c.x-a.x)*o;if(nearest({x,z}).d>r.w/2+.5)who.push({x,z})}
+ addFigures(keepSpots('people',who.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)).slice(0,160),d.center));
 };
 }
 </script>
@@ -1435,7 +1444,7 @@ const parts=STYLES.map(s=>[
 ].map(([g,m,paint])=>[g.translate(0,-Y,0),m,paint]));
 const place=(g,m,list,paint)=>{if(!list.length)return;const o=new THREE.InstancedMesh(g.clone(),m.clone(),list.length),c=new THREE.Color();
  list.forEach((t,i)=>{O.position.set(t.x,t.y,t.z);O.rotation.set(0,t.h,0);O.scale.setScalar(t.s||1);O.updateMatrix();o.setMatrixAt(i,O.matrix);if(paint)o.setColorAt(i,c.set(PAINT[t.c%PAINT.length]))});
- o.frustumCulled=false;o.userData.deco=true;world.add(o)};
+ o.frustumCulled=false;o.userData.deco=true;o.userData.car=list[0].c!==undefined;world.add(o)};
 /* a sprig of leaves; a crown is many of these */
 const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
 for(let i=0;i<420;i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*235,x=256+Math.cos(a)*d,y=256+Math.sin(a)*d;
@@ -1453,7 +1462,7 @@ build=d=>{base(d);
   if(k.width==1.6&&k.depth==2.2)o.material.visible=false;
   if(k.width==4.2&&o.material.alphaTest==.5)o.visible=false;
   if(!car_box&&!trunk)continue;if(car_box)o.material.visible=false;
-  for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(p,q,s);e.setFromQuaternion(q,'YXZ');const n=Math.abs(Math.round(p.x*7+p.z*13));
+  for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(p,q,s);e.setFromQuaternion(q,'YXZ');const la=d.center[0]+p.z/110540,lo=d.center[1]-p.x/(111320*Math.cos(d.center[0]*Math.PI/180)),n=Math.abs(Math.round(la*2e4)*31+Math.round(lo*2e4));
    if(car_box)cars.push({x:p.x,y:Y,z:p.z,h:e.y,c:n,t:n%STYLES.length});else trees.push({x:p.x,z:p.z,h:n%628/100,s:.85+n%30/100,t:n%3})}}
  parts.forEach((set,t)=>{const list=cars.filter(v=>v.t==t);for(const[g,m,paint]of set)place(g,m,list,paint)});
  crowns.forEach((g,t)=>place(g,leafM,trees.filter(v=>v.t==t).map(v=>({...v,y:5*v.s}))));
@@ -1826,8 +1835,9 @@ setInterval(weatherTick,400);
 /* decoration that is not map data: trees, parked cars, people, beach umbrellas */
 function isScenery(o){if(!o.isInstancedMesh)return false;const t=o.geometry.type,p=o.geometry.parameters||{};
  return o.userData.deco||t=='IcosahedronGeometry'||t=='ConeGeometry'||o.material.alphaTest==.5||t=='SphereGeometry'&&p.radius==.18||t=='CylinderGeometry'&&[.04,.11,.15,.18,.22].includes(p.radiusTop)||t=='BoxGeometry'&&(p.depth==4.2||p.depth==2.2)||t=='PlaneGeometry'&&p.width==4.6}
-function sceneryTick(){if(!world)return;const on=$('scenery').value=='1';let changed=false;
- for(const o of world.children){if(!isScenery(o))continue;
+const isTraffic=o=>o.userData.car||o.userData.person||o.geometry.type=='BoxGeometry'&&[4.2,2.2].includes((o.geometry.parameters||{}).depth);
+function sceneryTick(){if(!world)return;const all=$('scenery').value=='1',cars=$('traffic').value=='1';let changed=false;
+ for(const o of world.children){if(!isScenery(o))continue;const on=all&&(cars||!isTraffic(o));
   if(!on&&o.visible){o.visible=false;o.userData.byScenery=true;changed=true}
   else if(on&&o.userData.byScenery){o.visible=true;o.userData.byScenery=false;changed=true}}
  if(changed)solids.w=null} /* so hidden things no longer stop the car */
@@ -2139,7 +2149,7 @@ function tsScale(){return{xs:.72,s:.85,l:1.25}[document.body.dataset.ts]||1}
 {const q=document.getElementById('qm'),o=document.getElementById('open'),home=o.onclick;
 const TABS={View:[['dash','Screen layout'],['idash','Screen layout'],['cabhud','Panel position'],['tsize','Text size'],['view','Camera'],['time','Time of day'],['weather','Weather']],
 Controls:[['steer','Steering'],['side','Controls layout'],['btns','Button size']],
-Settings:[['sound','Sound'],['lights','Headlights'],['wipe','Wipers'],['unit','Speed units'],['lab','Building labels'],['snames','Street names']]};
+Settings:[['traffic','Traffic and people'],['barriers','Solid barriers'],['sound','Sound'],['lights','Headlights'],['wipe','Wipers'],['unit','Speed units'],['lab','Building labels'],['snames','Street names']]};
 let tab='View';
 const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
 function draw(){const top=q.scrollTop;q.textContent='';const bar=el('div','',q);bar.className='r';
@@ -2409,9 +2419,9 @@ function figure(coat,cap){const key=coat+cap;if(figureGeo[key])return figureGeo[
  return figureGeo[key]=g}
 function addFigures(who){
  const looks=[['#c4473a','#2b3445'],['#2f6db5','#e0a526'],['#3d8b63','#e8e8e4'],['#e0a526','#2b3445'],['#7a5aa8','#e8e8e4'],['#2f8f9d','#c4473a']],mat=new THREE.MeshLambertMaterial({vertexColors:true}),O=new THREE.Object3D();
- looks.forEach(([coat,cap],k)=>{const list=who.filter((p,i)=>i%looks.length==k);if(!list.length)return;
+ looks.forEach(([coat,cap],k)=>{const list=who.filter(p=>p.id%looks.length==k);if(!list.length)return;
   const m=new THREE.InstancedMesh(figure(coat,cap),mat,list.length);
-  list.forEach((p,i)=>{const turn=(p.x*7.3+p.z*3.1)%6.283;O.position.set(p.x,0,p.z);O.rotation.set(0,turn,0);O.scale.setScalar(.96+Math.abs(p.x+p.z)%9/100);O.updateMatrix();m.setMatrixAt(i,O.matrix)});
+  list.forEach((p,i)=>{const turn=p.id%628/100;O.position.set(p.x,0,p.z);O.rotation.set(0,turn,0);O.scale.setScalar(.96+p.id%9/100);O.updateMatrix();m.setMatrixAt(i,O.matrix)});
   m.userData.deco=m.userData.person=true;m.frustumCulled=false;world.add(m)})}
 </script>
 <script>
@@ -2524,8 +2534,15 @@ function railDeck(w,h){const p=w.pts.map(q=>({x:q.x,z:q.z,y:h[q.id]||0}));rails.
   if(w.bridge){for(const s of[-1,1])at(s*2.05,0,'#7a3b2a',.3,1.1,len+.2);
    if(y>1.2&&(run+=L)>12&&nearest_({x,z},roads.filter(r=>!r.p[0].y))>1.2){run=0;box('#8f8a80',3,y-.4,1.1,x,(y-.4)/2,z,hd)}}
   else if(y>.4&&nearest_({x,z},roads.filter(r=>!r.p[0].y))>1)box('#6f7f4e',4.6,y-.3,len+.2,x,(y-.3)/2,z,hd)}}
+let trafficAt=null,carried=0;
+function carry(center){const[lat,lon]=center,old=trafficAt;trafficAt=[lat,lon];if(!old)return;
+ const x=-(old[1]-lon)*111320*Math.cos(lat*Math.PI/180),z=(old[0]-lat)*110540;
+ if(Math.hypot(x,z)>500){traffic.forEach(c=>scene.remove(c.m));traffic=[];return}
+ const all=Object.values(nodes),find=(p,y)=>{let best,bd=4;for(const n of all){const D=Math.hypot(n.x-p.x,n.z-p.z);if(D<bd){bd=D;best=n}}if(best)return best;const id='kept'+carried++;H[id]=y;return{id,x:p.x,z:p.z,to:[]}};
+ for(const c of traffic){const a={x:c.a.x+x,z:c.a.z+z},b={x:c.b.x+x,z:c.b.z+z};c.m.position.x+=x;c.m.position.z+=z;c.a=find(a,c.ya);c.b=find(b,c.yb);
+  if(c.a===c.b){c.a={id:c.a.id,x:a.x,z:a.z,to:c.a.to}}}}
 const base=build;
-build=d=>{
+build=d=>{traffic.forEach(c=>{c.ya=yOf(c.a.id);c.yb=yOf(c.b.id)});
  const kx=111320*Math.cos(d.center[0]*Math.PI/180),P=g=>({x:-(g.lon-d.center[1])*kx,z:(g.lat-d.center[0])*110540});
  const{h,up}=plan(d,P);H=h;
  const tr=railPlan(d,P,d.elements.filter(e=>e.geometry&&e.nodes&&e.tags&&DRIVE.test(e.tags.highway||'')&&!e.tags.bridge&&!e.tags.tunnel).map(e=>({pts:cut_(e,P)})));
@@ -2534,10 +2551,10 @@ build=d=>{
  try{base(d)}finally{d.elements=all}
  cuts=[];tunnels=up.filter(w=>w.tunnel).map(w=>({id:w.e.id,p:w.pts,w:widthOf(w.e.tags)}));
  paving=true;walls=[];up.forEach(w=>deck(w,h));buildWalls();tr.up.forEach(w=>railDeck(w,tr.h));paving=false;paintMask();openGround();works(d,P);
- traffic.forEach(c=>scene.remove(c.m));traffic=[]};
+ carry(d.center)};
 /* stay on the bridge, and do not bump into things on the ground underneath */
 const hitsBase=hits;
-hits=(x,z,hd)=>{let n=Math.abs(carY)>2?0:hitsBase(x,z,hd);for(const c of traffic)if(Math.abs(c.y-carY)<2){const dx=c.m.position.x-x,dz=c.m.position.z-z,along=dx*Math.sin(hd)+dz*Math.cos(hd),side=dx*Math.cos(hd)-dz*Math.sin(hd);if(Math.abs(along)<spec.len/2+2&&Math.abs(side)<spec.wid/2+.9)n++}return n};
+hits=(x,z,hd)=>{let n=Math.abs(carY)>2?0:hitsBase(x,z,hd);if($('traffic').value!='0'&&$('scenery').value!='0')for(const c of traffic)if(Math.abs(c.y-carY)<2){const dx=c.m.position.x-x,dz=c.m.position.z-z,along=dx*Math.sin(hd)+dz*Math.cos(hd),side=dx*Math.cos(hd)-dz*Math.sin(hd);if(Math.abs(along)<spec.len/2+2&&Math.abs(side)<spec.wid/2+.9)n++}return n};
 const driveBase=drive;
 drive=(c,h0,dt)=>{const x=c.x,z=c.z;driveBase(c,h0,dt);let y=ground(c.x,c.z,carY);
  if(y===null&&Math.abs(carY)>1){c.x=x;c.z=z;c.v*=.5;y=ground(x,z,carY)}carY=y||0};
@@ -2547,26 +2564,159 @@ function model_(){const g=new THREE.Group(),c=COL[Math.random()*COL.length|0];bo
  for(const x of[-.85,.85])for(const z of[-1.35,1.35])box('#111111',.25,.6,.6,x,.3,z,0,0,g);for(const x of[-.6,.6]){box('#fff6c9',.35,.15,.05,x,.7,2.01,0,0,g);box('#c4202a',.35,.15,.05,x,.7,-2.01,0,0,g)}return g}
 const yOf=id=>H[id]||0;
 function spawn(){const ids=Object.keys(nodes);for(let k=0;k<40;k++){const a=nodes[ids[Math.random()*ids.length|0]];if(!a||!a.to.length)continue;const e=a.to[Math.random()*a.to.length|0];
- const d=Math.hypot(a.x-car_.x,a.z-car_.z);if(d<35||d>200||traffic.some(c=>Math.hypot(c.m.position.x-a.x,c.m.position.z-a.z)<14))continue;
+ const d=Math.hypot(a.x-car_.x,a.z-car_.z);if(d<60||d>300||d<150&&(a.x-car_.x)*Math.sin(car_.h)+(a.z-car_.z)*Math.cos(car_.h)>0||traffic.some(c=>Math.hypot(c.m.position.x-a.x,c.m.position.z-a.z)<14))continue;
  const c={a,b:nodes[e[0]],s:0,v:0,top:7+Math.random()*5,y:0,wait:0,m:model_()};scene.add(c.m);traffic.push(c);place(c);return}}
 function place(c){const{a,b}=c,dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz)||1,t=c.s/L;
  let r=null;for(const o of roads)if(o.p.some((p,i)=>i&&Math.abs((o.p[i-1].x+p.x-a.x-b.x))<1&&Math.abs((o.p[i-1].z+p.z-a.z-b.z))<1)){r=o;break}
  const o=(lht?-1:1)*(r?(r.one?(r.w>=6?r.w/4:0):r.w/4):1.8);c.y=yOf(a.id)+(yOf(b.id)-yOf(a.id))*t;
- c.m.position.set(a.x+dx*t-dz/L*o,c.y,a.z+dz*t+dx/L*o);c.m.rotation.order='YXZ';c.m.rotation.set(-Math.atan2(yOf(b.id)-yOf(a.id),L),Math.atan2(dx,dz),0);return L}
+ const ox=-dz/L*o,oz=dx/L*o,face=Math.atan2(dx,dz);if(c.ox===undefined){c.ox=ox;c.oz=oz;c.ry=face}c.ox+=(ox-c.ox)*.08;c.oz+=(oz-c.oz)*.08;c.ry+=Math.atan2(Math.sin(face-c.ry),Math.cos(face-c.ry))*.15;
+ c.m.position.set(a.x+dx*t+c.ox,c.y,a.z+dz*t+c.oz);c.m.rotation.order='YXZ';c.m.rotation.set(-Math.atan2(yOf(b.id)-yOf(a.id),L),c.ry,0);return L}
 let last=performance.now();
 function move(now){requestAnimationFrame(move);const dt=Math.min(.05,(now-last)/1000);last=now;
- const on=world&&playing()&&$('scenery')?.value!='0';
+ const on=world&&playing()&&$('scenery')?.value!='0'&&$('traffic').value!='0';
  if(!on){traffic.forEach(c=>c.m.visible=false);return}
- if(traffic.length<14&&Math.random()<.1)spawn();
+ window.cars_=traffic;if(traffic.length<22&&Math.random()<.2)spawn();
  for(let i=traffic.length-1;i>=0;i--){const c=traffic[i],p=c.m.position,fx=Math.sin(c.m.rotation.y),fz=Math.cos(c.m.rotation.y);c.m.visible=true;
   const ahead=(x,z,y)=>{const dx=x-p.x,dz=z-p.z,f=dx*fx+dz*fz;return Math.abs(y-c.y)<2&&f>0&&f<6+c.v&&Math.abs(dx*fz-dz*fx)<1.9};
   const blocked=ahead(car_.x,car_.z,carY)||traffic.some(o=>o!==c&&ahead(o.m.position.x,o.m.position.z,o.y));
-  c.v=blocked?Math.max(0,c.v-14*dt):Math.min(c.top,c.v+3*dt);c.wait=c.v<.2?c.wait+dt:0;c.s+=c.v*dt;
+  const limit=window.roadRule?roadRule(c,p.x,p.z,c.m.rotation.y,dt):99,want=blocked?0:Math.min(c.top,limit);c.v=want<c.v?Math.max(want,c.v-(blocked?14:8)*dt):Math.min(want,c.v+2.5*dt);c.wait=c.v<.2&&limit>1?c.wait+dt:0;c.s+=c.v*dt;
   let L=place(c);
   if(c.s>=L){const opts=c.b.to.filter(e=>e[0]!=c.a.id),e=(opts.length?opts:c.b.to)[Math.random()*(opts.length||c.b.to.length)|0];
-   if(!e){c.wait=99}else{c.s-=L;c.a=c.b;c.b=nodes[e[0]]}}
-  const far=Math.hypot(p.x-car_.x,p.z-car_.z);if(far>240||c.wait>8&&far>25||c.wait>90){scene.remove(c.m);traffic.splice(i,1)}}}
+   if(!e){const a=c.a;c.a=c.b;c.b=a;c.s=0}else{c.s-=L;c.a=c.b;c.b=nodes[e[0]]}}
+  const far=Math.hypot(p.x-car_.x,p.z-car_.z);if(far>320||c.wait>90&&far>150){scene.remove(c.m);traffic.splice(i,1)}}}
 requestAnimationFrame(move);
+}
+</script>
+<script>
+/* street life: traffic lights, stop signs, crosswalks and walking people */
+{
+const base=build,ctls=[],walks=[],walkers=[],GREEN=10,AMBER=2,CYCLE=2*(GREEN+AMBER);
+let life=null,clock=0,at=null,runs=[];
+const people=new THREE.Group();scene.add(people);
+const on=()=>$('traffic').value!='0'&&$('scenery').value!='0';
+const mats={},M=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
+/* 0 green, 1 amber, 2 red, for the street running along group g */
+const phase=(c,g)=>{const t=(clock+c.off+g*(GREEN+AMBER))%CYCLE;return t<GREEN?0:t<GREEN+AMBER?1:2};
+const redLeft=(c,g)=>{const t=(clock+c.off+g*(GREEN+AMBER))%CYCLE;return t<GREEN+AMBER?0:CYCLE-t};
+const groupOf=(c,h)=>Math.abs(Math.cos(h-c.base))>.707?0:1;
+const part=(geo,m,x,y,z,h,to)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=h||0;to.add(o);return o};
+const box=(w,ht,l,c,x,y,z,h,to)=>part(new THREE.BoxGeometry(w,ht,l),M(c),x,y,z,h,to);
+build=d=>{base(d);
+ const[lat,lon]=d.center,kx=111320*Math.cos(lat*Math.PI/180),P=g=>({x:-(g.lon-lon)*kx,z:(g.lat-lat)*110540});
+ ctls.length=walks.length=0;runs=[];life=new THREE.Group();world.add(life);
+ const streets=roads.filter(r=>!/motorway|trunk|_link|track|busway/.test(r.t.highway||'')&&!r.p.some(q=>q.y));
+ /* junctions: points where three or more arms meet */
+ const pts=new Map(),key=q=>Math.round(q.x/1.5)+':'+Math.round(q.z/1.5);
+ for(const r of streets)r.p.forEach((q,i)=>{const k=key(q),j=pts.get(k)||pts.set(k,{x:q.x,z:q.z,arms:[]}).get(k);
+  for(const n of[r.p[i-1],r.p[i+1]])if(n){const h=Math.atan2(n.x-q.x,n.z-q.z);if(!j.arms.some(a=>Math.abs(Math.atan2(Math.sin(a.h-h),Math.cos(a.h-h)))<.35))j.arms.push({h,w:r.w,r})}});
+ const junctions=[...pts.values()].filter(j=>j.arms.length>=3);
+ const marked=d.elements.map(e=>{const t=e.x||e.tags||{};return/^(traffic_signals|stop|crossing)$/.test(t.highway||'')&&e.lat!=null&&{...P(e),type:t.highway}}).filter(Boolean);
+ const add=(j,type)=>{if(ctls.length>=60||ctls.some(c=>Math.hypot(c.x-j.x,c.z-j.z)<28))return;const R=Math.max(...j.arms.map(a=>a.w))/2+1.5;ctls.push({x:j.x,z:j.z,arms:j.arms,type,R,base:j.arms[0].h,off:Math.abs(Math.round(j.x+j.z))%CYCLE,lamps:[]})};
+ for(const type of['traffic_signals','stop'])for(const q of marked)if(q.type==type){let best,bd=22;for(const j of junctions){const D=Math.hypot(j.x-q.x,j.z-q.z);if(D<bd){bd=D;best=j}}if(best)add(best,type)}
+ /* where the map says nothing: lights where main streets cross, stop signs at small crossroads */
+ const near0=junctions.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));
+ for(const j of near0){const main=j.arms.filter(a=>/primary|secondary|tertiary/.test(a.r.t.highway)).length;if(main>=3)add(j,'traffic_signals');else if(j.arms.length>=4)add(j,'stop')}
+ const zebra=(x,z,h,w,ctl)=>{if(walks.some(q=>Math.hypot(q.x-x,q.z-z)<5))return;const fx=Math.sin(h),fz=Math.cos(h);
+  for(let o=-w/2+.6;o<w/2-.3;o+=1.1)box(.55,.02,2.6,'#eef0ea',x-fz*o,.13,z+fx*o,h,life);
+  const half=w/2+1.3;walks.push({x,z,h,w,ctl,a:{x:x-fz*half,z:z+fx*half},b:{x:x+fz*half,z:z-fx*half}})};
+ for(const c of ctls)for(const a of c.arms){const fx=Math.sin(a.h),fz=Math.cos(a.h),S=lht?-1:1,x=c.x+fx*c.R,z=c.z+fz*c.R;
+  zebra(x,z,a.h,a.w,c);
+  /* the post stands on the kerb of drivers coming towards the junction */
+  const px=c.x+fx*(c.R+2)+fz*S*(a.w/2+.9),pz=c.z+fz*(c.R+2)-fx*S*(a.w/2+.9);
+  if(streets.some(r=>r.p.some((q,i)=>i&&lifeSegD(px,pz,r.p[i-1],q)<r.w/2+.2)))continue;
+  (world.userData.solids||(world.userData.solids=[])).push([px,pz,.15]);
+  if(c.type=='stop'){box(.1,2.4,.1,'#8b929c',px,1.2,pz,a.h,life);const g=new THREE.CylinderGeometry(.45,.45,.07,8);g.rotateX(Math.PI/2);part(g,M('#c4202a'),px,2.6,pz,a.h,life)}
+  else{box(.14,4,.14,'#565d66',px,2,pz,a.h,life);box(.42,1.15,.36,'#20242a',px,4.4,pz,a.h,life);const g=groupOf(c,a.h);
+   ['#ff3b30','#ffb300','#2ecc55'].forEach((col,i)=>{const m=new THREE.MeshBasicMaterial({color:'#333333'});part(new THREE.SphereGeometry(.13,8,6),m,px+fx*.2,4.75-i*.35,pz+fz*.2,0,life);c.lamps.push({m,g,i,col})})}}
+ for(const q of marked)if(q.type=='crossing'){const n=nearest(q);if(!n.r||n.d>3||!streets.includes(n.r)||ctls.some(c=>Math.hypot(c.x-q.x,c.z-q.z)<c.R+4))continue;const a=n.r.p[n.i],b=n.r.p[n.i+1];zebra(n.x,n.z,Math.atan2(b.x-a.x,b.z-a.z),n.r.w,null)}
+ /* stretches of pavement that never step onto a road */
+ for(const r of streets)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(L<14)continue;
+  for(const s of[-1,1]){const o=s*(r.w/2+1.7),p=[.15,.5,.85].map(t=>({x:a.x+dx*t-dz/L*o,z:a.z+dz*t+dx/L*o}));
+   if(p.every(q=>{const n=nearest(q);return n.d>n.r.w/2+.8&&!inside(q.x,q.z)}))runs.push({a:p[0],b:p[2]})}}
+ /* keep the people who were already walking */
+ if(at){const x=-(at[1]-lon)*kx,z=(at[0]-lat)*110540,far=Math.hypot(x,z)>500,done=new Set();
+  for(let i=walkers.length-1;i>=0;i--){const w=walkers[i];if(far){removeWalker(i);continue}
+   for(const p of[w.a,w.b])if(!done.has(p)){done.add(p);p.x+=x;p.z+=z}
+   if(w.walk){const old=w.walk;w.walk=walks.find(q=>Math.hypot(q.x-old.x-x,q.z-old.z-z)<4)||{...old,x:old.x+x,z:old.z+z,ctl:null}}}}
+ at=[lat,lon]};
+const lifeSegD=(x,z,a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)};
+function removeWalker(i){const w=walkers[i];people.remove(w.m);w.m.traverse(o=>o.geometry&&o.geometry.dispose());walkers.splice(i,1)}
+function lifePerson(){const g=new THREE.Group(),coat=['#c4473a','#2f6db5','#3d8b63','#e0a526','#7a5aa8','#2f8f9d'][Math.random()*6|0];
+ const limb=(w,ht,c,x,y)=>{const pivot=new THREE.Group();pivot.position.set(x,y,0);g.add(pivot);box(w,ht,w,c,0,-ht/2,0,0,pivot);return pivot};
+ box(.46,.62,.26,coat,0,1.14,0,0,g);part(new THREE.SphereGeometry(.17,10,8),M('#c99a75'),0,1.66,0,0,g);
+ g.userData.limbs=[limb(.17,.82,'#2b3445',-.12,.82),limb(.17,.82,'#2b3445',.12,.82),limb(.12,.6,coat,-.3,1.42),limb(.12,.6,coat,.3,1.42)];return g}
+const lifeSpot=(x,z)=>{const d=Math.hypot(x-car_.x,z-car_.z);return d<150&&(clock<8?d>18:d>90||d>35&&(x-car_.x)*Math.sin(car_.h)+(z-car_.z)*Math.cos(car_.h)<0)};
+function lifeSpawn(){const zebras=walks.filter(q=>lifeSpot(q.x,q.z)&&!walkers.some(w=>w.walk===q));
+ const cross=zebras.length&&Math.random()<.6,q=cross?zebras[Math.random()*zebras.length|0]:null;
+ const list=q?null:runs.filter(r=>lifeSpot(r.a.x,r.a.z)),r=q||list[Math.random()*list.length|0];if(!r)return;
+ const w={a:{...r.a},b:{...r.b},walk:q,t:q?0:Math.random(),dir:1,v:1.1+Math.random()*.5,wait:1+Math.random()*3,going:!q,step:0,m:lifePerson()};people.add(w.m);walkers.push(w);lifePose(w)}
+function lifePose(w){const x=w.a.x+(w.b.x-w.a.x)*w.t,z=w.a.z+(w.b.z-w.a.z)*w.t;w.x=x;w.z=z;
+ w.m.position.set(x,w.going?Math.abs(Math.sin(w.step))*.05:0,z);w.m.rotation.y=Math.atan2((w.b.x-w.a.x)*w.dir,(w.b.z-w.a.z)*w.dir);
+ const s=w.going?Math.sin(w.step)*.6:0;w.m.userData.limbs.forEach((l,i)=>l.rotation.x=(i==0||i==3?s:-s)*(i>1?.7:1))}
+const busyRoad=q=>{const near=(x,z,v)=>v>.5&&Math.hypot(x-q.x,z-q.z)<6+v*2;return near(car_.x,car_.z,Math.abs(car_.v))||(window.cars_||[]).some(c=>near(c.m.position.x,c.m.position.z,c.v))};
+/* fastest a car may go so it can stop in time; used by the moving traffic */
+window.roadRule=(c,x,z,h,dt)=>{let limit=99;const fx=Math.sin(h),fz=Math.cos(h);
+ const stopFor=d=>limit=Math.min(limit,Math.sqrt(2*4*Math.max(0,d)));
+ for(const k of ctls){const f=(k.x-x)*fx+(k.z-z)*fz,side=Math.abs((k.x-x)*fz-(k.z-z)*fx),d=f-k.R-4;if(d<-1||d>30||side>8)continue;
+  if(k.type=='stop'){if(c.passed===k)continue;stopFor(d);if(d<1.5&&c.v<.3){c.held=(c.held||0)+dt;if(c.held>1.5){c.passed=k;c.held=0}}}
+  else{const p=phase(k,groupOf(k,h));if(p==2||p==1&&d>5)stopFor(d)}}
+ for(const w of walkers){if(!w.walk||!w.going)continue;const f=(w.x-x)*fx+(w.z-z)*fz,side=Math.abs((w.x-x)*fz-(w.z-z)*fx);if(f>0&&f<30&&side<3)stopFor(f-4)}
+ return limit};
+const hitsBase=hits;
+hits=(x,z,h)=>{let n=hitsBase(x,z,h);if(on()&&Math.abs(carY)<2){const fx=Math.sin(h),fz=Math.cos(h);for(const w of walkers)if(Math.abs((w.x-x)*fx+(w.z-z)*fz)<spec.len/2+.3&&Math.abs((w.x-x)*fz-(w.z-z)*fx)<spec.wid/2+.3)n++}return n};
+let last=performance.now();
+function lifeTick(now){requestAnimationFrame(lifeTick);const dt=Math.min(.05,(now-last)/1000);last=now;
+ const show=on();people.visible=show;if(life)life.visible=show;if(!show||!world||!playing())return;
+ clock+=dt;
+ for(const c of ctls)for(const l of c.lamps){const p=phase(c,l.g);l.m.color.set(l.i==(p==0?2:p==1?1:0)?l.col:'#333333')}
+ if(walkers.length<24&&Math.random()<.25)lifeSpawn();
+ for(let i=walkers.length-1;i>=0;i--){const w=walkers[i];if(Math.hypot(w.x-car_.x,w.z-car_.z)>190){removeWalker(i);continue}
+  if(w.walk){if(!w.going){w.wait-=dt;const k=w.walk.ctl,need=(w.walk.w+2.6)/w.v;
+     const ok=k&&k.type=='traffic_signals'?redLeft(k,groupOf(k,w.walk.h))>need:!busyRoad(w.walk);if(w.wait<=0&&ok)w.going=true}}
+  if(w.going){w.step+=dt*w.v*5;w.t+=w.dir*w.v*dt/(Math.hypot(w.b.x-w.a.x,w.b.z-w.a.z)||1);
+   if(w.t>=1||w.t<=0){w.t=w.t>=1?1:0;lifePose(w);w.dir*=-1;if(w.walk){w.going=false;w.wait=6+Math.random()*8}}}
+  lifePose(w)}}
+requestAnimationFrame(lifeTick);
+}
+</script>
+<script>
+/* plain 3D stand-ins for landmarks that have no building outline: own shapes, sized from the map */
+{
+const base=build;
+build=d=>{base(d);
+ const[lat,lon]=d.center,kx=111320*Math.cos(lat*Math.PI/180),P=g=>({x:-(g.lon-lon)*kx,z:(g.lat-lat)*110540});
+ const solid=world.userData.solids||(world.userData.solids=[]),mats={},done=[];
+ const add=(geo,c,x,y,z,h=0)=>{const o=new THREE.Mesh(geo,mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c,side:2})));o.position.set(x,y,z);o.rotation.y=h;world.add(o)};
+ const cyl=(top,bottom,h,c,x,y,z,n=16)=>add(new THREE.CylinderGeometry(top,bottom,h,n),c,x,y+h/2,z);
+ const cube=(w,h,l,c,x,y,z,turn=0)=>add(new THREE.BoxGeometry(w,h,l),c,x,y+h/2,z,turn);
+ const open=(x,z,r)=>{const n=nearest({x,z});return!inside(x,z)&&(!n.r||n.d>n.r.w/2+r)};
+ for(const e of d.elements){if(e.type!='extra')continue;const t=e.x||{};
+  const kind=t.leisure=='stadium'?'stadium':/^(tower|communications_tower)$/.test(t.man_made||'')?'tower':/^(chimney|storage_tank|silo|obelisk)$/.test(t.man_made||'')?t.man_made:/^(castle|ruins|fort)$/.test(t.historic||'')?'castle':/^(monument|memorial)$/.test(t.historic||'')&&!/plaque|plate|bench|stone|stolperstein/.test(t.memorial||'')?t.historic:'';
+  if(!kind)continue;
+  let pts=e.geometry?e.geometry.map(P):[];
+  if(!pts.length&&e.box)pts=[[e.box.minlat,e.box.minlon],[e.box.minlat,e.box.maxlon],[e.box.maxlat,e.box.maxlon],[e.box.maxlat,e.box.minlon]].map(([a,o])=>P({lat:a,lon:o}));
+  if(!pts.length&&e.lat!=null)pts=[P(e)];if(!pts.length)continue;
+  const xs=pts.map(q=>q.x),zs=pts.map(q=>q.z),x=(Math.min(...xs)+Math.max(...xs))/2,z=(Math.min(...zs)+Math.max(...zs))/2,size=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
+  if(done.some(q=>Math.hypot(q[0]-x,q[1]-z)<8))continue;
+  const tall=Math.min(600,parseFloat(t.height)||{tower:45,chimney:35,storage_tank:9,silo:14,obelisk:14,monument:9,memorial:3,castle:9,stadium:14}[kind]);
+  if(kind=='stadium'||kind=='castle'){if(pts.length<3)continue;
+   /* walls or stands following the real outline, open wherever a road goes through */
+   const h=Math.min(30,tall),thick=kind=='stadium'?7:1.8,ring=pts.concat(pts[0]);
+   for(let i=1;i<ring.length;i++){const a=ring[i-1],b=ring[i],L=Math.hypot(b.x-a.x,b.z-a.z);if(!L)continue;const n=Math.ceil(L/6),turn=Math.atan2(b.x-a.x,b.z-a.z);
+    for(let k=0;k<n;k++){const s=(k+.5)/n,px=a.x+(b.x-a.x)*s,pz=a.z+(b.z-a.z)*s;if(!open(px,pz,thick/2))continue;
+     if(kind=='stadium'){cube(thick,h*.55,L/n+.3,'#b9bec6',px,0,pz,turn);cube(thick*.45,h,L/n+.3,'#8f98a6',px,0,pz,turn)}else{cube(thick,h*(k%2?.85:1),L/n+.1,'#b8a98a',px,0,pz,turn)}
+     solid.push([px,pz,thick/2])}
+    if(kind=='castle'&&open(a.x,a.z,3)){cyl(2.6,3,h*1.4,'#a8997b',a.x,0,a.z,10);add(new THREE.ConeGeometry(3.2,4,10),'#7a3b2a',a.x,h*1.4+2,a.z);solid.push([a.x,a.z,3])}}
+   done.push([x,z]);continue}
+  const r=kind=='tower'?Math.max(2,Math.min(18,size/2||tall*.04)):kind=='storage_tank'?Math.max(3,Math.min(30,size/2)):kind=='silo'?Math.max(2,Math.min(8,size/2)):kind=='memorial'?1.2:2;
+  if(!open(x,z,Math.min(r,4)))continue;done.push([x,z]);
+  if(kind=='tower'){cyl(r*.35,r,tall*.66,'#b9bcc2',x,0,z,6);cyl(r*.95,r*.6,tall*.07,'#4f6275',x,tall*.66,z);cyl(r*.2,r*.35,tall*.17,'#b9bcc2',x,tall*.73,z,8);cyl(.15,r*.12,tall*.1,'#c4302b',x,tall*.9,z,6)}
+  else if(kind=='storage_tank'||kind=='silo'){cyl(r,r,tall,'#c9ced4',x,0,z,24);add(new THREE.SphereGeometry(r,20,8,0,7,0,1.57),'#aab0b8',x,tall,z)}
+  else if(kind=='chimney'){cyl(1.2,2.2,tall,'#9c5a45',x,0,z);cyl(1.35,1.35,1,'#e9ebe6',x,tall-2,z)}
+  else if(kind=='obelisk'){cube(3,1,3,'#cfc6b4',x,0,z);cyl(.5,1,tall,'#d8d0be',x,1,z,4);add(new THREE.ConeGeometry(.7,1.2,4),'#c9a44c',x,tall+1.6,z)}
+  else{const s=kind=='memorial'?.6:1;cube(5*s,.5,5*s,'#bfb6a4',x,0,z);cube(3*s,1.8*s,3*s,'#d3cab8',x,.5,z);cyl(.4*s,.6*s,tall*.7,'#d3cab8',x,.5+1.8*s,z,8);add(new THREE.SphereGeometry(.8*s,12,10),'#8a7a55',x,tall*.7+.5+2.4*s,z)}
+  solid.push([x,z,r])}
+};
 }
 </script>
 <script>
