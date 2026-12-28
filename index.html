@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v44'; // change the version here only
+<script>const GAME_VERSION='v45'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -1958,7 +1958,7 @@ const JOBS={pizza:'Pizza',amb:'Ambulance',taxi:'Taxi',parcel:'Parcels',tour:'Lan
 $('hcup').onclick=()=>box('Best scores\n'+Object.keys(JOBS).map(k=>JOBS[k]+': '+(read('wd-best-'+k)||'–')).join('\n'));
 $('hstat').onclick=()=>box(`Stats\nDistance driven: ${Math.round(+read('wd-odo')||odo||0)} km\n\n${spec.maker} ${spec.name}\nTop speed: ${Math.round(spec.top*$('unit').value)} ${$('unit').selectedOptions[0].text}\n${spec.seats}, ${spec.len} m`);
 $('hpro').onclick=()=>{box('Driver name');const i=document.createElement('input');i.value=read('wd-driver')||'';i.placeholder='Type your name';i.maxLength=24;i.onkeydown=e=>e.stopPropagation();i.oninput=()=>{try{localStorage.setItem('wd-driver',i.value)}catch{}};$('hbt').append(i)};
-document.body.insertAdjacentHTML('beforeend',"<div id=\"about\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"abh\" hidden>\n<header><button id=\"abx\" aria-label=\"Back to menu\">‹ Back<\/button><\/header>\n<main>\n<h1 id=\"abh\">About Lana’s World Drive<\/h1>\n<p>Version 34, by Creative Brothers Lab Inc.<\/p>\n<p>Lana’s World Drive is a driving game that runs in your web browser. It builds 3D streets from real map data, so you can drive around cities across the world.<\/p>\n<h2>What you can do<\/h2>\n<ul><li>Choose a vehicle and paint colour in the Garage.<\/li><li>Pick a city or search for a place.<\/li><li>Play Pizza, Ambulance, Taxi, Parcels and Landmarks jobs.<\/li><li>Steer with the on-screen wheel, tilt or a keyboard.<\/li><\/ul>\n<h2>Stay safe<\/h2>\n<p>This is a game, not a navigation or driver training tool. Streets, speed limits, directions and weather may be wrong or out of date. Never play while driving a real vehicle.<\/p>\n<h2>Data privacy<\/h2>\n<p>The game has no sign-up, and it has no advertising or analytics code. It does not ask for your GPS location.<\/p>\n<h3>Saved on your device<\/h3>\n<p>Your driver name, settings, paint colour, last city, distance driven, best scores, and downloaded map and weather data are kept in your browser’s storage. The game does not send your driver name or scores to us. To erase everything, clear this site’s data in your browser settings.<\/p>\n<h3>Sent to other services<\/h3>\n<p>To work, the game contacts the services below. Like any website, they receive your IP address and basic browser details, and handle them under their own policies.<\/p>\n<ul>\n<li>GitHub Pages hosts the game.<\/li>\n<li>OpenFreeMap, Overpass (overpass-api.de and private.coffee) receive the map area you are viewing.<\/li>\n<li>Nominatim (OpenStreetMap) and Photon (Komoot) receive the places you search for.<\/li>\n<li>Zippopotam.us receives the first three characters of a Canadian postal code if you search for one.<\/li>\n<li>MET Norway receives approximate map coordinates to return the weather.<\/li>\n<li>Google Fonts and cdnjs supply the font and 3D library.<\/li>\n<\/ul>\n<p>Please don’t type private information into the place search.<\/p>\n<h3>Motion sensors<\/h3>\n<p>If you use tilt steering, your device’s motion is read to turn the car. It stays on your device.<\/p>\n<h3>Email<\/h3>\n<p>If you email us, we receive your address and message, and use them to reply. You can ask us to delete them.<\/p>\n<h3>Changes<\/h3>\n<p>We may update this page when the game changes. Last updated December 28, 2026.<\/p>\n<h2>Credits<\/h2>\n<p>Maps: <a href=\"https://openfreemap.org\" target=\"_blank\" rel=\"noopener\">OpenFreeMap<\/a>, <a href=\"https://openmaptiles.org/\" target=\"_blank\" rel=\"noopener\">© OpenMapTiles<\/a>, data from <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors<\/a>.<br>Weather: <a href=\"https://api.met.no/\" target=\"_blank\" rel=\"noopener\">MET Norway<\/a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0<\/a>).<br>3D graphics: <a href=\"https://threejs.org\" target=\"_blank\" rel=\"noopener\">three.js<\/a>.<\/p>\n<h2>Contact us<\/h2>\n<p>Questions, bug reports or privacy requests: email <a href=\"mailto:creativebrotherslabinc@gmail.com\">creativebrotherslabinc@gmail.com<\/a><\/p>\n<\/main><\/div>\n<style>#about{position:fixed;inset:0;z-index:50;overflow-y:auto;touch-action:pan-y;user-select:text;background:#0b1433;color:#eef2ff;font:16px/1.6 Jost,system-ui,sans-serif}#about[hidden]{display:none}\n#about header{position:sticky;top:0;background:#0b1433;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid #9db8ff55}\n#about main{max-width:640px;margin:auto;padding:8px 20px calc(40px + env(safe-area-inset-bottom))}#about h1{font-size:28px;line-height:1.2}#about h2{font-size:21px;margin:30px 0 6px;color:#ffc93c}#about h3{font-size:17px;margin:18px 0 4px}#about a{color:#8fd6ff;overflow-wrap:anywhere}<\/style>");
+document.body.insertAdjacentHTML('beforeend',"<div id=\"about\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"abh\" hidden>\n<header><button id=\"abx\" aria-label=\"Back to menu\">‹ Back<\/button><\/header>\n<main>\n<h1 id=\"abh\">About Lana’s World Drive<\/h1>\n<p>Version 45, by Creative Brothers Lab Inc.<\/p>\n<p>Lana’s World Drive is a driving game that runs in your web browser. It builds 3D streets from real map data, so you can drive around cities across the world.<\/p>\n<h2>What you can do<\/h2>\n<ul><li>Choose a vehicle and paint colour in the Garage.<\/li><li>Pick a city or search for a place.<\/li><li>Play Pizza, Ambulance, Taxi, Parcels and Landmarks jobs.<\/li><li>Steer with the on-screen wheel, tilt or a keyboard.<\/li><\/ul>\n<h2>Stay safe<\/h2>\n<p>This is a game, not a navigation or driver training tool. Streets, speed limits, directions and weather may be wrong or out of date. Never play while driving a real vehicle.<\/p>\n<h2>Data privacy<\/h2>\n<p>The game has no sign-up, and it has no advertising or analytics code. It does not ask for your GPS location.<\/p>\n<h3>Saved on your device<\/h3>\n<p>Your driver name, settings, paint colour, last city, distance driven, best scores, and downloaded map and weather data are kept in your browser’s storage. The game does not send your driver name or scores to us. To erase everything, clear this site’s data in your browser settings.<\/p>\n<h3>Sent to other services<\/h3>\n<p>To work, the game contacts the services below. Like any website, they receive your IP address and basic browser details, and handle them under their own policies.<\/p>\n<ul>\n<li>GitHub Pages hosts the game.<\/li>\n<li>OpenFreeMap, Overpass (overpass-api.de and private.coffee) receive the map area you are viewing.<\/li>\n<li>Nominatim (OpenStreetMap) and Photon (Komoot) receive the places you search for.<\/li>\n<li>Zippopotam.us receives the first three characters of a Canadian postal code if you search for one.<\/li>\n<li>MET Norway receives approximate map coordinates to return the weather.<\/li>\n<li>Google Fonts and cdnjs supply the font and 3D library.<\/li>\n<\/ul>\n<p>Please don’t type private information into the place search.<\/p>\n<h3>Motion sensors<\/h3>\n<p>If you use tilt steering, your device’s motion is read to turn the car. It stays on your device.<\/p>\n<h3>Email<\/h3>\n<p>If you email us, we receive your address and message, and use them to reply. You can ask us to delete them.<\/p>\n<h3>Changes<\/h3>\n<p>We may update this page when the game changes. Last updated December 28, 2026.<\/p>\n<h2>Credits<\/h2>\n<p>Maps: <a href=\"https://openfreemap.org\" target=\"_blank\" rel=\"noopener\">OpenFreeMap<\/a>, <a href=\"https://openmaptiles.org/\" target=\"_blank\" rel=\"noopener\">© OpenMapTiles<\/a>, data from <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors<\/a>.<br>Weather: <a href=\"https://api.met.no/\" target=\"_blank\" rel=\"noopener\">MET Norway<\/a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0<\/a>).<br>3D graphics: <a href=\"https://threejs.org\" target=\"_blank\" rel=\"noopener\">three.js<\/a>.<\/p>\n<h2>Contact us<\/h2>\n<p>Questions, bug reports or privacy requests: email <a href=\"mailto:creativebrotherslabinc@gmail.com\">creativebrotherslabinc@gmail.com<\/a><\/p>\n<\/main><\/div>\n<style>#about{position:fixed;inset:0;z-index:50;overflow-y:auto;touch-action:pan-y;user-select:text;background:#0b1433;color:#eef2ff;font:16px/1.6 Jost,system-ui,sans-serif}#about[hidden]{display:none}\n#about header{position:sticky;top:0;background:#0b1433;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid #9db8ff55}\n#about main{max-width:640px;margin:auto;padding:8px 20px calc(40px + env(safe-area-inset-bottom))}#about h1{font-size:28px;line-height:1.2}#about h2{font-size:21px;margin:30px 0 6px;color:#ffc93c}#about h3{font-size:17px;margin:18px 0 4px}#about a{color:#8fd6ff;overflow-wrap:anywhere}<\/style>");
 {const A=$('about'),hide=()=>{A.hidden=true};
 $('habout').onclick=()=>{$('hbox').style.display='none';A.hidden=false;A.scrollTop=0;history.pushState({about:1},'');$('abx').focus()};
 $('abx').onclick=()=>history.back();addEventListener('popstate',hide);
@@ -2108,10 +2108,17 @@ s.add(new Option('Classic','0'));s.add(new Option('Clear view','1'));
 try{if(localStorage.getItem('wd-cabhud')=='1')s.value='1'}catch{}
 [...s.options].forEach(o=>{const b=document.createElement('button');b.onclick=()=>{s.value=o.value;try{localStorage.setItem('wd-cabhud',o.value)}catch{}};r.append(b)});
 document.body.append(s,r)}
+{const s=document.createElement('select'),r=document.createElement('div');s.id='tsize';s.hidden=r.hidden=true;
+s.add(new Option('Small','s'));s.add(new Option('Medium','m'));s.add(new Option('Large','l'));s.value='m';
+try{const v=localStorage.getItem('wd-tsize');if(v=='s'||v=='l')s.value=v}catch{}
+document.body.dataset.ts=s.value;
+[...s.options].forEach(o=>{const b=document.createElement('button');b.onclick=()=>{s.value=document.body.dataset.ts=o.value;try{localStorage.setItem('wd-tsize',o.value)}catch{}};r.append(b)});
+document.body.append(s,r)}
+function tsScale(){return{s:.85,l:1.25}[document.body.dataset.ts]||1}
 </script>
 <script>
 {const q=document.getElementById('qm'),o=document.getElementById('open'),home=o.onclick;
-const TABS={View:[['dash','Screen layout'],['idash','Screen layout'],['cabhud','Panel position'],['view','Camera'],['time','Time of day'],['weather','Weather']],
+const TABS={View:[['dash','Screen layout'],['idash','Screen layout'],['cabhud','Panel position'],['tsize','Text size'],['view','Camera'],['time','Time of day'],['weather','Weather']],
 Controls:[['steer','Steering'],['side','Controls layout'],['btns','Button size']],
 Settings:[['sound','Sound'],['lights','Headlights'],['wipe','Wipers'],['unit','Speed units'],['lab','Building labels'],['snames','Street names']]};
 let tab='View';
@@ -2162,7 +2169,7 @@ function layout(){if(!document.body.classList.contains('playing'))return;const W
  const P=HUD[mode]||HUD.digital,put_=(sel,spot)=>place(sel,spot[0]=='b',spot[1]=='l'?left:spot[1]=='r'?right:w=>(W-w)/2);
  const mp=$q('#map');place('#map',false,()=>beside);
  if(mp&&mp.style.visibility=='hidden')put_('#map',P[2]);
- const info=$q('#info');if(info){info.style.setProperty('max-width',Math.min(240,W-beside-EDGE-60)+'px','important');place('#info',false,()=>beside);
+ const info=$q('#info');if(info){info.style.setProperty('max-width',Math.min(240*tsScale(),W-beside-EDGE-60)+'px','important');place('#info',false,()=>beside);
   if(info.style.visibility=='hidden'){info.style.setProperty('max-width','170px','important');place('#info',false,()=>beside)}}
  let rest=['#coinhud','#comp','#wxl','#mis'];
  rest.forEach(s=>place(s));}
@@ -2179,8 +2186,8 @@ function clearView(used,W,H,place,free,take){
   for(let py=H-h-EDGE;py>=H*.48;py-=4)for(const x of xs)if(free(x,py,w,h)){put(e,x,py);take(e);return}
   place(s)};
  if(bar&&box(bar)){bar.dataset.low=1;low('#bar')}
- const info=$q('#info');if(info)info.style.setProperty('max-width',Math.min(260,W*.34)+'px','important');
- ['#info','#spd','#map','#comp','#wxl','#coinhud','#mis'].forEach(low);
+ const info=$q('#info');if(info)info.style.setProperty('max-width',Math.min(260*tsScale(),W*.4)+'px','important');
+ ['#map','#spd','#info','#comp','#wxl','#coinhud','#mis'].forEach(low);
  return true}
 setInterval(layout,200);addEventListener('resize',layout);addEventListener('click',()=>setTimeout(layout,0));}
 document.head.insertAdjacentHTML('beforeend','<style>body:has(#qm:not([hidden])) :is(#eye,#cal,#fill,#ahead){visibility:hidden!important}</style>');
@@ -2258,11 +2265,31 @@ document.head.insertAdjacentHTML('beforeend','<style>body.playing #spd#spd{displ
 </script>
 <style>
 body.playing.clearcab #bar button{min-width:36px;height:30px;font-size:11px;padding:0 7px}
-body.playing.clearcab :is(#comp,#wxl,#coinhud){font-size:11px;padding:2px 8px;min-width:0}
+body.playing.clearcab :is(#comp,#wxl,#coinhud){padding:2px 8px;min-width:0}
+body.playing.clearcab :is(#comp,#coinhud){font-size:11px}
+body.playing.clearcab #wxl{font-size:11px}
 body.playing.clearcab #info{font-size:11px;padding:4px 8px}
-body.playing.clearcab #info *{font-size:11px!important;margin:0}
-body.playing.clearcab #info :first-child{font-size:13px!important}
+body.playing.clearcab #info *{margin:0}
+body.playing.clearcab #street{font-size:13px}
+body.playing.clearcab #msg{font-size:11px}
 body.playing.clearcab #hud{zoom:.62}
 html body.playing.inside.clearcab #map#map{width:84px!important;height:84px!important}
+/* text size: Medium leaves everything as designed */
+html body{--ts:1;--map:150px;--st:18px;--ms:14px;--cp:16px;--wx:12px;--co:16px;--br:13px;--btn:14px;--mi:15px;--hz:1}
+html body.inside{--map:140px}
+@media(max-height:500px){html body.inside{--map:100px}}
+html body.inside.clearcab{--map:84px;--st:13px;--ms:11px;--cp:11px;--wx:11px;--co:11px;--br:11px;--hz:.62}
+html body[data-ts=s]{--ts:.85}html body[data-ts=l]{--ts:1.25}
+html body.playing:is([data-ts=s],[data-ts=l]) #street#street{font-size:calc(var(--st)*var(--ts))!important}
+html body.playing:is([data-ts=s],[data-ts=l]) #msg#msg{font-size:calc(var(--ms)*var(--ts))!important}
+html body.playing:is([data-ts=s],[data-ts=l]) #comp#comp{font-size:calc(var(--cp)*var(--ts))!important}
+html body.playing:is([data-ts=s],[data-ts=l]) #wxl#wxl{font-size:calc(var(--wx)*var(--ts))!important}
+html body.playing:is([data-ts=s],[data-ts=l]) #coinhud#coinhud{font-size:calc(var(--co)*var(--ts))!important}
+html body.playing:is([data-ts=s],[data-ts=l]) #mis#mis,html body.playing:is([data-ts=s],[data-ts=l]) #mis button{font-size:calc(var(--mi)*var(--ts))!important}
+html body.playing:is([data-ts=s],[data-ts=l]) #bar#bar button{font-size:calc(var(--br)*var(--ts))!important;height:calc(36px*var(--ts))!important;min-width:calc(40px*var(--ts))!important}
+html body.playing:is([data-ts=s],[data-ts=l]) :is(#eye,#cal,#fill,#ahead){font-size:calc(var(--btn)*var(--ts))!important}
+html body.playing:is([data-ts=s],[data-ts=l]) #qm button,html body.playing:is([data-ts=s],[data-ts=l]) #qm h4{font-size:calc(13px*var(--ts))!important}
+html body.playing:is([data-ts=s],[data-ts=l]) #hud#hud{zoom:calc(var(--hz)*var(--ts))}
+html body.playing:is([data-ts=s],[data-ts=l]) #map#map{width:calc(var(--map)*var(--ts))!important;height:calc(var(--map)*var(--ts))!important}
 </style>
 </body></html>
