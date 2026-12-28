@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v49'; // change the version here only
+<script>const GAME_VERSION='v51'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -79,7 +79,7 @@ const timer=setInterval(()=>{
 const go=()=>{if(ok)el.remove();else if(failed){failed=false;t0=Date.now();tries=0;document.getElementById('street').textContent='Loading';say('Loading the map');document.getElementById('go').click()}};el.onclick=go;el.onkeydown=e=>{if(e.key=='Enter'||e.key==' ')go()};el.focus()}
 </script>
 
-<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap"></small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Scenery</h2><select id="scenery" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Dashboard</h2><select id="dash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Inside layout</h2><select id="idash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Button size</h2><select id="btns" hidden><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select><h2>Coin hunt</h2><select id="coins" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
+<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap"></small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Solid barriers</h2><select id="barriers" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Scenery</h2><select id="scenery" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Dashboard</h2><select id="dash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Inside layout</h2><select id="idash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Button size</h2><select id="btns" hidden><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select><h2>Coin hunt</h2><select id="coins" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
 <div class="p" id="info"><div id="street">Loading</div><div id="msg">Fetching OpenStreetMap data…</div></div>
 <canvas id="map" width="300" height="300" aria-label="Tap to set a destination"></canvas>
 <div class="p" id="spd"><b id="v">0</b><span id="un">km/h</span> <span id="lim"></span></div>
@@ -482,7 +482,7 @@ function rebuild(v,paint){
  beacons=has('L')?[[-.35,'#1463ff'],[.35,'#ff2020']].map(([x,k])=>{const m=bx(x,top+.14,c*L-.3,.5,.16,.3,k,roof);m.material=new THREE.MeshBasicMaterial({color:k});return m}):[];
  v.belt=belt;v.top_=top;v.wid=w;v.eye=Math.max(belt+.3,(belt+top)/2+.05);v.ez=(e+c)/2*L-.9;
 }
-let spec;const IDS=['city','side','sound','lights','wipe','weather','steer','kind','paint','view','time','unit','lab','snames','marks','season','grip','scenery','dash','idash','btns','coins'];
+let spec;const IDS=['city','side','sound','lights','wipe','weather','steer','kind','paint','view','time','unit','lab','snames','marks','season','grip','barriers','scenery','dash','idash','btns','coins'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('wd-set'))||{}}catch{}
 try{if(!localStorage.getItem('wd-tilt-default')){delete saved.steer;localStorage.setItem('wd-tilt-default','1')}}catch{}
 var WX={w:'0',t:0,s:'summer',cover:false};
@@ -1023,7 +1023,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const page=(id,title,search)=>{document.body.insertAdjacentHTML('beforeend',`<section class="pg" id="${id}"><header><button class="back">‹ Back</button><b>${title}</b></header>${search?`<input type="search" placeholder="${search}" aria-label="${search}"><div class="list"></div>`:''}</section>`);const p=$(id);p.querySelector('.back').onclick=()=>p.classList.remove('on');p.onkeydown=e=>e.stopPropagation();return p};
 const cars=page('pgCar','Choose a car','Search maker, model or type'),city=page('pgCity','Choose a city','Search city or country'),set=page('pgSet','Settings');
-for(const i of['steer','side','sound','lights','wipe','weather','paint','view','time','unit','lab','snames','marks','season','grip','scenery','dash','idash','btns','coins']){const s=$(i);set.append(s.previousElementSibling,s,s.nextElementSibling)}
+for(const i of['steer','side','sound','lights','wipe','weather','paint','view','time','unit','lab','snames','marks','season','grip','barriers','scenery','dash','idash','btns','coins']){const s=$(i);set.append(s.previousElementSibling,s,s.nextElementSibling)}
 const main=document.createElement('div');main.className='main';main.innerHTML='<button id="mCar"></button><button id="mCity"></button><button id="mSet">Settings</button>';$('start').before(main);
 let town='Toronto';
 const names=()=>{$('mCar').textContent='Car: '+spec.name;$('mCity').textContent='City: '+town};
@@ -1190,7 +1190,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const back=page.querySelector('.back');back.remove();
 const grid=document.createElement('div');grid.className='sgrid';const items=[];
-for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['season','Season'],['wipe','Wipers'],['grip','Affects driving']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed'],['dash','Screen layout'],['idash','Screen layout'],['btns','Button size'],['coins','Coin hunt']]],['View',[['view','Camera'],['lab','Building names'],['snames','Street names'],['marks','Landmarks'],['scenery','Trees, cars, people']]],['Sound',[['sound','All sound']]]]){
+for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['season','Season'],['wipe','Wipers'],['grip','Affects driving'],['barriers','Solid barriers']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed'],['dash','Screen layout'],['idash','Screen layout'],['btns','Button size'],['coins','Coin hunt']]],['View',[['view','Camera'],['lab','Building names'],['snames','Street names'],['marks','Landmarks'],['scenery','Trees, cars, people']]],['Sound',[['sound','All sound']]]]){
  const box=document.createElement('div');box.className='sbox';box.innerHTML=`<h3>${title}</h3>`;grid.append(box);
  for(const[id,label]of list){const s=$(id),b=document.createElement('button');b.className='gold';b.dataset.k=id;
   const show=()=>b.textContent=label+': '+s.options[s.selectedIndex].text;
@@ -1567,7 +1567,7 @@ async function loadLand(d){const[lat,lon]=d.center,mine=world,kx=111320*Math.cos
 <script>
 /* solid world: buildings, trees, poles, people and parked cars stop the car; the camera stays outside walls */
 let solids={w:null,n:0,g:{}};
-function obstacles(){if(solids.w===world&&solids.n===world.children.length&&solids.m===($('marks')||{}).value)return solids.g;
+function obstacles(){if(solids.w===world&&solids.n===world.children.length&&solids.m===($('marks')||{}).value&&solids.b===$('barriers').value)return solids.g;
  const g={},M=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3(),f=new THREE.Vector3();
  const add=(x,z,r)=>{const n=nearest({x,z});if(r<.9&&n.r&&n.d<n.r.w/2-.3)return;const k=Math.floor(x/10)+','+Math.floor(z/10);(g[k]||(g[k]=[])).push([x,z,r])};
  for(const o of world.children){if(!o.geometry||!o.visible)continue;const d=o.geometry.parameters||{},post=o.geometry.type=='CylinderGeometry',car_box=d.width==1.8&&d.depth==4.2;
@@ -1575,8 +1575,8 @@ function obstacles(){if(solids.w===world&&solids.n===world.children.length&&soli
   else if(o.isInstancedMesh&&(post||car_box))for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(p,q,s);if(!s.x)continue;
    if(post)add(p.x,p.z,Math.max(d.radiusTop,d.radiusBottom)*s.x);else{f.set(0,0,1).applyQuaternion(q);for(const k of[-1.2,0,1.2])add(p.x+f.x*k,p.z+f.z*k,.9)}}
   else if(post&&d.radiusTop==.07)add(o.position.x,o.position.z,.12)}
- for(const[x,z,r,mark]of(world.userData||{}).solids||[]){if(mark&&$('marks').value!='1')continue;const k=Math.floor(x/10)+','+Math.floor(z/10);(g[k]||(g[k]=[])).push([x,z,r])}
- solids={w:world,n:world.children.length,m:($('marks')||{}).value,g};return g}
+ for(const[x,z,r,mark,bar]of(world.userData||{}).solids||[]){if(mark&&$('marks').value!='1'||bar&&$('barriers').value=='0')continue;const k=Math.floor(x/10)+','+Math.floor(z/10);(g[k]||(g[k]=[])).push([x,z,r])}
+ solids={w:world,n:world.children.length,m:($('marks')||{}).value,b:$('barriers').value,g};return g}
 /* how many points round the car are inside something solid */
 function hits(x,z,h){if(!world)return 0;const fx=Math.sin(h),fz=Math.cos(h),hl=spec.len/2+.25,hw=spec.wid/2+.2,g=obstacles();let n=0;
  const na=Math.ceil(hl*2/1.1),pts=[];for(let i=0;i<=na;i++){const a=-hl+2*hl*i/na;pts.push([a,-hw],[a,hw])}pts.push([hl,0],[-hl,0],[hl,hw/2],[hl,-hw/2],[-hl,hw/2],[-hl,-hw/2]);
@@ -1646,7 +1646,7 @@ function findDeadEnds(d,P){const at={},ends=[],limit=(d.r||180)-10,o=P({lat:d.ce
  for(const o of world.children)if(o.isInstancedMesh&&bulbs.length){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);v.setFromMatrixPosition(M);if(v.y>.3&&bulbs.some(c=>Math.hypot(v.x-c.x,v.z-c.z)<c.r+2))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}
  for(const e of deadEnds){const{x,z,ux,uz,w}=e,h=Math.atan2(ux,uz),side=s=>[x+ux*1.2-uz*s,z+uz*1.2+ux*s];
   const bulb=bulbs.find(c=>Math.hypot(c.x-x,c.z-z)<3);e.bulb=!!bulb;
-  if(!bulb){for(let s=-w/2,i=0;s<w/2;s+=.6,i++){const[px,pz]=side(s+.3);box_(i%2?'#f4f4f4':'#d22727',px,.95,pz,h,.6,.3,.12);solid.push([px,pz,.35]);if(i%3==0)box_('#6b7280',px,.45,pz,h,.1,.9,.1)}
+  if(!bulb){for(let s=-w/2,i=0;s<w/2;s+=.6,i++){const[px,pz]=side(s+.3);box_(i%2?'#f4f4f4':'#d22727',px,.95,pz,h,.6,.3,.12);solid.push([px,pz,.35,0,1]);if(i%3==0)box_('#6b7280',px,.45,pz,h,.1,.9,.1)}
   sign('DEAD END',x+ux*1.6,z+uz*1.6,h)}
   if(e.entry){const{p,back}=e.entry;if(Math.hypot(p.x-x,p.z-z)<12)continue;const L=Math.hypot(back.x-p.x,back.z-p.z)||1,ix=(back.x-p.x)/L,iz=(back.z-p.z)/L,s=Math.min(9,L);
    sign('NO EXIT',p.x+ix*s-iz*(lht?-1:1)*(w/2+1.3),p.z+iz*s+ix*(lht?-1:1)*(w/2+1.3),Math.atan2(ix,iz),true)}}
@@ -1669,7 +1669,7 @@ function findDeadEnds(d,P){const at={},ends=[],limit=(d.r||180)-10,o=P({lat:d.ce
    else if(/^(fence|wall|retaining_wall|guard_rail|hedge)$/.test(t.barrier||'')){const k=t.barrier,tall=k=='wall'||k=='retaining_wall'?1.5:k=='hedge'?1.2:k=='guard_rail'?.7:1.3;
     if(k=='wall'||k=='retaining_wall')run('#9d9489',a,b,0,tall/2,.3,tall,.2);else if(k=='hedge')run('#4c7a3a',a,b,0,tall/2,.8,tall,.3);
     else{every(a,b,2,(x,z,h)=>box_('#8b8f96',x,tall/2,z,h,.09,tall,.09));for(const y of k=='guard_rail'?[tall]:[tall,tall*.55])run('#a9aeb6',a,b,0,y,.05,k=='guard_rail'?.3:.07)}
-    every(a,b,.8,(x,z)=>solid.push([x,z,.2]))}
+    every(a,b,.8,(x,z)=>solid.push([x,z,.2,0,1]))}
    else if(t.power=='line'||t.power=='minor_line'){const big=t.power=='line',y=big?13:7.5;run('#22262c',a,b,0,y,.05,.05);
     if(!big)for(const q of[a,b]){box_('#6a4d36',q.x,y/2,q.z,0,.25,y,.25);solid.push([q.x,q.z,.2])}}}
  }
@@ -2449,6 +2449,9 @@ function plan(d,P){
  while(queue.length){const id=queue.pop();for(const[n,L]of next[id]||[]){const y=low[id]+L*SLOPE;if(y<(low[n]||0)-.05){low[n]=y;queue.push(n)}}}
  for(const id in low)if(!h[id])h[id]=low[id];
  return{h,up:ways.filter(w=>w.pts.some(p=>Math.abs(h[p.id]||0)>.3))}}
+let walls=[];
+/* no wall or railing where another road at this height joins or crosses */
+function buildWalls(){for(const q of walls)if(!q.pts.some(p=>roads.some(o=>o!==q.r&&o.p.some((b,i)=>{if(!i)return false;const a=o.p[i-1],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(p.x-a.x-dx*t,p.z-a.z-dz*t)<o.w/2-.1&&Math.abs((a.y||0)+((b.y||0)-(a.y||0))*t-q.y)<2}))))q.build();walls=[]}
 /* draw one raised road: deck, side walls, lines, arrows and pillars */
 function deck(w,h){
  const t=w.e.tags,width=widthOf(t),one=['yes','1','true'].includes(t.oneway)||t.junction==='roundabout'||t.highway==='motorway'?1:t.oneway==='-1'?-1:0;
@@ -2459,7 +2462,7 @@ function deck(w,h){
   const at=(o,up,c,wd,ht,l)=>box(c,wd,ht,l,x+nx*o,y+up,z+nz*o,hd,tilt);
   at(0,-.12,'#4a4e55',width,.4,len+.6);
   at(0,.09,one?'#e9ebe6':'#f2bd1d',.18,.02,one?0.01:len);
-  for(const s of[-1,1]){at(s*(width/2-.25),.09,'#e9ebe6',.12,.02,len);if(w.span){at(s*(width/2+.15),.2,'#c3beb4',.3,.4,len+.4);at(s*(width/2+.15),1.05,'#8b929c',.14,.12,len+.4);const o=s*(width/2+.15);for(let u=-len/2;u<len/2;u+=2)box('#8b929c',.12,.9,.12,x+nx*o+dx/L*u,y+.6+(b.y-a.y)/L*u,z+nz*o+dz/L*u,hd)}else if(y>1)at(s*(width/2+.15),.45,'#c3beb4',.3,.9,len+.4)}
+  for(const s of[-1,1]){at(s*(width/2-.25),.09,'#e9ebe6',.12,.02,len);walls.push({r,y,pts:[-.5,0,.5].map(k=>({x:x+dx*k+nx*s*(width/2+.15),z:z+dz*k+nz*s*(width/2+.15)})),build:()=>{if(w.span){at(s*(width/2+.15),.2,'#c3beb4',.3,.4,len+.4);at(s*(width/2+.15),1.05,'#8b929c',.14,.12,len+.4);const o=s*(width/2+.15);for(let u=-len/2;u<len/2;u+=2)box('#8b929c',.12,.9,.12,x+nx*o+dx/L*u,y+.6+(b.y-a.y)/L*u,z+nz*o+dz/L*u,hd)}else if(y>1)at(s*(width/2+.15),.45,'#c3beb4',.3,.9,len+.4)}})}
   if(w.tunnel||y<-.4){const top=w.tunnel?4.7:-y+.5;
    for(const k of[-1,1]){const o=k*(width/2+.3);if(tunnels.some(q=>q.id!==r.id&&nearest_({x:x+nx*o,z:z+nz*o},[q])<-.3))continue;
     box(w.tunnel?'#77736a':'#9c978c',.4,top,len+.5,x+nx*o,y+top/2,z+nz*o,hd,tilt,world);
@@ -2518,7 +2521,7 @@ build=d=>{
  const all=d.elements;d.elements=all.filter(e=>!skip.has(e));
  try{base(d)}finally{d.elements=all}
  cuts=[];tunnels=up.filter(w=>w.tunnel).map(w=>({id:w.e.id,p:w.pts,w:widthOf(w.e.tags)}));
- paving=true;up.forEach(w=>deck(w,h));tr.up.forEach(w=>railDeck(w,tr.h));paving=false;paintMask();openGround();works(d,P);
+ paving=true;walls=[];up.forEach(w=>deck(w,h));buildWalls();tr.up.forEach(w=>railDeck(w,tr.h));paving=false;paintMask();openGround();works(d,P);
  traffic.forEach(c=>scene.remove(c.m));traffic=[]};
 /* stay on the bridge, and do not bump into things on the ground underneath */
 const hitsBase=hits;
@@ -2614,6 +2617,63 @@ hits=(x,z,h)=>{let n=hitsBase(x,z,h);if(Math.abs(carY)<1){const fx=Math.sin(h),f
 }
 </script>
 <script>
+/* highway exits and merges: extra lane, painted wedge and overhead exit signs */
+var keepOut=[];
+{
+const base=build;
+build=d=>{base(d);keepOut=[];
+ const boxes={},box=(c,x,y,z,h,w,ht,l)=>(boxes[c]||(boxes[c]=[])).push([x,y,z,h,w,ht,l]);
+ const solid=world.userData.solids||(world.userData.solids=[]);
+ const hw=r=>String(r.t.highway||''),link=r=>/_link$/.test(hw(r)),big=r=>/^(motorway|trunk|primary)$/.test(hw(r));
+ const path=r=>{const p=(r.one<0?r.p.slice().reverse():r.p),s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z));return{r,p,s,len:s[s.length-1]}};
+ const at=(P,d)=>{const{p,s}=P;let i=1;while(i<p.length-1&&s[i]<d)i++;const a=p[i-1],b=p[i],L=s[i]-s[i-1]||1,t=Math.max(0,Math.min(1,(d-s[i-1])/L)),ux=(b.x-a.x)/L,uz=(b.z-a.z)/L;return{x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,y:(a.y||0)+((b.y||0)-(a.y||0))*t,ux,uz}};
+ const near=(P,q)=>{let best={d:1e9};for(let i=1;i<P.p.length;i++){const a=P.p[i-1],b=P.p[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.z-a.z)*dz)/(dx*dx+dz*dz||1))),D=Math.hypot(q.x-a.x-dx*t,q.z-a.z-dz*t);if(D<best.d)best={d:D,s:P.s[i-1]+(P.s[i]-P.s[i-1])*t,y:(a.y||0)+((b.y||0)-(a.y||0))*t}}return best};
+ const all=roads.filter(r=>r.p.length>1).map(path),mains=all.filter(P=>big(P.r));
+ /* the street a ramp leads to, for the sign */
+ const leadsTo=L=>{let q=L.p[L.p.length-1],seen=new Set([L.r]);for(let k=0;k<12;k++){const n=all.find(o=>!seen.has(o.r)&&Math.hypot(o.p[0].x-q.x,o.p[0].z-q.z)<3);if(!n)break;seen.add(n.r);if(!link(n.r)&&n.r.t.name)return n.r.t.name;q=n.p[n.p.length-1]}return L.r.t.name||''};
+ const signs=[],done=[];
+ const panel=(name,right)=>{const c=document.createElement('canvas');c.width=512;c.height=192;const g=c.getContext('2d');g.fillStyle='#0b6b45';g.fillRect(0,0,512,192);g.strokeStyle='#fff';g.lineWidth=8;g.strokeRect(8,8,496,176);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 56px system-ui';g.fillText(name||'EXIT',256,60,470);g.font='700 64px system-ui';g.fillText(right?'EXIT  \u2197':'\u2196  EXIT',256,138,470);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:2})};
+ for(const L of all){if(!link(L.r)||!L.r.one||L.len<20)continue;
+  for(const exit of[true,false]){
+   const end=at(L,exit?0:L.len);let M,n;
+   for(const P of mains){if(!P.r.one&&P.r.w<9)continue;const q=near(P,end);if(q.d<P.r.w/2+2&&Math.abs(q.y-end.y)<1.5&&(!n||q.d<n.d)){n=q;M=P}}
+   if(!M)continue;
+   const along=k=>at(L,exit?k:L.len-k),m0=at(M,n.s),probe=along(Math.min(40,L.len));
+   /* a two-way main road: flip it so it runs with the ramp */
+   let P=M,s0=n.s;if(!M.r.one){const u=along(10);if(u.ux*m0.ux+u.uz*m0.uz<0){P=path({...M.r,one:-1});s0=near(P,end).s}}
+   const t=at(P,s0),f=along(10);if(f.ux*t.ux+f.uz*t.uz<.5)continue;
+   /* side: +1 is the driver's right */
+   const side=(probe.x-t.x)*-t.uz+(probe.z-t.z)*t.ux>0?1:-1;
+   if(done.some(q=>q.exit==exit&&Math.hypot(q.x-end.x,q.z-end.z)<20))continue;done.push({exit,x:end.x,z:end.z});
+   const off=(q,o)=>({x:q.x-q.uz*side*o,z:q.z+q.ux*side*o,y:q.y,h:Math.atan2(q.ux,q.uz)});
+   const half=P.r.w/2;
+   /* painted wedge between the highway and the ramp */
+   let tip=0;
+   for(let k=0;k<Math.min(L.len,110);k+=2.5){const q=along(k),c=near(P,q),gap=c.d-half-L.r.w/2;if(gap>7)break;if(gap<.15||Math.abs(c.y-q.y)>.6)continue;if(!tip)tip=k;
+    const m=at(P,c.s),a=off(m,half),dx=q.x-a.x,dz=q.z-a.z,D=Math.hypot(dx,dz)||1,g=Math.max(0,D-L.r.w/2),vx=dx/D,vz=dz/D;
+    for(const e of[0,g])box('#f4f4f0',a.x+vx*e,q.y+.14,a.z+vz*e,Math.atan2(q.ux,q.uz),.2,.02,2.7);
+    if(g>.6&&Math.round(k/2.5)%2==0)box('#f4f4f0',a.x+vx*g/2,q.y+.135,a.z+vz*g/2,Math.atan2(vx,vz)+(exit?.6:-.6)*side,.35,.02,g*1.15)}
+   /* extra lane: slows you down before an exit, lets you speed up after an entrance */
+   for(let k=0;k<70;k+=2){const s=exit?s0+tip-k:s0-tip+k;if(s<0||s>P.len)break;const m=at(P,s);
+    const wide=3.4*Math.min(1,(70-k)/25);
+    const e=off(m,half);box('#f4f4f0',e.x,m.y+.14,e.z,e.h,.18,.02,Math.round(k/2)%2?0.001:2.1);
+    if(Math.abs(m.y)<.3){const c=off(m,half+wide/2),o=off(m,half+wide);box('#4a4d52',c.x,m.y+.066,c.z,c.h,wide,.012,2.2);box('#f4f4f0',o.x,m.y+.14,o.z,o.h,.15,.02,2.2);for(const u of[1,wide])keepOut.push(off(m,half+u))}}
+   /* overhead sign before the exit */
+   if(exit&&/^(motorway|trunk)$/.test(hw(P.r))){const s=Math.max(2,s0-60),m=at(P,s),name=leadsTo(L);
+    if(s0<20||signs.some(q=>q.name==name&&Math.hypot(q.x-m.x,q.z-m.z)<150))continue;
+    const A=off(m,half+4.6),B=off(m,-half-.9),h=A.h,span=half*2+5.5,C=off(m,(4.6-.9)/2);
+    const blocked=[A,B].some(q=>all.some(o=>o.r!==P.r&&near(o,q).d<o.r.w/2&&Math.abs(near(o,q).y-m.y)<2));if(blocked)continue;
+    signs.push({name,x:m.x,z:m.z});
+    for(const q of[A,B]){box('#8b929c',q.x,m.y+3.4,q.z,h,.3,6.8,.3);solid.push([q.x,q.z,.25])}
+    box('#8b929c',C.x,m.y+6.8,C.z,h,span,.3,.3);
+    const S=off(m,half*.5),sm=new THREE.Mesh(new THREE.PlaneGeometry(6,2.25),panel(name,side>0));sm.position.set(S.x-m.ux*.25,m.y+6.3,S.z-m.uz*.25);sm.rotation.y=h+Math.PI;world.add(sm)}
+  }}
+ const cube=new THREE.BoxGeometry(1,1,1),O=new THREE.Object3D();
+ for(const[c,list]of Object.entries(boxes)){const m=new THREE.InstancedMesh(cube,new THREE.MeshLambertMaterial({color:c}),list.length);list.forEach(([x,y,z,h,w,ht,l],i)=>{O.position.set(x,y,z);O.rotation.set(0,h,0);O.scale.set(w,ht,l);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;world.add(m)}
+};
+}
+</script>
+<script>
 /* medians between the two directions of divided roads, and guardrails on fast edges and sharp bends */
 {
 const base=build;
@@ -2628,10 +2688,10 @@ build=d=>{base(d);
  const around=(x,z)=>{const out=new Set(),I=Math.floor(x/CELL),J=Math.floor(z/CELL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const s of grid.get(key(I+i,J+j))||[])out.add(s);return out};
  const to=(x,z,{a,b})=>{const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1))),qx=a.x+dx*t,qz=a.z+dz*t,L=Math.hypot(dx,dz)||1;return{d:Math.hypot(x-qx,z-qz),x:qx,z:qz,ux:dx/L,uz:dz/L}};
  const flatSeg=s=>!s.a.y&&!s.b.y;
- const clear=(x,z,skip=[])=>{for(const s of around(x,z))if(flatSeg(s)&&!skip.includes(s.r)&&to(x,z,s).d<s.r.w/2+.35)return false;return!blds.some(b=>inside(x,z,b.p))};
+ const clear=(x,z,skip=[])=>{for(const s of around(x,z))if(flatSeg(s)&&!skip.includes(s.r)&&to(x,z,s).d<s.r.w/2+.35)return false;return!keepOut.some(q=>Math.hypot(q.x-x,q.z-z)<1.6)&&!blds.some(b=>inside(x,z,b.p))};
  const inside=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].z>z)!=(p[j].z>z)&&x<(p[j].x-p[i].x)*(z-p[i].z)/(p[j].z-p[i].z)+p[i].x)c=!c;return c};
  const done=new Set(),once=(x,z)=>{const q=Math.round(x/1.4)+':'+Math.round(z/1.4);if(done.has(q))return false;done.add(q);return true};
- const stop=(x,z,ux,uz)=>{for(const u of[-.5,.5])solid.push([x+ux*u,z+uz*u,.3])};
+ const stop=(x,z,ux,uz)=>{for(const u of[-.5,.5])solid.push([x+ux*u,z+uz*u,.3,0,1])};
  const rail=(x,z,h,ux,uz,len)=>{if(!once(x,z))return;box('#8b929c',x,.35,z,h,.12,.7,.12);box('#c3c9d1',x,.66,z,h,.09,.3,len);stop(x,z,ux,uz)};
  const jersey=(x,z,h,ux,uz,len)=>{if(!once(x,z))return;box('#b8b4aa',x,.2,z,h,.6,.4,len);box('#c6c2b8',x,.6,z,h,.28,.45,len);stop(x,z,ux,uz)};
  /* walk a line in 2 m steps */
