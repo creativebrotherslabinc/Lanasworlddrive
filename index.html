@@ -50,7 +50,7 @@ body.swap #pad{flex-direction:row-reverse}body.swap #pad button.pedal{margin:0 1
 #ahead{position:fixed;right:10px;top:220px;z-index:2;background:#0e1420e6}body:not(.playing) #ahead{display:none}
 body:not(.ready){background:#0e1420}body:not(.ready)>*{visibility:hidden!important}body:not(.ready)::before{content:"Loading Lana's World Drive…";position:fixed;inset:0;display:grid;place-items:center;font-size:20px;color:#d9b77a}
 </style><style>#vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 42%,#0000 55%,#000a 100%),linear-gradient(115deg,#0000 30%,#ffffff0b 40%,#0000 50%)}.playing.inside #vig{display:block}.inside #wheel{opacity:.12}</style></head><body>
-<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap">v15</small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="0">Clear</option><option value="1">Rain</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
+<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap">v16</small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="0">Clear</option><option value="1">Rain</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
 <div class="p" id="info"><div id="street">Loading</div><div id="msg">Fetching OpenStreetMap data…</div></div>
 <canvas id="map" width="300" height="300" aria-label="Tap to set a destination"></canvas>
 <div class="p" id="spd"><b id="v">0</b><span id="un">km/h</span> <span id="lim"></span></div>
@@ -86,7 +86,8 @@ function buildingMats(){if(bMats)return bMats;
  const m=map=>new THREE.MeshLambertMaterial({map,vertexColors:true,side:2});
  const win=(R,x,y,w,h)=>{R('#f4f4f4',x-4,y-4,w+8,h+8);R('#34495e',x,y,w,h);R('#f4f4f4',x+w/2-1,y,3,h);R('#f4f4f4',x,y+h/2,w,3)};
  return bMats={
-  house:m(bTex((g,R)=>{R('#e6e6e6',0,0,128,128);for(let y=0;y<128;y+=10)R('#c4c4c4',0,y,128,2);win(R,38,34,52,54)})),
+  house:m(bTex((g,R)=>{R('#e6e6e6',0,0,128,128);for(let y=0;y<128;y+=10){R('#c4c4c4',0,y,128,2);R('#f4f4f4',0,y+2,128,2)}})),
+  pane:m(bTex((g,R)=>{R('#fbfbf8',0,0,128,128);const s=g.createLinearGradient(0,0,128,128);s.addColorStop(0,'#8fb4cf');s.addColorStop(.5,'#2f4356');s.addColorStop(1,'#1d2b38');g.fillStyle=s;g.fillRect(9,9,110,110);R('#fbfbf8',61,0,6,128);R('#fbfbf8',0,54,128,7);R('#e9dfc8',14,14,18,100)})),
   apartments:m(bTex((g,R)=>{R('#dcdcdc',0,0,128,128);for(let y=0;y<128;y+=8){R('#bbb',0,y,128,1);for(let x=y%16?8:0;x<128;x+=16)R('#bbb',x,y,1,8)}win(R,36,30,56,66);R('#555',24,100,80,5)})),
   office:m(bTex((g,R)=>{R('#c9ced3',0,0,128,128);R('#4d6f8f',5,10,118,104);R('#86a8c4',10,14,24,96);R('#c9ced3',62,10,4,104)})),
   shop:m(bTex((g,R)=>{R('#ddd',0,0,128,128);for(let y=0;y<128;y+=12)R('#c2c2c2',0,y,128,1);win(R,22,28,34,62);win(R,76,28,34,62)})),
@@ -103,6 +104,12 @@ function makeBuildings(){
  const quad=(key,hex,a,b,y0,y1,u0,u1,v0,v1)=>{const A=[a.x,y0,a.z],B=[b.x,y0,b.z],C=[b.x,y1,b.z],D=[a.x,y1,a.z];tri(key,hex,[A,B,C,A,C,D],[[u0,v0],[u1,v0],[u1,v1],[u0,v0],[u1,v1],[u0,v1]])};
  const PAL={house:['#f2e3c6','#b8cfe0','#c9d8b6','#e9b8a0','#f4f1ea','#c2755c','#d9c3a0'],garage:['#d6d0c4','#bfc4c8'],apartments:['#c98a6e','#e0cdae','#b9bfc6','#a9705c'],shop:['#e6d3b1','#c46f58','#9db8c4','#d9d4ca'],office:['#ffffff','#cfe0ee','#e3d9c8'],industrial:['#c3c9ce','#b9b1a3','#a9bac2'],church:['#ffffff','#e6dccb'],civic:['#c8745a','#e6d9bd']};
  const ROOFS=['#8c3b2e','#4a4f57','#6a4a37','#35566b','#5d6b46'];
+ /* parts that stick out of a wall: s runs along it, d is how far they reach */
+ const at_=(e,s,d)=>({x:e.a.x+e.dx*s+e.dz*d,z:e.a.z+e.dz*s-e.dx*d});
+ const flat_=(colr,a,b,c,d,y1,y2)=>{const P=[[a.x,y1,a.z],[b.x,y1,b.z],[c.x,y2,c.z],[d.x,y2,d.z]];tri('plain',colr,[P[0],P[1],P[2],P[0],P[2],P[3]],Array(6).fill([0,0]))};
+ const slab=(e,s0,s1,y0,y1,d,colr)=>{const A=at_(e,s0,0),B=at_(e,s1,0),C=at_(e,s1,d),D=at_(e,s0,d);
+  quad('plain',colr,D,C,y0,y1,0,1,0,1);quad('plain',colr,A,D,y0,y1,0,1,0,1);quad('plain',colr,C,B,y0,y1,0,1,0,1);flat_(colr,A,B,C,D,y1,y1);flat_(colr,A,B,C,D,y0,y0)};
+ const pane=(e,s0,s1,y0,y1,d)=>quad('pane','#ffffff',at_(e,s0,d),at_(e,s1,d),y0,y1,0,1,0,1);
  for(const b of blds){
   let p=b.p.slice();const f=p[0],l=p[p.length-1];if(Math.hypot(f.x-l.x,f.z-l.z)<.05)p.pop();if(p.length<3)continue;
   let A=0;p.forEach((a,i)=>{const c=p[(i+1)%p.length];A+=a.x*c.z-c.x*a.z});A/=2;if(A<0)p.reverse();const area=Math.abs(A);
@@ -125,8 +132,9 @@ function makeBuildings(){
   const floorH=k=='church'?wall:k=='industrial'?wall:wall/Math.max(1,Math.round(wall/(k=='office'?3.5:3))),floors=Math.round(wall/floorH);
   const bay={house:3.2,apartments:3,office:3,shop:3.5,industrial:5,church:3.5,civic:3.5}[k]||3;
   const lift=q=>rise*Math.max(0,1-Math.abs(across(q))/hw);
-  let door,dd=1e9;
+  let door,dd=1e9;const edges=[],trim_=['#fbfaf5','#3d4450','#f1e6cf'][id%3],shut=['#2f4f46','#6b2d2a','#27405f','#3a3a3a'][(id>>3)%4];
   p.forEach((a,i)=>{const c=p[(i+1)%p.length],dx=c.x-a.x,dz=c.z-a.z,L=Math.hypot(dx,dz);if(L<.1)return;
+   const e={a,c,dx:dx/L,dz:dz/L,L};edges.push(e);
    const n=L<1.8?0:Math.max(1,Math.round(L/bay)),u=n||.12,key=k=='civic'?'apartments':k;
    if(k=='garage')quad('plain',hex,a,c,0,wall,0,1,0,1);
    else if(k=='shop'){const g=Math.min(3.2,wall);quad('front',hex,a,c,0,g,0,n?Math.max(1,Math.round(L/6)):.04,0,1);if(wall>g+.1)quad('shop',hex,a,c,g,wall,0,u,0,Math.max(1,Math.round((wall-g)/3.2)))}
@@ -136,11 +144,34 @@ function makeBuildings(){
     const s=across(a),e=across(c),pts=[a];if(s*e<0){const f_=s/(s-e);pts.push({x:a.x+dx*f_,z:a.z+dz*f_})}pts.push(c);
     for(let j=0;j<pts.length-1;j++){const q=pts[j],r=pts[j+1];tri('plain',hex,[[q.x,wall,q.z],[r.x,wall,r.z],[r.x,wall+lift(r),r.z],[q.x,wall,q.z],[r.x,wall+lift(r),r.z],[q.x,wall+lift(q),q.z]],Array(6).fill([0,0]))}
    }else if(k!='garage'){quad('plain','#8d8a84',a,c,wall,wall+.45,0,1,0,1)}
-   if(L>=(k=='garage'?2.2:1.8)){const d=nearest({x:(a.x+c.x)/2,z:(a.z+c.z)/2}).d;if(d<dd){dd=d;door={a,dx:dx/L,dz:dz/L,L}}}});
+   if(L>=(k=='garage'?2.2:1.8)){const d=nearest({x:(a.x+c.x)/2,z:(a.z+c.z)/2}).d;if(d<dd){dd=d;door=e}}});
   if(door&&(k=='house'||k=='garage'||k=='church'||k=='industrial')){
    const{a,dx,dz,L}=door,W=k=='garage'?Math.min(L-.4,3):k=='industrial'?Math.min(L-.4,4):k=='church'?2.2:1.1,T=k=='industrial'?3.6:k=='church'?3.2:2.25,at=k=='house'&&L>4?L*.22:L/2;
    const pt=s=>({x:a.x+dx*s+dz*.06,z:a.z+dz*s-dx*.06});
    quad(k=='garage'||k=='industrial'?'gdoor':'door','#ffffff',pt(at-W/2),pt(at+W/2),0,Math.min(T,wall-.15),0,1,0,1)}
+  /* windows, sills, shutters, porches, balconies, awnings */
+  for(const e of edges){const L=e.L;
+   if(k!='garage')slab(e,0,L,0,.35,.08,'#77736c');
+   if(pitched){slab(e,0,L,wall-.14,wall+.02,.2,trim_)}else if(k!='garage'){slab(e,0,L,wall-.1,wall+.12,.22,'#d9d2c3')}
+   if(L<2)continue;
+   if(k=='house'){const n=Math.max(1,Math.floor(L/2.8)),step=L/n;
+    for(let f=0;f<floors;f++)for(let j=0;j<n;j++){const s=(j+.5)*step,y=f*floorH+.95,w=Math.min(1.15,step-1);if(w<.6||y+1.35>wall)continue;
+     if(f==0&&e===door&&Math.abs(s-(L>4?L*.22:L/2))<1.4)continue;
+     pane(e,s-w/2,s+w/2,y,y+1.3,.07);slab(e,s-w/2-.1,s+w/2+.1,y-.12,y,.17,trim_);slab(e,s-w/2-.08,s+w/2+.08,y+1.3,y+1.42,.12,trim_);
+     if(id%2&&step-w>1.1)for(const o of[-w/2-.32,w/2+.04])slab(e,s+o,s+o+.28,y,y+1.3,.09,shut)}}
+   if((k=='apartments'||k=='civic')&&L>=3){const n=Math.max(1,Math.round(L/3));
+    for(let f=1;f<floors;f++){const y=f*floorH;slab(e,0,L,y-.06,y+.06,.1,'#d9d2c3');
+     if(k=='apartments'&&id%2)for(let j=f%2;j<n;j+=2){const s=(j+.5)*L/n;slab(e,s-1,s+1,y+.06,y+.18,.9,'#bdb8ae');slab(e,s-1,s+1,y+1.02,y+1.1,.92,'#2b2f36');for(let r=-1;r<=1.01;r+=.4)slab(e,s+r-.02,s+r+.02,y+.18,y+1.02,.9,'#2b2f36')}}}
+   if(k=='office')for(let f=1;f<floors;f++)slab(e,0,L,f*floorH-.08,f*floorH+.08,.12,'#dfe3e8');
+   if(k=='shop'&&L>=3){const colr=['#b5382e','#2f5d50','#27466b','#c98a1e'][id%4],A=at_(e,.2,0),B=at_(e,L-.2,0),C=at_(e,L-.2,1.1),D=at_(e,.2,1.1);
+    flat_(colr,A,B,C,D,3.05,2.6);quad('plain',colr,D,C,2.38,2.6,0,1,0,1);
+    for(let f=3.4;f+2<wall;f+=3.2)for(let s=1.6;s<L-1;s+=2.4){pane(e,s-.55,s+.55,f+.7,f+2.2,.07);slab(e,s-.65,s+.65,f+.58,f+.7,.16,'#eee8da')}}}
+  if(door&&k=='house'&&door.L>=2){const e=door,s=e.L>4?e.L*.22:e.L/2,a=Math.max(0,s-1.1),z=Math.min(e.L,s+1.1);
+   slab(e,a,z,0,.22,1.3,'#a9a296');slab(e,a+.3,z-.3,0,.11,1.65,'#a9a296');
+   if(wall>2.7){flat_(roofHex,at_(e,a,0),at_(e,z,0),at_(e,z,1.45),at_(e,a,1.45),2.95,2.55);slab(e,a+.06,a+.18,.22,2.6,1.3,trim_);slab(e,z-.18,z-.06,.22,2.6,1.3,trim_)}
+   /* clipped shrubs along the front */
+   for(let q=.5;q<e.L-.4;q+=1.1)if(q<a-.3||q>z+.3){const c_=at_(e,q,.6);if(nearest(c_).d>5)slab(e,q-.4,q+.4,0,.55+(q%2)*.15,.75,(q|0)%2?'#4f7f3c':'#5e8f46')}}
+  if(k=='garage'&&door){const e=door;if(nearest(at_(e,e.L/2,3)).d>4)flat_('#8e8b85',at_(e,.2,0),at_(e,e.L-.2,0),at_(e,e.L-.2,3),at_(e,.2,3),.04,.04)}
   /* roof surface, following the exact outline */
   const halves=pitched?[1,-1].map(s=>{const out=[];p.forEach((a,i)=>{const c=p[(i+1)%p.length],x=across(a)*s,y=across(c)*s;if(x>=0)out.push(a);if(x*y<0){const f_=x/(x-y);out.push({x:a.x+(c.x-a.x)*f_,z:a.z+(c.z-a.z)*f_})}});return out}):[p];
   for(const poly of halves){if(poly.length<3)continue;const v=poly.map(q=>new THREE.Vector2(q.x,q.z));
@@ -587,7 +618,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(!playing())wheelA=0;const steer=clamp((K.d?1:0)-(K.a?1:0)+wheelA/120);$('rim').setAttribute('transform','rotate('+(steer*120)+')');
  c.h-=steer*dt*spec.turn*Math.max(-1,Math.min(1,c.v/7))/(1+Math.abs(c.v)/30);
  const fx=Math.sin(c.h),fz=Math.cos(c.h),x=c.x+fx*c.v*dt,z=c.z+fz*c.v*dt,end=(c.v>0?.5:-.5)*spec.len;
- if(inside(x+fx*end,z+fz*end))c.v*=-.25;else{c.x=x;c.z=z}
+ if(inside(x+fx*end,z+fz*end)||wet_(x+fx*end,z+fz*end))c.v*=-.25;else{c.x=x;c.z=z}
  const km_=Math.abs(c.v)*dt/1000;odo+=km_;trip+=km_;
  if(playing()){fuel=Math.max(0,fuel-km_/25-(K.w?dt/900:dt/4000));temp+=(90-temp)*dt/40}
  const gear=shift=='N'||shift=='P'?0:Math.min(5,Math.floor(Math.abs(c.v)/9));rpm+=((fuel?(K.w&&(shift=='N'||shift=='P')?3600:0)+900+(shift=='N'?0:Math.abs(c.v)-gear*9)*420+(gear?900:0)+(K.w?600:0):0)-rpm)*Math.min(1,6*dt);
@@ -1312,9 +1343,9 @@ build=d=>{base(d);
  const head=new THREE.BoxGeometry(.4,1.1,.4),lamp=new THREE.SphereGeometry(.12,10,8),lamps=['#ff3b30','#ffb300','#2ecc55'].map(c=>new THREE.MeshBasicMaterial({color:c}));
  for(const e of d.elements){const t=e.tags||{};
   if(e.geometry&&!t.highway&&!t.building){const p=e.geometry.map(P),a=p[0],z=p[p.length-1],closed=p.length>3&&Math.hypot(a.x-z.x,a.z-z.z)<.5;
-   if(closed&&t.natural=='water')area(p,water,.006);
-   else if(closed&&(t.natural=='wood'||t.landuse=='forest'))area(p,wood,.002);
-   else if(closed&&(t.leisure=='park'||t.landuse=='grass'))area(p,green,0);
+   if(closed&&t.natural=='water');
+   else if(closed&&(t.natural=='wood'||t.landuse=='forest'));
+   else if(closed&&(t.leisure=='park'||t.landuse=='grass'));
    else if(t.waterway){const w=t.waterway=='river'?14:t.waterway=='canal'?8:3;for(let i=0;i<p.length-1;i++){const b=p[i],c=p[i+1];add(new THREE.BoxGeometry(w,.01,Math.hypot(c.x-b.x,c.z-b.z)+1),water,(b.x+c.x)/2,0,(b.z+c.z)/2,Math.atan2(c.x-b.x,c.z-b.z))}}}
   if(e.type!='node'||!t.highway||!roads.length)continue;
   const q=P(e),n=nearest(q);if(n.d>3)continue;const a=n.r.p[n.i],b=n.r.p[n.i+1],h=Math.atan2(b.x-a.x,b.z-a.z),fx=Math.sin(h),fz=Math.cos(h),w=n.r.w;
@@ -1324,5 +1355,62 @@ build=d=>{base(d);
  }
 };
 }
+</script>
+<script>
+/* water, beaches, parks, forest and fields, read from the OpenStreetMap map tiles around you */
+/* class: 0 land, 1 water, 2 beach, 3 sand, 4 grass, 5 park, 6 forest, 7 scrub, 8 farmland, 9 golf */
+const LAND_KEY=[['f2efe9',0],['e0dfdf',0],['aad3df',1],['fff1ba',2],['f5e9c6',3],['cdebb0',4],['c8facc',5],['add19e',6],['c8d7ab',7],['eef0d5',8],['def6c0',9]].map(([h,k])=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)).concat(k));
+const LAND_RGB=[[150,154,140],[52,122,170],[232,212,156],[214,196,150],[104,154,72],[112,166,82],[64,110,60],[118,140,82],[182,172,100],[120,180,90]];
+function classify(px,W){const N=W*W,cls=new Uint8Array(N).fill(255),q=new Int32Array(N);let head=0,tail=0;
+ for(let i=0;i<N;i++){const r=px[i*4],g=px[i*4+1],b=px[i*4+2];for(const k of LAND_KEY)if(Math.abs(r-k[0])<4&&Math.abs(g-k[1])<4&&Math.abs(b-k[2])<4){cls[i]=k[3];q[tail++]=i;break}}
+ /* roads, names and buildings on the tile take the ground next to them */
+ while(head<tail){const i=q[head++],x=i%W;for(const j of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<N&&cls[j]==255){cls[j]=cls[i];q[tail++]=j}}
+ for(let i=0;i<N;i++)if(cls[i]==255)cls[i]=0;return cls}
+const HALF=600,LW=768,tiles_=new Map();let land=null;
+const tile_=(x,y)=>{const u=`https://tile.openstreetmap.org/16/${x}/${y}.png`;let p=tiles_.get(u);
+ if(!p){p=new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>{tiles_.delete(u);no()};i.src=u});tiles_.set(u,p);if(tiles_.size>80)tiles_.delete(tiles_.keys().next().value)}return p};
+function landAt(x,z){if(!land||!origin)return 0;
+ const kx=111320*Math.cos(land.lat*Math.PI/180),lat=origin[0]+z/110540,lon=origin[1]-x/(111320*Math.cos(origin[0]*Math.PI/180));
+ const X=Math.floor(((lon-land.lon)*kx+HALF)/(2*HALF)*LW),Y=Math.floor((HALF-(lat-land.lat)*110540)/(2*HALF)*LW);
+ return X<0||Y<0||X>=LW||Y>=LW?0:land.cls[Y*LW+X]}
+/* water stops the car, except on a road or bridge */
+function wet_(x,z){if(landAt(x,z)!=1)return false;const n=nearest({x,z});return!n.r||n.d>n.r.w/2+1}
+async function loadLand(d){const[lat,lon]=d.center,mine=world,kx=111320*Math.cos(lat*Math.PI/180),n=65536;
+ const tx=o=>(o+180)/360*n,ty=a=>(1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*n,lonOf=x=>x/n*360-180,latOf=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
+ const c=document.createElement('canvas');c.width=c.height=LW;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.fillStyle='#f2efe9';g.fillRect(0,0,LW,LW);
+ const X=o=>((o-lon)*kx+HALF)/(2*HALF)*LW,Y=a=>(HALF-(a-lat)*110540)/(2*HALF)*LW,jobs=[];
+ for(let x=Math.floor(tx(lon-HALF/kx));x<=Math.floor(tx(lon+HALF/kx));x++)for(let y=Math.floor(ty(lat+HALF/110540));y<=Math.floor(ty(lat-HALF/110540));y++)
+  jobs.push(tile_(x,y).then(i=>g.drawImage(i,X(lonOf(x)),Y(latOf(y)),X(lonOf(x+1))-X(lonOf(x)),Y(latOf(y+1))-Y(latOf(y)))));
+ let cls;try{await Promise.all(jobs);if(world!==mine)return;cls=classify(g.getImageData(0,0,LW,LW).data,LW)}catch{if(world===mine)$('msg').textContent='Water and parks did not load. Open the game from a web address.';return}
+ const img=g.createImageData(LW,LW),p=img.data;
+ for(let i=0;i<cls.length;i++){const k=cls[i],x=i%LW,y=i/LW|0;let[r,gg,b]=LAND_RGB[k],s=Math.random()*18-9;
+  if(k==1){s=Math.sin(x*.21+Math.sin(y*.13)*2)*7+Math.sin(y*.34)*5;
+   if([i-3,i+3,i-3*LW,i+3*LW].some(j=>cls[j]!==undefined&&cls[j]!=1)){r=170;gg=212;b=222;s=Math.random()*20}}
+  if(k==8)s+=y%6<2?-18:0;
+  p[i*4]=r+s;p[i*4+1]=gg+s;p[i*4+2]=b+s;p[i*4+3]=255}
+ g.putImageData(img,0,0);
+ if(land)land.tex.dispose();const tex=new THREE.CanvasTexture(c);tex.anisotropy=R.capabilities.getMaxAnisotropy();land={lat,lon,cls,canvas:c,tex};
+ const geo=new THREE.BufferGeometry(),H=HALF;geo.setAttribute('position',new THREE.Float32BufferAttribute([H,0,H,-H,0,H,-H,0,-H,H,0,H,-H,0,-H,H,0,-H],3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,1,0,0,1,1,0,0,0],2));geo.computeVertexNormals();
+ const plane=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex,side:2}));plane.position.y=-.02;world.add(plane);
+ /* take trees, people and parked cars out of the water */
+ const M=new THREE.Matrix4(),v=new THREE.Vector3(),none=new THREE.Matrix4().makeScale(0,0,0);
+ for(const o of world.children)if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);v.setFromMatrixPosition(M);if(v.y>.3&&wet_(v.x,v.z))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}
+ /* forest trees and beach umbrellas where the map shows them */
+ const trees=[],shade=[];
+ for(let x=-450;x<450;x+=7)for(let z=-450;z<450;z+=7){const a=x+Math.random()*5,b=z+Math.random()*5,k=landAt(a,b);
+  if(!(k==6||k==7&&Math.random()<.4||k==2&&Math.random()<.08))continue;
+  const near_=nearest({x:a,z:b});if(near_.r&&near_.d<near_.r.w/2+3||inside(a,b))continue;(k==2?shade:trees).push([a,b,.7+Math.random()*.7])}
+ const O=new THREE.Object3D(),put=(geo_,colour,list,y)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo_,new THREE.MeshLambertMaterial({color:colour}),list.length);
+  list.forEach(([a,b,s],i)=>{O.position.set(a,y*s,b);O.scale.set(s,s,s);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;world.add(m)};
+ put(new THREE.CylinderGeometry(.18,.28,2,6),'#5d4634',trees,1);put(new THREE.ConeGeometry(2,4.5,8),'#35622f',trees,4);
+ put(new THREE.CylinderGeometry(.04,.04,2,5),'#e8e8e4',shade,1);put(new THREE.ConeGeometry(1.3,.55,10),'#e4573d',shade,2.1);
+}
+{const plain_=build;build=d=>{plain_(d);if(origin)loadLand(d)};
+ /* the same ground on the mini-map */
+ const roadsMap=drawMap,g=$('map').getContext('2d');
+ drawMap=()=>{roadsMap();if(!land||!origin)return;
+  const kx=111320*Math.cos(origin[0]*Math.PI/180),cx=-(land.lon-origin[1])*kx,cz=(land.lat-origin[0])*110540;
+  g.save();g.globalCompositeOperation='destination-over';g.drawImage(land.canvas,150-(cx+HALF-car_.x)*S,150-(cz+HALF-car_.z)*S,2*HALF*S,2*HALF*S);g.restore()}}
 </script>
 <script>document.body.classList.add('ready')</script></body></html>
