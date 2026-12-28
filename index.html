@@ -862,4 +862,118 @@ document.querySelectorAll('#pgSet .gold').forEach(b=>{if(b.textContent.startsWit
 $('mSet').addEventListener('click',()=>document.querySelectorAll('#pgSet .gold').forEach(b=>{if(b.textContent.startsWith('Paint'))b.remove()}));
 try{const c=localStorage.getItem('wd-paint');if(c&&[...s.options].some(o=>o.value==c)){s.value=c;apply()}}catch{}
 }
-</script><script>document.body.classList.add('ready')</script></body></html>
+</script><style>#map{border-radius:50%!important;width:150px!important;height:150px!important;background:#27303b!important}#comp{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:1;min-width:190px;text-align:center;padding:4px 10px;border-radius:8px;background:#0e1420cc;font-weight:600;white-space:pre;pointer-events:none}body:not(.playing) #comp{display:none}</style><script>
+{
+const base=build,M=new THREE.Object3D();
+const many=(geo,color,list)=>{if(!list.length){geo.dispose();return}const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color}),list.length);
+ list.forEach(([x,y,z,h,sx,sz],i)=>{M.position.set(x,y,z);M.rotation.set(0,h,0);M.scale.set(sx||1,1,sz||1);M.updateMatrix();m.setMatrixAt(i,M.matrix)});m.frustumCulled=false;world.add(m)};
+const inside=(x,z,p)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].z>z)!=(p[j].z>z)&&x<(p[j].x-p[i].x)*(z-p[i].z)/(p[j].z-p[i].z)+p[i].x)r=!r;return r};
+const clear=(x,z)=>{const n=nearest({x,z});return n.d>n.r.w/2+1.5&&!blds.some(b=>inside(x,z,b.p))};
+build=d=>{base(d);
+ world.children[0].material.color.set('#8f9488');
+ const walk=[],dash=[],trunk=[],leaf=[],pole=[],lamp=[],body=[],top=[];let k=0;
+ for(const r of roads)for(let i=0;i<r.p.length-1;i++){
+  const a=r.p[i],b=r.p[i+1],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(!L)continue;
+  const h=Math.atan2(dx,dz),ux=dx/L,uz=dz/L,at=(s,o)=>[a.x+ux*s-uz*o,a.z+uz*s+ux*o];
+  walk.push([(a.x+b.x)/2,.01,(a.z+b.z)/2,h,r.w+6,L+2]);
+  if(r.w>=9||r.one&&r.w>=6)for(let s=2;s<L-2;s+=9)for(const o of r.w>=9?[-r.w/4,r.w/4]:[0]){const[x,z]=at(s,o);dash.push([x,.13,z,h])}
+  for(let s=8;s<L-4;s+=13)for(const side of[-1,1]){k++;
+   const[x,z]=at(s,side*(r.w/2+2.2));if(clear(x,z)){if(k%5){trunk.push([x,1.2,z,0]);leaf.push([x,3.6,z,k])}else{pole.push([x,3,z,0]);lamp.push([x,6,z,h])}}
+   if(r.w>=9&&k%3==0){const[px,pz]=at(s+4,side*(r.w/2-1.3));const n=nearest({x:px,z:pz});if(n.r===r){body.push([px,.7,pz,h]);top.push([px,1.3,pz,h])}}}
+ }
+ const flat=new THREE.PlaneGeometry(1,1);flat.rotateX(-Math.PI/2);
+ many(flat,'#c3beb4',walk);many(new THREE.BoxGeometry(.15,.02,3),'#f2f2f2',dash);
+ many(new THREE.CylinderGeometry(.15,.22,2.4,6),'#6b4a32',trunk);many(new THREE.IcosahedronGeometry(1.8,1),'#4f8a3a',leaf);
+ many(new THREE.CylinderGeometry(.08,.1,6,6),'#3a3f46',pole);many(new THREE.BoxGeometry(.7,.18,.35),'#f5e7b0',lamp);
+ many(new THREE.BoxGeometry(1.8,.8,4.2),'#8d98a8',body);many(new THREE.BoxGeometry(1.6,.6,2.2),'#2c3947',top);
+};
+/* clearer north-up mini-map, same scale so tapping still works */
+const cv=$('map'),g=cv.getContext('2d');
+drawMap=()=>{g.clearRect(0,0,300,300);const X=p=>150-(p.x-car_.x)*S,Y=p=>150-(p.z-car_.z)*S;
+ const path=(p,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](X(q),Y(q)));g.stroke()};
+ roads.forEach(r=>path(r.p,'#8793a3',Math.max(6,r.w*S)));if(route.length)path(route,'#2fa8ff',10);
+ g.font='600 20px system-ui';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#111';g.fillStyle='#fff';const seen=new Set();
+ for(const r of roads){const n=r.t.name;if(!n||seen.has(n))continue;const q=r.p.find(p=>Math.hypot(X(p)-150,Y(p)-150)<105&&Math.hypot(X(p)-150,Y(p)-150)>35);if(q){seen.add(n);g.strokeText(n,X(q),Y(q));g.fillText(n,X(q),Y(q));if(seen.size>2)break}}
+ g.fillText('N',150,24);g.save();g.translate(150,150);g.rotate(-car_.h);g.fillStyle='#2fa8ff';g.strokeStyle='#fff';g.beginPath();g.moveTo(0,-22);g.lineTo(15,16);g.lineTo(0,8);g.lineTo(-15,16);g.closePath();g.fill();g.stroke();g.restore()};
+/* compass, and load more streets before the map runs out */
+document.body.insertAdjacentHTML('beforeend','<div id="comp"></div>');
+const D=['N','NE','E','SE','S','SW','W','NW'];
+setInterval(()=>{const i=Math.round((((-car_.h*180/Math.PI)%360+360)%360)/45)%8;$('comp').textContent=`${D[(i+7)%8]}    ▸ ${D[i]} ◂    ${D[(i+1)%8]}`},200);
+const here=()=>[origin[0]+car_.z/110540,origin[1]-car_.x/(111320*Math.cos(origin[0]*Math.PI/180))];
+let busy=false;
+setInterval(async()=>{if(busy||!playing()||!origin||Math.hypot(car_.x,car_.z)<R0*.45)return;busy=true;
+ const from=origin,[lat,lon]=here(),q=`[out:json][timeout:25];(way[highway](around:${R0},${lat},${lon});way[building](around:${R0},${lat},${lon}););out body geom;`;
+ for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'])try{
+  const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!res.ok)continue;
+  const d=await res.json();if(origin!==from)break;
+  const[cLat,cLon]=here(),{h,v}=car_,gear=document.querySelector('#gears [aria-pressed=true]')?.dataset.g;
+  d.center=[lat,lon];build(d);
+  const x=-(cLon-lon)*111320*Math.cos(lat*Math.PI/180),z=(cLat-lat)*110540;
+  car_={x,z,h,v:0};setTimeout(()=>{if(gear)setGear(gear);car_.v=v});break}catch(e){console.warn(e)}
+ setTimeout(()=>busy=false,5000)},1000);
+}
+</script>
+<script>
+{
+const base=build;
+const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
+const R_=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const grain=(base_,n)=>tex(256,256,g=>{R_(g,base_,0,0,256,256);for(let i=0;i<n;i++)R_(g,i%2?'#ffffff14':'#0000001f',Math.random()*256,Math.random()*256,2,2)});
+/* one 6 m wide floor of a facade */
+const facade=(wall,line,trim,brick)=>tex(256,128,g=>{R_(g,wall,0,0,256,128);
+ if(brick)for(let y=0;y<128;y+=8){R_(g,line,0,y,256,1);for(let x=(y%16)?8:0;x<256;x+=16)R_(g,line,x,y,1,8)}
+ else for(let y=0;y<128;y+=32)R_(g,line,0,y,256,1);
+ for(const x of[22,108,194]){R_(g,trim,x-4,22,48,82);const s=g.createLinearGradient(0,26,0,100);s.addColorStop(0,'#9fc3e0');s.addColorStop(1,'#263746');R_(g,s,x,26,40,74);R_(g,trim,x+19,26,3,74);R_(g,trim,x,58,40,3);R_(g,'#0005',x-6,104,52,5)}
+ R_(g,trim,0,0,256,7)});
+walls.forEach((m,i)=>{const t=facade(...[['#9c4f3b','#c98d76','#e8e0d2',1],['#d8c29a','#bda77f','#5a4632'],['#8fa6b5','#758c9b','#eef2f4'],['#7d4033','#a86b58','#f0e8da',1],['#cfc9bd','#b3ada1','#3f4750']][i]);
+ t.repeat.set(1/6,-1/3.2);t.offset.y=1/3.2;m.map=t;m.color.set('#fff');m.needsUpdate=true});
+/* shop fronts: four 6 m shops side by side */
+const shops=tex(1024,128,g=>[['CAFE','#2f5d50'],['BAKERY','#8a3b2e'],['BOOKS','#27466b'],['MARKET','#6b4d8a']].forEach(([n,c],i)=>{const x=i*256;R_(g,'#2b2b2e',x,0,256,128);R_(g,c,x+4,4,248,30);g.fillStyle='#fff';g.font='600 22px system-ui';g.textAlign='center';g.fillText(n,x+128,27);
+ for(let a=0;a<12;a++)R_(g,a%2?'#eee':c,x+8+a*20,36,20,14);const s=g.createLinearGradient(0,52,0,120);s.addColorStop(0,'#ffe2a0');s.addColorStop(1,'#3a3128');for(const[px,w]of[[14,88],[154,88]])R_(g,s,x+px,56,w,62);R_(g,'#5b3d2a',x+110,54,36,74)}));
+const shopMat=new THREE.MeshBasicMaterial({map:shops,side:2});
+const asphalt=grain('#4a4d52',5000),grass=grain('#8d9286',3000);grass.repeat.set(250,250);
+const shade=tex(64,64,g=>{const s=g.createRadialGradient(32,32,4,32,32,32);s.addColorStop(0,'#000a');s.addColorStop(1,'#0000');R_(g,s,0,0,64,64)});
+const shadeMat=new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false});
+const M_=new THREE.Object3D();
+const inst=(geo,m,list)=>{if(!list.length)return;const o=new THREE.InstancedMesh(geo,m,list.length);list.forEach((p,i)=>{M_.position.set(p.x,p.y,p.z);M_.updateMatrix();o.setMatrixAt(i,M_.matrix)});o.frustumCulled=false;world.add(o)};
+build=d=>{base(d);
+ const ground=world.children[0];ground.material.map=grass;ground.material.color.set('#fff');ground.material.needsUpdate=true;
+ const trees=[],under=[];
+ for(const o of[...world.children]){
+  if(o.isMesh&&o.material.isMeshBasicMaterial&&o.material.color.getHexString()=='4a4e55'){const p=o.geometry.attributes.position,uv=[];for(let i=0;i<p.count;i++)uv.push(p.getX(i)/8,p.getZ(i)/8);o.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));o.material.map=asphalt;o.material.color.set('#fff');o.material.needsUpdate=true}
+  if(o.isInstancedMesh){const k=o.geometry.type;if(k=='IcosahedronGeometry'||k=='BoxGeometry'&&o.geometry.parameters.depth==4.2){const m=new THREE.Matrix4();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);const v=new THREE.Vector3().setFromMatrixPosition(m);under.push({x:v.x,y:.135,z:v.z});if(k=='IcosahedronGeometry')trees.push(v)}}}
+ }
+ const flat=new THREE.PlaneGeometry(4.6,4.6);flat.rotateX(-Math.PI/2);inst(flat,shadeMat,under);
+ const leaves=c=>new THREE.MeshLambertMaterial({color:c});
+ inst(new THREE.IcosahedronGeometry(1.25,1),leaves('#67a347'),trees.map(v=>({x:v.x+.9,y:v.y+.7,z:v.z+.4})));
+ inst(new THREE.IcosahedronGeometry(1.15,1),leaves('#3d7230'),trees.map(v=>({x:v.x-.8,y:v.y+.3,z:v.z-.6})));
+ const pos=[],uv=[];
+ for(const b of blds){let u=(b.id%4)/4;for(let i=0;i<b.p.length-1;i++){const a=b.p[i],c=b.p[i+1],dx=c.x-a.x,dz=c.z-a.z,L=Math.hypot(dx,dz);if(L<3)continue;const u2=u+Math.max(1,Math.round(L/6))/4;
+  for(const s of[.07,-.07]){const nx=-dz/L*s,nz=dx/L*s,q=[[a,0,u,0],[c,0,u2,0],[c,3.2,u2,1],[a,0,u,0],[c,3.2,u2,1],[a,3.2,u,1]];for(const[p,y,U,V]of q){pos.push(p.x+nx,y,p.z+nz);uv.push(U,V)}}u=u2}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));world.add(new THREE.Mesh(g,shopMat));
+ /* people standing on the sidewalks */
+ const who=[];let n=0;for(const r of roads)for(let i=0;i<r.p.length-1&&who.length<120;i++){const a=r.p[i],c=r.p[i+1],L=Math.hypot(c.x-a.x,c.z-a.z);if(L<12||n++%2)continue;const o=(n%4<2?1:-1)*(r.w/2+1.2)/L,x=(a.x+c.x)/2-(c.z-a.z)*o,z=(a.z+c.z)/2+(c.x-a.x)*o;if(nearest({x,z}).d>r.w/2+.5)who.push({x,z})}
+ inst(new THREE.CylinderGeometry(.22,.16,1.4,8),leaves('#35507a'),who.map(p=>({x:p.x,y:.7,z:p.z})));
+ inst(new THREE.SphereGeometry(.18,8,6),leaves('#c68c6a'),who.map(p=>({x:p.x,y:1.6,z:p.z})));
+};
+}
+</script>
+<script>
+{
+const base=build;
+build=d=>{base(d);
+ const cache={},placed={};
+ const sign=name=>cache[name]||(cache[name]=(()=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=512;c.height=112;
+  g.fillStyle='#fff';g.fillRect(0,0,512,112);g.fillStyle='#0b6b45';g.fillRect(6,6,500,100);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+  let s=62;do g.font=`700 ${s--}px system-ui`;while(g.measureText(name).width>470&&s>20);g.fillText(name,256,58);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return new THREE.SpriteMaterial({map:t})})());
+ const post=new THREE.CylinderGeometry(.07,.07,4.6,6),grey=new THREE.MeshLambertMaterial({color:'#555b63'});
+ for(const r of roads){const name=r.t.name;if(!name)continue;const list=placed[name]||(placed[name]=[]);
+  for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(!L)continue;
+   for(let s=Math.min(6,L/2);s<L;s+=15){const x=a.x+dx/L*s-dz/L*(r.w/2+1.2),z=a.z+dz/L*s+dx/L*(r.w/2+1.2);
+    if(list.some(p=>Math.hypot(p[0]-x,p[1]-z)<55))continue;list.push([x,z]);
+    const sp=new THREE.Sprite(sign(name));sp.position.set(x,5,z);sp.scale.set(5.5,1.2,1);const pole=new THREE.Mesh(post,grey);pole.position.set(x,2.2,z);world.add(pole,sp)}}}
+};
+}
+</script>
+<script>document.body.classList.add('ready')</script></body></html>
