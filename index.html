@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v43'; // change the version here only
+<script>const GAME_VERSION='v44'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -2103,15 +2103,22 @@ setInterval(()=>{const on=$('coins').value=='1',h=$('coinhud'),now=performance.n
 </style>
 <div id="qm" hidden></div>
 <script>
+{const s=document.createElement('select'),r=document.createElement('div');s.id='cabhud';s.hidden=r.hidden=true;
+s.add(new Option('Classic','0'));s.add(new Option('Clear view','1'));
+try{if(localStorage.getItem('wd-cabhud')=='1')s.value='1'}catch{}
+[...s.options].forEach(o=>{const b=document.createElement('button');b.onclick=()=>{s.value=o.value;try{localStorage.setItem('wd-cabhud',o.value)}catch{}};r.append(b)});
+document.body.append(s,r)}
+</script>
+<script>
 {const q=document.getElementById('qm'),o=document.getElementById('open'),home=o.onclick;
-const TABS={View:[['dash','Screen layout'],['idash','Screen layout'],['view','Camera'],['time','Time of day'],['weather','Weather']],
+const TABS={View:[['dash','Screen layout'],['idash','Screen layout'],['cabhud','Panel position'],['view','Camera'],['time','Time of day'],['weather','Weather']],
 Controls:[['steer','Steering'],['side','Controls layout'],['btns','Button size']],
 Settings:[['sound','Sound'],['lights','Headlights'],['wipe','Wipers'],['unit','Speed units'],['lab','Building labels'],['snames','Street names']]};
 let tab='View';
 const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
 function draw(){const top=q.scrollTop;q.textContent='';const bar=el('div','',q);bar.className='r';
  for(const t in TABS){const b=el('button',t,bar);b.dataset.t=t;b.setAttribute('aria-pressed',t==tab);b.onclick=()=>{tab=t;draw();q.scrollTop=0}}
- for(const[id,name]of TABS[tab]){const s=document.getElementById(id);if(!s||id==($('view').value=='1'?'dash':'idash'))continue;el('h4',name,q);const r=el('div','',q);r.className='r';
+ for(const[id,name]of TABS[tab]){const s=document.getElementById(id);if(!s||id==($('view').value=='1'?'dash':'idash')||id=='cabhud'&&$('view').value!='1')continue;el('h4',name,q);const r=el('div','',q);r.className='r';
   [...s.options].forEach((op,n)=>{const b=el('button',op.text,r);b.setAttribute('aria-pressed',n==s.selectedIndex);
    b.onclick=()=>{s.nextElementSibling.children[n].click();draw();b.blur()}});}
  const m=el('button','Main menu',el('div','',q));m.style.marginTop='12px';m.onclick=()=>{shut();home()};q.scrollTop=top}
@@ -2147,6 +2154,7 @@ function layout(){if(!document.body.classList.contains('playing'))return;const W
   const xs=prefer?[prefer(w),EDGE,W-w-EDGE]:fromBottom?[W-w-EDGE,EDGE,...used.map(u=>u.left-w-GAP)]:[EDGE,(W-w)/2,...used.map(u=>u.right+GAP)];
   for(let i=0;i<H;i+=4){const py=fromBottom?H-h-i:EDGE+i;for(const x of xs)if(free(x,py,w,h)){put(e,x,py);take(e);return}}
   e.style.setProperty('visibility','hidden','important')};
+ if(clearView(used,W,H,place,free,take))return;
  /* v42: speed + odometer own the top left corner, street name sits beside them */
  place('#spd',false,()=>EDGE);
  const sp=box($q('#spd')),beside=sp?sp.right+GAP:EDGE;
@@ -2158,6 +2166,22 @@ function layout(){if(!document.body.classList.contains('playing'))return;const W
   if(info.style.visibility=='hidden'){info.style.setProperty('max-width','170px','important');place('#info',false,()=>beside)}}
  let rest=['#coinhud','#comp','#wxl','#mis'];
  rest.forEach(s=>place(s));}
+/* Clear view (inside camera only): panels sit low on the dashboard so the windshield stays open */
+function clearView(used,W,H,place,free,take){
+ const on=$('cabhud').value=='1'&&document.body.classList.contains('inside'),bar=$q('#bar');
+ document.body.classList.toggle('clearcab',on);
+ if(!on){if(bar&&bar.dataset.low){for(const k of['position','left','top','right','bottom','transform','margin'])bar.style.removeProperty(k);delete bar.dataset.low}return false}
+ /* the button bar was counted where it was; take it out and seat it again */
+ const old=box(bar);if(old){const i=used.findIndex(u=>u.left==old.left&&u.top==old.top&&u.width==old.width);if(i>=0)used.splice(i,1)}
+ const low=s=>{const e=$q(s);if(!e)return;e.style.removeProperty('visibility');if(!box(e))return;put(e,0,0);
+  const r=e.getBoundingClientRect(),w=Math.ceil(r.width),h=Math.ceil(r.height),mid=(W-w)/2;
+  const xs=[mid,EDGE,W-w-EDGE,...used.map(u=>u.right+GAP),...used.map(u=>u.left-w-GAP)].sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
+  for(let py=H-h-EDGE;py>=H*.48;py-=4)for(const x of xs)if(free(x,py,w,h)){put(e,x,py);take(e);return}
+  place(s)};
+ if(bar&&box(bar)){bar.dataset.low=1;low('#bar')}
+ const info=$q('#info');if(info)info.style.setProperty('max-width',Math.min(260,W*.34)+'px','important');
+ ['#info','#spd','#map','#comp','#wxl','#coinhud','#mis'].forEach(low);
+ return true}
 setInterval(layout,200);addEventListener('resize',layout);addEventListener('click',()=>setTimeout(layout,0));}
 document.head.insertAdjacentHTML('beforeend','<style>body:has(#qm:not([hidden])) :is(#eye,#cal,#fill,#ahead){visibility:hidden!important}</style>');
 </script>
@@ -2232,4 +2256,13 @@ setInterval(()=>{const k=$(document.body.classList.contains('inside')?'idash':'d
  g.setTransform(p,0,0,p,0,0);const u=+$('unit').value;hudDraw(g,k,W,H,+$('v').textContent||0,$('un').textContent,odo*(u>3?1:.621),$('spd').dataset.lim)},100)}
 document.head.insertAdjacentHTML('beforeend','<style>body.playing #spd#spd{display:block!important;background:none!important;border:0!important;padding:0!important;width:auto!important;height:auto!important;min-width:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important}#spd#spd>:not(#hud),#spd#spd::after{display:none!important}#hud{display:block}</style>');
 </script>
+<style>
+body.playing.clearcab #bar button{min-width:36px;height:30px;font-size:11px;padding:0 7px}
+body.playing.clearcab :is(#comp,#wxl,#coinhud){font-size:11px;padding:2px 8px;min-width:0}
+body.playing.clearcab #info{font-size:11px;padding:4px 8px}
+body.playing.clearcab #info *{font-size:11px!important;margin:0}
+body.playing.clearcab #info :first-child{font-size:13px!important}
+body.playing.clearcab #hud{zoom:.62}
+html body.playing.inside.clearcab #map#map{width:84px!important;height:84px!important}
+</style>
 </body></html>
