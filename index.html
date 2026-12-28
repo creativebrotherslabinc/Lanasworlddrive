@@ -50,7 +50,7 @@ body.swap #pad{flex-direction:row-reverse}body.swap #pad button.pedal{margin:0 1
 #ahead{position:fixed;right:10px;top:220px;z-index:2;background:#0e1420e6}body:not(.playing) #ahead{display:none}
 body:not(.ready){background:#0e1420}body:not(.ready)>*{visibility:hidden!important}body:not(.ready)::before{content:"Loading Lana's World Drive…";position:fixed;inset:0;display:grid;place-items:center;font-size:20px;color:#d9b77a}
 </style><style>#vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 42%,#0000 55%,#000a 100%),linear-gradient(115deg,#0000 30%,#ffffff0b 40%,#0000 50%)}.playing.inside #vig{display:block}.inside #wheel{opacity:.12}</style></head><body>
-<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap">v2</small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="0">Clear</option><option value="1">Rain</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
+<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap">v10</small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="0">Clear</option><option value="1">Rain</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
 <div class="p" id="info"><div id="street">Loading</div><div id="msg">Fetching OpenStreetMap data…</div></div>
 <canvas id="map" width="300" height="300" aria-label="Tap to set a destination"></canvas>
 <div class="p" id="spd"><b id="v">0</b><span id="un">km/h</span> <span id="lim"></span></div>
@@ -66,6 +66,8 @@ body:not(.ready){background:#0e1420}body:not(.ready)>*{visibility:hidden!importa
 const ready_=new Promise(r=>document.readyState=='loading'?addEventListener('DOMContentLoaded',r):r());
 const net_=window.fetch.bind(window),SERVERS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 window.fetch=async(u,o)=>{if(!SERVERS.includes(u))return net_(u,o);
+ const q_=decodeURIComponent(o.body.slice(5)),at_=q_.match(/way\[building\]\((around:[^)]+)\);/);
+ if(at_){const a=`(${at_[1]});`;o={...o,body:'data='+encodeURIComponent(q_.replace(at_[0],at_[0]+`node[highway~"^(traffic_signals|stop|crossing)$"]${a}way[leisure=park]${a}way[natural~"^(water|wood)$"]${a}way[landuse~"^(forest|grass)$"]${a}way[waterway~"^(river|stream|canal)$"]${a}`))}}
  const key='https://map.cache/?'+encodeURIComponent(o.body);let store,old;
  try{store=await caches.open('wd-map');old=await store.match(key)}catch{}
  if(old&&Date.now()-old.headers.get('x-at')<12096e5){await ready_;return old}
@@ -94,8 +96,8 @@ scene.add(car);const pad_=new THREE.Group();scene.add(pad_);
 {const f=new THREE.Mesh(new THREE.PlaneGeometry(400,400),mat('#565b63'));f.rotation.x=-Math.PI/2;f.position.y=-.1;pad_.add(f);for(let x=-30;x<=30;x+=3)for(const z of[-14,14])box(.12,.02,5,'#e8e8e4',x,-.06,z,pad_)}
 let want=[],world,roads=[],blds=[],nodes={},labels=[],raw,route=[],routeLine,origin;
 let car_={x:0,z:0,h:0,v:0},view=0,R0=350;
-const DRIVE=/^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|living_street)(_link)?$/;
-const WIDTH={motorway:12,trunk:12,primary:12,secondary:10,tertiary:9,residential:7,unclassified:7,living_street:6,service:4};
+const DRIVE=/^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|living_street|track|busway|road)(_link)?$/;
+const WIDTH={motorway:12,trunk:12,primary:12,secondary:10,tertiary:9,residential:7,unclassified:7,living_street:6,service:4,track:3.5,busway:4,road:7};
 
 async function load(lat,lon){
  $('msg').textContent='Fetching OpenStreetMap data…';
@@ -270,7 +272,7 @@ function rebuild(v,paint){
  beacons=has('L')?[[-.35,'#1463ff'],[.35,'#ff2020']].map(([x,k])=>{const m=bx(x,top+.14,c*L-.3,.5,.16,.3,k,roof);m.material=new THREE.MeshBasicMaterial({color:k});return m}):[];
  v.belt=belt;v.top_=top;v.wid=w;v.eye=Math.max(belt+.3,(belt+top)/2+.05);v.ez=(e+c)/2*L-.9;
 }
-let spec;const IDS=['city','side','sound','lights','wipe','weather','steer','kind','paint','view','time','unit','lab'];
+let spec;const IDS=['city','side','sound','lights','wipe','weather','steer','kind','paint','view','time','unit','lab','snames'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('wd-set'))||{}}catch{}
 try{if(!localStorage.getItem('wd-tilt-default')){delete saved.steer;localStorage.setItem('wd-tilt-default','1')}}catch{}
 function apply(){
@@ -284,7 +286,7 @@ function apply(){
 }
 for(const i of IDS){const s=$(i),box_=document.createElement('div');box_.className='chips';s.after(box_);if(saved[i])s.value=saved[i];
  [...s.options].forEach(o=>{const b=document.createElement('button');b.textContent=i=='paint'?'':o.text;if(i=='paint'){b.style.background=o.value;b.title=o.text;b.ariaLabel=o.text}
-  b.onclick=()=>{s.value=o.value;apply();if(i=='steer')enableTilt();if(i=='lab')showLabels();if(i=='city'){$('ll').value='';$('go').click()}};box_.append(b)})}
+  b.onclick=()=>{s.value=o.value;apply();if(i=='steer')enableTilt();if(i=='lab')showLabels();if(i=='snames')renameStreets();if(i=='city'){$('ll').value='';$('go').click()}};box_.append(b)})}
 const playing=()=>document.body.classList.contains('playing');
 $('start').onclick=()=>{enableTilt();document.body.classList.add('playing');$('start').textContent='Resume'};
 $('open').onclick=()=>{document.body.classList.remove('playing');car_.v=0;for(const k in K)K[k]=0};
@@ -804,7 +806,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const page=(id,title,search)=>{document.body.insertAdjacentHTML('beforeend',`<section class="pg" id="${id}"><header><button class="back">‹ Back</button><b>${title}</b></header>${search?`<input type="search" placeholder="${search}" aria-label="${search}"><div class="list"></div>`:''}</section>`);const p=$(id);p.querySelector('.back').onclick=()=>p.classList.remove('on');p.onkeydown=e=>e.stopPropagation();return p};
 const cars=page('pgCar','Choose a car','Search maker, model or type'),city=page('pgCity','Choose a city','Search city or country'),set=page('pgSet','Settings');
-for(const i of['steer','side','sound','lights','wipe','weather','paint','view','time','unit','lab']){const s=$(i);set.append(s.previousElementSibling,s,s.nextElementSibling)}
+for(const i of['steer','side','sound','lights','wipe','weather','paint','view','time','unit','lab','snames']){const s=$(i);set.append(s.previousElementSibling,s,s.nextElementSibling)}
 const main=document.createElement('div');main.className='main';main.innerHTML='<button id="mCar"></button><button id="mCity"></button><button id="mSet">Settings</button>';$('start').before(main);
 let town='Toronto';
 const names=()=>{$('mCar').textContent='Car: '+spec.name;$('mCity').textContent='City: '+town};
@@ -820,7 +822,7 @@ const go=(name,ll)=>{town=name;$('ll').value=ll;$('go').click();try{localStorage
 const cityRows=()=>CITIES.map(([c,k,a,b])=>[c[0],`${c}, ${k}`,'Streets around the city centre',`${c} ${k}`,()=>go(c,a+','+b),c==town]);
 cars.querySelector('input').oninput=()=>fill(cars,carRows());city.querySelector('input').oninput=()=>fill(city,cityRows());
 /* any other place, and saved maps */
-const extra=document.createElement('div');extra.innerHTML='<h3>Another place or a saved map</h3>';extra.append($('ll').parentElement,$('save').parentElement);city.append(extra);
+const extra=document.createElement('div');extra.innerHTML='<h3>Another place or a saved map</h3>';extra.append($('ll').parentElement,$('save').parentElement);city.append(extra);extra.hidden=true;
 $('go').addEventListener('click',()=>{if(city.classList.contains('on')){town='Custom place';names();city.classList.remove('on')}});
 $('file').addEventListener('change',()=>{town='Saved map';names();city.classList.remove('on')});
 $('mCar').onclick=()=>$('openG').click();
@@ -829,6 +831,112 @@ $('mSet').onclick=()=>set.classList.add('on');
 $('gok').addEventListener('click',()=>{cars.classList.remove('on');names()});$('gok').textContent='Select this car';$('gno').textContent='‹ Back';
 try{const s=JSON.parse(localStorage.getItem('wd-town'));if(s){town=s[0];$('ll').value=s[1];$('go').onclick()}}catch{}
 names();
+/* more cities, and search for any place in Canada, the USA and Brazil */
+CITIES.push(...`Montreal,Canada,45.502,-73.567;Vancouver,Canada,49.283,-123.121;Calgary,Canada,51.045,-114.072;Ottawa,Canada,45.421,-75.697;Edmonton,Canada,53.546,-113.494;Quebec City,Canada,46.813,-71.208;Winnipeg,Canada,49.895,-97.138;Halifax,Canada,44.649,-63.575;New York,United States,40.754,-73.984;Los Angeles,United States,34.050,-118.248;Miami,United States,25.774,-80.193;San Francisco,United States,37.788,-122.407;Boston,United States,42.356,-71.060;Houston,United States,29.758,-95.367;Seattle,United States,47.608,-122.335;Orlando,United States,28.541,-81.379;São Paulo,Brazil,-23.561,-46.656;Rio de Janeiro,Brazil,-22.906,-43.177;Salvador,Brazil,-12.977,-38.501;Fortaleza,Brazil,-3.727,-38.527;Belo Horizonte,Brazil,-19.920,-43.938;Recife,Brazil,-8.063,-34.872;Curitiba,Brazil,-25.429,-49.271;Porto Alegre,Brazil,-30.028,-51.229;Manaus,Brazil,-3.130,-60.023`.split(';').map(r=>r.split(',')).filter(r=>!CITIES.some(c=>c[0]==r[0])));
+CITIES.sort((a,b)=>a[0].localeCompare(b[0]));
+/* one smart box: city or country first, a comma opens the next layer */
+const LANDS=[['Brazil','BR',/^(brazil|brasil)$/],['Canada','CA',/^canada$/],['United States','US',/^(united states|usa|us|america)$/]];
+const fold=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),lists={};
+const rows=(q,key)=>lists[key]||(lists[key]=(async()=>{let store,hit,text;const id='https://map.cache/list?'+key;
+ try{store=await caches.open('wd-lists');hit=await store.match(id)}catch{}
+ if(hit)text=await hit.text();
+ else for(const u of['https://overpass-api.de/api/interpreter?list','https://overpass.private.coffee/api/interpreter?list'])try{
+  const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:AbortSignal.timeout(90000)});if(!r.ok)continue;const t=await r.text();if(!t.trim()||t[0]=='<')continue;text=t;if(store)store.put(id,new Response(t)).catch(()=>{});break}catch{}
+ if(!text){delete lists[key];throw 0}
+ return text.trim().split('\n').map(l=>l.split('\t'))})());
+const cityInfo={};
+const cityStreets=async c=>{const[name,lat,lon]=c,id=name+lat;
+ if(!cityInfo[id])cityInfo[id]=(async()=>{try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${lat}&lon=${lon}`),p=await r.json();if(p.osm_type=='relation'&&fold(p.name||'')==fold(name))return`area(${3600000000+p.osm_id})->.a;way[highway][name](area.a)`}catch{}return`way[highway][name](around:8000,${lat},${lon})`})();
+ return rows(`[out:csv(name,::lat,::lon;false)][timeout:90];${await cityInfo[id]};out center;`,'s'+id)};
+const km=(a,b)=>Math.hypot(a[1]-b[2],(a[2]-b[3])*Math.cos(a[1]*Math.PI/180))*111;
+const near=c=>{let best,d=1e9;for(const k of CITIES){const x=km(c,k);if(x<d){d=x;best=k[0]}}return d<3||d>600?'':`, ${Math.round(d)} km from ${best}`};
+const input=city.querySelector('input'),list=city.querySelector('.list'),out=document.createElement('div');
+out.className='chips';out.style.cssText='flex-wrap:wrap;max-height:60vh;overflow:auto';list.before(out);input.placeholder='City or country, then comma for more';
+const landOf=v=>{const l=LANDS.find(l=>l[2].test(fold(v)));if(l)return l[0];const k=CITIES.find(c=>fold(c[1])==fold(v));return k&&k[1]};
+const towns={},asked={};
+const loadTowns=code=>{if(asked[code])return;asked[code]=1;const land=LANDS.find(l=>l[1]==code)[0];
+ rows(`[out:csv(name,::lat,::lon,place;false)][timeout:90];area["ISO3166-1"="${code}"][admin_level=2]->.a;node[place~"^(city|town)$"][name](area.a);out;`,'c'+code)
+ .then(r=>{towns[land]=r.map(t=>[t[0],+t[1],+t[2],land,t[3]]);asked[code]=2;show()},()=>{asked[code]=0})};
+/* every known place: the built-in cities at once, towns as each country arrives */
+const places=(match,land)=>{const found=CITIES.map(c=>[c[0],+c[2],+c[3],c[1],'main']).filter(c=>match(c[0])&&(!land||c[3]==land));
+ for(const l in towns)if(!land||l==land)for(const t of towns[l])if(match(t[0])&&!found.some(f=>f[3]==l&&fold(f[0])==fold(t[0])&&Math.hypot(f[1]-t[1],f[2]-t[2])<.3))found.push(t);
+ const rank=c=>c[4]=='main'?0:c[4]=='city'?1:2;return found.sort((a,b)=>rank(a)-rank(b)||a[0].localeCompare(b[0]))};
+/* full addresses: find the number, park on that street beside it and drop a red pin */
+let pin=null;
+const HOUSE=/(^|[\s,#])\d+[a-z]?(?=$|[\s,-])/i;
+const addressQuery=v=>{const p=v.replace(/\b[a-z]\d[a-z][ -]?\d[a-z]\d\b/ig,'').split(',').map(x=>x.trim()).filter(Boolean);
+ const land=p.length>1&&landOf(p[0]);if(land)p.push(p.shift());
+ for(let i=1;i<p.length;i++)if(/^(n[º°o.]?\s*)?\d{1,6}[a-z]?$/i.test(p[i])){p[i-1]=p[i].replace(/^\D+/,'')+' '+p[i-1];p.splice(i,1);break}
+ return p.join(', ')};
+const ask=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error(r.status);return r.json()};
+/* two free address services: the second is used if the first fails or finds nothing */
+const lookup=async q=>{let failed;
+ try{const a=await ask('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&q='+encodeURIComponent(q));if(a.length)return a}catch(e){failed=e}
+ try{const d=await ask('https://photon.komoot.io/api/?limit=8&q='+encodeURIComponent(q)),num=(q.match(HOUSE)||[''])[0].replace(/[\s,#]/g,'').toLowerCase();
+  return d.features.map(f=>{const p=f.properties,road=p.street||(p.type=='street'?p.name:''),n=(p.housenumber||'').toLowerCase();
+   return{lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],name:p.name,display_name:[[p.housenumber,road].filter(Boolean).join(' ')||p.name,p.city||p.district,p.state,p.country].filter(Boolean).join(', '),address:{road,house_number:n&&n==num?n:''}}})}
+ catch(e){throw failed||e}};
+const arrive=(p,typed)=>{const a=p.address||{},road=a.road||a.pedestrian||'',num=HOUSE.test(typed);
+ pin={lat:+(+p.lat).toFixed(5),lon:+(+p.lon).toFixed(5),road:fold(road),label:num&&a.house_number?`${a.house_number} ${road}`:p.name||road||typed,exact:!num||!!a.house_number,used:false};
+ go(pin.label,pin.lat+','+pin.lon)};
+const plain=build;
+build=d=>{plain(d);if(!pin||!roads.length)return;
+ const kx=111320*Math.cos(d.center[0]*Math.PI/180),q={x:-(pin.lon-d.center[1])*kx,z:(pin.lat-d.center[0])*110540};
+ if(Math.hypot(q.x,q.z)>600)return;
+ const m=(c,geo,y)=>{const o=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c}));o.position.set(q.x,y,q.z);world.add(o)};
+ m('#e5232b',new THREE.SphereGeometry(.9,16,12),9);m('#ffffff',new THREE.CylinderGeometry(.08,.08,8,8),4);
+ if(pin.used||Math.hypot(q.x,q.z)>5)return;pin.used=true;
+ let best,bd=1e9;
+ for(const r of roads){if(!pin.road||fold(r.t._name||r.t.name||'')!=pin.road)continue;
+  for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.z-a.z)*dz)/(dx*dx+dz*dz||1))),x=a.x+t*dx,z=a.z+t*dz,D=Math.hypot(q.x-x,q.z-z);
+   if(D<bd){bd=D;best={x,z,h:Math.atan2(dx,dz)+(r.one<0?Math.PI:0),v:0}}}}
+ if(best)car_=best;
+ $('msg').textContent=pin.exact?`You are at ${pin.label}. The red pin marks it.`:'That number is not on the map. You are on the street, so check the number.'};
+let chosen=null,seq=0,wait;
+const button=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;out.append(b)},note=t=>{const s=document.createElement('p');s.style.width='100%';s.textContent=t;out.append(s);return s};
+const set_=t=>{input.value=t;show()},label=c=>`${c[0]}, ${c[3]}${c[4]=='main'?'':near(c)}`;
+const downtown=c=>button('Downtown '+label(c),()=>go(c[0],c[1]+','+c[2]));
+const anywhere=()=>button('Search the whole map for “'+input.value.trim()+'”',search);
+async function show(){const n=++seq,v=input.value,parts=v.split(',').map(x=>x.trim());
+ out.textContent='';if(!v.trim()){chosen=null;fill(city,cityRows());return}list.textContent='';
+ if(HOUSE.test(v))button('Go to this address: '+v.trim(),search);
+ let land=landOf(parts[0]);if(land&&parts.length>1)parts.shift();else land=null;
+ /* "Recife, Brazil" also works */
+ if(!land&&parts.length>1&&parts[1]&&landOf(parts[1]))land=landOf(parts.splice(1,1)[0]);
+ const want=fold(parts[0]);
+ for(const l of LANDS)if(land==l[0]||!land&&want.length>1)loadTowns(l[1]);
+ const loading=LANDS.some(l=>asked[l[1]]==1&&(!land||land==l[0]));
+ if(parts.length<2){
+  if(!land)for(const l of [...new Set([...LANDS.map(l=>l[0]),...CITIES.map(c=>c[1])])])if(fold(l).startsWith(want))button(l+' (country)',()=>set_(l+', '));
+  const m=places(x=>fold(x).startsWith(want),land);
+  m.filter(c=>fold(c[0])==want).forEach(downtown);
+  for(const c of m.slice(0,60))button(label(c),()=>{chosen=c;set_(c[0]+', ')});
+  if(loading)note('Loading more towns…');if(m.length>60)note(`${m.length} places. Keep typing to narrow the list.`);
+  anywhere();return}
+ let same=places(x=>fold(x)==want,land);
+ if(chosen&&fold(chosen[0])==want&&(!land||chosen[3]==land))same=[chosen];
+ if(same.length!=1){note(same.length?'Which one?':loading?'Looking for that city…':'City not found.');for(const c of same)button(label(c),()=>{chosen=c;show()});anywhere();return}
+ const c=same[0],street=fold(parts.slice(1).join(','));
+ if(!street)downtown(c);const wait_=note('Loading streets…');
+ try{const all=await cityStreets(c);if(n!=seq)return;wait_.remove();
+  const seen=new Map();for(const s of all)if(s[1]&&fold(s[0]).includes(street))seen.set(s[0],s);
+  const m=[...seen.values()].sort((a,b)=>a[0].localeCompare(b[0]));
+  for(const s of m.slice(0,100))button(s[0],()=>go(`${s[0]}, ${c[0]}`,(+s[1]).toFixed(5)+','+(+s[2]).toFixed(5)));
+  if(!m.length)note('No street matches.');if(m.length>100)note(`${m.length} streets. Keep typing to narrow the list.`);anywhere()
+ }catch{if(n==seq){wait_.textContent='The street list did not load. Type again to retry.';anywhere()}}}
+let last=0;
+async function search(){const typed=input.value.trim();if(!typed||Date.now()-last<1100)return;last=Date.now();const n=++seq;out.textContent='';list.textContent='';note('Searching…');
+ try{let found=await lookup(addressQuery(typed));
+  /* number missing from the map: fall back to the street */
+  if(!found.length&&HOUSE.test(typed)){await new Promise(r=>setTimeout(r,1100));found=await lookup(addressQuery(typed).replace(HOUSE,'$1').replace(/^[\s,#-]+/,''))}
+  if(n!=seq)return;out.textContent='';if(!found.length){note('Nothing found. Check the spelling and add the city.');return}
+  const exact=found.filter(p=>p.address&&p.address.house_number);
+  if(HOUSE.test(typed)&&exact.length==1){arrive(exact[0],typed);return}
+  if(found.length>1)note('Which one?');for(const p of found)button(p.display_name,()=>arrive(p,typed))}
+ catch{if(n==seq){out.textContent='';note(location.protocol.startsWith('http')&&!location.hostname.includes('usercontent')?'Search did not answer. Check your connection and try again.':'Search is blocked in a file preview. Open the game from your web address.')}}}
+input.oninput=()=>{clearTimeout(wait);seq++;wait=setTimeout(show,350)};
+input.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')search()};
+$('mCity').addEventListener('click',()=>{chosen=null;seq++;out.textContent=''});
 }
 </script><script>
 {
@@ -845,7 +953,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const back=page.querySelector('.back');back.remove();
 const grid=document.createElement('div');grid.className='sgrid';const items=[];
-for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['wipe','Wipers']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed']]],['View',[['view','Camera'],['lab','Building names']]],['Sound',[['sound','All sound']]]]){
+for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['wipe','Wipers']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed']]],['View',[['view','Camera'],['lab','Building names'],['snames','Street names']]],['Sound',[['sound','All sound']]]]){
  const box=document.createElement('div');box.className='sbox';box.innerHTML=`<h3>${title}</h3>`;grid.append(box);
  for(const[id,label]of list){const s=$(id),b=document.createElement('button');b.className='gold';
   const show=()=>b.textContent=label+': '+s.options[s.selectedIndex].text;
@@ -1069,6 +1177,46 @@ build=d=>{base(d);
  inst(new THREE.CylinderGeometry(.11,.22,4,12),lam('#5d4634'),trees.map(v=>[v.x,2,v.z,0]));
  const lm=new THREE.MeshBasicMaterial({map:leaf,alphaTest:.5,side:2});
  for(let k=0;k<5;k++)inst(new THREE.PlaneGeometry(4.2,4.2),lm,trees.map((v,i)=>[v.x,5.6,v.z,k*.628+i,size(i),size(i),size(i)]));
+};
+}
+</script>
+<script>
+{
+const base=build;
+/* English uses the names OpenStreetMap holds; the original is kept so it can be switched back */
+build=d=>{const en=$('snames').value=='en';
+ for(const e of d.elements){const t=e.tags;if(!t)continue;if(t._name===undefined)t._name=t.name||'';
+  const latin=Object.keys(t).find(k=>/^name:[a-z]+(-Latn|_rm)$/.test(k));
+  const n=en&&(t['name:en']||t.int_name||t[latin])||t._name;if(n)t.name=n}
+ base(d)};
+}
+/* redraw with the new names without moving the car */
+function renameStreets(){if(!raw)return;const{x,z,h,v}=car_,gear=document.querySelector('#gears [aria-pressed=true]')?.dataset.g;
+ build(raw);car_={x,z,h,v:0};setTimeout(()=>{if(gear)setGear(gear);car_.v=v})}
+</script>
+<script>
+{
+/* parks, water, crosswalks, stop signs and traffic lights */
+const base=build,flatMat=c=>new THREE.MeshLambertMaterial({color:c,side:2});
+build=d=>{base(d);
+ const kx=111320*Math.cos(d.center[0]*Math.PI/180),P=g=>({x:-(g.lon-d.center[1])*kx,z:(g.lat-d.center[0])*110540});
+ const green=flatMat('#6f9a55'),wood=flatMat('#4f7a43'),water=flatMat('#4d8fc4'),paint=flatMat('#eef0ea'),steel=flatMat('#565d66'),red=flatMat('#c4202a'),dark=flatMat('#20242a');
+ const add=(geo,m,x,y,z,h=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=h;world.add(o)};
+ const area=(p,m,y)=>{const g=new THREE.ShapeGeometry(new THREE.Shape(p.map(q=>new THREE.Vector2(q.x,-q.z))));g.rotateX(-Math.PI/2);add(g,m,0,y,0)};
+ const strip=new THREE.BoxGeometry(.5,.02,3),pole=new THREE.CylinderGeometry(.07,.09,1,8),sign=new THREE.CylinderGeometry(.45,.45,.08,8);sign.rotateX(Math.PI/2);
+ const head=new THREE.BoxGeometry(.4,1.1,.4),lamp=new THREE.SphereGeometry(.12,10,8),lamps=['#ff3b30','#ffb300','#2ecc55'].map(c=>new THREE.MeshBasicMaterial({color:c}));
+ for(const e of d.elements){const t=e.tags||{};
+  if(e.geometry&&!t.highway&&!t.building){const p=e.geometry.map(P),a=p[0],z=p[p.length-1],closed=p.length>3&&Math.hypot(a.x-z.x,a.z-z.z)<.5;
+   if(closed&&t.natural=='water')area(p,water,.006);
+   else if(closed&&(t.natural=='wood'||t.landuse=='forest'))area(p,wood,.002);
+   else if(closed&&(t.leisure=='park'||t.landuse=='grass'))area(p,green,0);
+   else if(t.waterway){const w=t.waterway=='river'?14:t.waterway=='canal'?8:3;for(let i=0;i<p.length-1;i++){const b=p[i],c=p[i+1];add(new THREE.BoxGeometry(w,.01,Math.hypot(c.x-b.x,c.z-b.z)+1),water,(b.x+c.x)/2,0,(b.z+c.z)/2,Math.atan2(c.x-b.x,c.z-b.z))}}}
+  if(e.type!='node'||!t.highway||!roads.length)continue;
+  const q=P(e),n=nearest(q);if(n.d>3)continue;const a=n.r.p[n.i],b=n.r.p[n.i+1],h=Math.atan2(b.x-a.x,b.z-a.z),fx=Math.sin(h),fz=Math.cos(h),w=n.r.w;
+  if(t.highway=='crossing')for(let o=-w/2+.7;o<w/2-.4;o+=1.1)add(strip,paint,n.x-fz*o,.125,n.z+fx*o,h);
+  else{const x=n.x-fz*(w/2+.8),z=n.z+fx*(w/2+.8),tall=t.highway=='stop'?2.4:4.2;const m=new THREE.Mesh(pole,steel);m.scale.y=tall;m.position.set(x,tall/2,z);world.add(m);
+   if(t.highway=='stop'){add(sign,red,x,2.7,z,h)}else{add(head,dark,x,4.6,z,h);lamps.forEach((l,i)=>{for(const s of[-.21,.21])add(lamp,l,x+fx*s,4.95-i*.35,z+fz*s)})}}
+ }
 };
 }
 </script>
