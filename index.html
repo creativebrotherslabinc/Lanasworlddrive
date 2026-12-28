@@ -50,7 +50,7 @@ body.swap #pad{flex-direction:row-reverse}body.swap #pad button.pedal{margin:0 1
 #ahead{position:fixed;right:10px;top:220px;z-index:2;background:#0e1420e6}body:not(.playing) #ahead{display:none}
 body:not(.ready){background:#0e1420}body:not(.ready)>*{visibility:hidden!important}body:not(.ready)::before{content:"Loading Lana's World Drive…";position:fixed;inset:0;display:grid;place-items:center;font-size:20px;color:#d9b77a}
 </style><style>#vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 42%,#0000 55%,#000a 100%),linear-gradient(115deg,#0000 30%,#ffffff0b 40%,#0000 50%)}.playing.inside #vig{display:block}.inside #wheel{opacity:.12}</style></head><body>
-<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap">v14</small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="0">Clear</option><option value="1">Rain</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
+<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap">v15</small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="0">Clear</option><option value="1">Rain</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
 <div class="p" id="info"><div id="street">Loading</div><div id="msg">Fetching OpenStreetMap data…</div></div>
 <canvas id="map" width="300" height="300" aria-label="Tap to set a destination"></canvas>
 <div class="p" id="spd"><b id="v">0</b><span id="un">km/h</span> <span id="lim"></span></div>
@@ -62,6 +62,99 @@ body:not(.ready){background:#0e1420}body:not(.ready)>*{visibility:hidden!importa
 <div id="att">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* buildings by type: real footprint, pitched roofs on houses, flat roofs on larger buildings */
+const MAPCOL={house:'#e8a86b',garage:'#9a948c',apartments:'#c98bb0',shop:'#f2d45c',office:'#7fb2e5',industrial:'#a7b0b8',church:'#b79be0',civic:'#8fd0a8'};
+function kindOf(b,area){const t=b.t,k=t.building,lv=parseFloat(t['building:levels'])||(parseFloat(t.height)||0)/3.2;
+ if(/^(house|detached|semidetached_house|terrace|bungalow|residential|cabin|farm)$/.test(k))return lv>4?'apartments':'house';
+ if(/^(garage|garages|shed|carport|hut|roof)$/.test(k))return'garage';
+ if(/^(apartments|dormitory|hotel)$/.test(k)||t.tourism=='hotel')return'apartments';
+ if(/^(church|cathedral|chapel|mosque|temple|synagogue)$/.test(k)||t.amenity=='place_of_worship')return'church';
+ if(/^(school|university|college|hospital|civic|public|government|train_station)$/.test(k)||/^(school|hospital|townhall|library|police|fire_station)$/.test(t.amenity||''))return'civic';
+ if(/^(industrial|warehouse|hangar|barn|service)$/.test(k))return'industrial';
+ if(/^(retail|supermarket|kiosk)$/.test(k)||t.shop||/^(restaurant|cafe|bar|pub|fast_food|bank|pharmacy)$/.test(t.amenity||''))return'shop';
+ if(/^(office|commercial)$/.test(k)||t.office)return'office';
+ /* mapped only as "a building": judge by size, height and street */
+ if(area<45)return'garage';
+ if(lv>=5)return area>700?'office':'apartments';
+ const n=nearest(b.p[0]);
+ if(n.r&&n.d<22&&/^(primary|secondary|tertiary)$/.test(n.r.t.highway))return'shop';
+ if(area<=260)return'house';
+ return area>1200?'industrial':'apartments'}
+const bTex=(draw,w=128,h=128)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,(col,x,y,W,H)=>{g.fillStyle=col;g.fillRect(x,y,W,H)});const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
+let bMats;
+function buildingMats(){if(bMats)return bMats;
+ const m=map=>new THREE.MeshLambertMaterial({map,vertexColors:true,side:2});
+ const win=(R,x,y,w,h)=>{R('#f4f4f4',x-4,y-4,w+8,h+8);R('#34495e',x,y,w,h);R('#f4f4f4',x+w/2-1,y,3,h);R('#f4f4f4',x,y+h/2,w,3)};
+ return bMats={
+  house:m(bTex((g,R)=>{R('#e6e6e6',0,0,128,128);for(let y=0;y<128;y+=10)R('#c4c4c4',0,y,128,2);win(R,38,34,52,54)})),
+  apartments:m(bTex((g,R)=>{R('#dcdcdc',0,0,128,128);for(let y=0;y<128;y+=8){R('#bbb',0,y,128,1);for(let x=y%16?8:0;x<128;x+=16)R('#bbb',x,y,1,8)}win(R,36,30,56,66);R('#555',24,100,80,5)})),
+  office:m(bTex((g,R)=>{R('#c9ced3',0,0,128,128);R('#4d6f8f',5,10,118,104);R('#86a8c4',10,14,24,96);R('#c9ced3',62,10,4,104)})),
+  shop:m(bTex((g,R)=>{R('#ddd',0,0,128,128);for(let y=0;y<128;y+=12)R('#c2c2c2',0,y,128,1);win(R,22,28,34,62);win(R,76,28,34,62)})),
+  front:m(bTex((g,R)=>{R('#d0d0d0',0,0,256,128);R('#444',0,0,256,26);R('#26333f',14,42,150,78);R('#8fb0c8',20,48,60,66);R('#5b3d2a',190,42,48,86)},256,128)),
+  industrial:m(bTex((g,R)=>{R('#d5d5d5',0,0,128,128);for(let x=0;x<128;x+=10)R('#b4b4b4',x,0,3,128);R('#40505e',20,18,88,16)})),
+  church:m(bTex((g,R)=>{R('#d8d2c6',0,0,128,128);for(let y=0;y<128;y+=16){R('#b9b2a4',0,y,128,2);for(let x=y%32?16:0;x<128;x+=32)R('#b9b2a4',x,y,2,16)}g.fillStyle='#3d3560';g.beginPath();g.moveTo(48,108);g.lineTo(48,44);g.quadraticCurveTo(64,8,80,44);g.lineTo(80,108);g.fill()})),
+  roof:m(bTex((g,R)=>{R('#ddd',0,0,128,128);for(let y=0;y<128;y+=16){R('#999',0,y,128,3);for(let x=y%32?12:0;x<128;x+=24)R('#aaa',x,y,2,16)}})),
+  plain:m(null),
+  door:m(bTex((g,R)=>{R('#f4f4f4',0,0,128,128);R('#6b3f28',12,8,104,120);R('#8a5636',26,22,76,40);R('#8a5636',26,74,76,40);R('#e7c46a',94,66,12,10)})),
+  gdoor:m(bTex((g,R)=>{R('#eee',0,0,128,128);for(let y=4;y<128;y+=24)R('#999',0,y,128,4)}))}}
+function makeBuildings(){
+ const M=buildingMats(),bins={},col=new THREE.Color();
+ const tri=(key,hex,pts,uvs)=>{const o=bins[key]||(bins[key]={p:[],u:[],c:[]});col.set(hex);pts.forEach((q,i)=>{o.p.push(...q);o.u.push(...uvs[i]);o.c.push(col.r,col.g,col.b)})};
+ const quad=(key,hex,a,b,y0,y1,u0,u1,v0,v1)=>{const A=[a.x,y0,a.z],B=[b.x,y0,b.z],C=[b.x,y1,b.z],D=[a.x,y1,a.z];tri(key,hex,[A,B,C,A,C,D],[[u0,v0],[u1,v0],[u1,v1],[u0,v0],[u1,v1],[u0,v1]])};
+ const PAL={house:['#f2e3c6','#b8cfe0','#c9d8b6','#e9b8a0','#f4f1ea','#c2755c','#d9c3a0'],garage:['#d6d0c4','#bfc4c8'],apartments:['#c98a6e','#e0cdae','#b9bfc6','#a9705c'],shop:['#e6d3b1','#c46f58','#9db8c4','#d9d4ca'],office:['#ffffff','#cfe0ee','#e3d9c8'],industrial:['#c3c9ce','#b9b1a3','#a9bac2'],church:['#ffffff','#e6dccb'],civic:['#c8745a','#e6d9bd']};
+ const ROOFS=['#8c3b2e','#4a4f57','#6a4a37','#35566b','#5d6b46'];
+ for(const b of blds){
+  let p=b.p.slice();const f=p[0],l=p[p.length-1];if(Math.hypot(f.x-l.x,f.z-l.z)<.05)p.pop();if(p.length<3)continue;
+  let A=0;p.forEach((a,i)=>{const c=p[(i+1)%p.length];A+=a.x*c.z-c.x*a.z});A/=2;if(A<0)p.reverse();const area=Math.abs(A);
+  const t=b.t,k=b.kind=kindOf(b,area),id=b.id;
+  const H={house:area<90?3:5.6,garage:2.8,apartments:3.1*(3+id%3),shop:3.4*(1+id%3),office:3.5*(3+id%4),industrial:6,church:9,civic:7}[k];
+  const tagged=parseFloat(t.height)||parseFloat(t['building:levels'])*3.1;
+  const paint=t['building:colour']||t['building:color'],hex=paint&&CSS.supports('color',paint)?paint:PAL[k][id%PAL[k].length];
+  const rc=t['roof:colour']||t['roof:color'],roofHex=rc&&CSS.supports('color',rc)?rc:ROOFS[(id>>2)%ROOFS.length];
+  /* tightest rectangle round the footprint: its long side is the roof ridge */
+  let best;for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length],L=Math.hypot(c.x-a.x,c.z-a.z);if(L<.3)continue;const ux=(c.x-a.x)/L,uz=(c.z-a.z)/L;
+   let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const q of p){const u=q.x*ux+q.z*uz,v=q.z*ux-q.x*uz;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+   const S_=(u1-u0)*(v1-v0);if(!best||S_<best.S)best={S:S_,ux,uz,du:u1-u0,dv:v1-v0,vc:(v0+v1)/2,uc:(u0+u1)/2,v0,v1,u0,u1}}
+  if(!best)continue;
+  if(best.dv>best.du){const{ux,uz,du,dv,uc,vc}=best;best={ux:-uz,uz:ux,du:dv,dv:du,vc:-uc,uc:vc}}
+  const{ux,uz}=best,across=q=>q.z*ux-q.x*uz-best.vc,along=q=>q.x*ux+q.z*uz,hw=best.dv/2||1;
+  const flatTag=t['roof:shape']=='flat',pitched=!flatTag&&(k=='house'||k=='church'||k=='garage'&&area>18||/gabled|hipped/.test(t['roof:shape']||''))&&area<1500;
+  const rise=pitched?Math.min(k=='church'?5:3,hw*(k=='garage'?.4:.7)):0;
+  /* a tagged height is the total, so the roof comes out of it */
+  const wall=tagged?Math.max(2.4,tagged-(t.height?rise:0)):H;b.h=wall+rise;
+  const floorH=k=='church'?wall:k=='industrial'?wall:wall/Math.max(1,Math.round(wall/(k=='office'?3.5:3))),floors=Math.round(wall/floorH);
+  const bay={house:3.2,apartments:3,office:3,shop:3.5,industrial:5,church:3.5,civic:3.5}[k]||3;
+  const lift=q=>rise*Math.max(0,1-Math.abs(across(q))/hw);
+  let door,dd=1e9;
+  p.forEach((a,i)=>{const c=p[(i+1)%p.length],dx=c.x-a.x,dz=c.z-a.z,L=Math.hypot(dx,dz);if(L<.1)return;
+   const n=L<1.8?0:Math.max(1,Math.round(L/bay)),u=n||.12,key=k=='civic'?'apartments':k;
+   if(k=='garage')quad('plain',hex,a,c,0,wall,0,1,0,1);
+   else if(k=='shop'){const g=Math.min(3.2,wall);quad('front',hex,a,c,0,g,0,n?Math.max(1,Math.round(L/6)):.04,0,1);if(wall>g+.1)quad('shop',hex,a,c,g,wall,0,u,0,Math.max(1,Math.round((wall-g)/3.2)))}
+   else quad(key,hex,a,c,0,wall,0,u,0,floors);
+   if(pitched){
+    /* gable ends, split where the ridge crosses the wall */
+    const s=across(a),e=across(c),pts=[a];if(s*e<0){const f_=s/(s-e);pts.push({x:a.x+dx*f_,z:a.z+dz*f_})}pts.push(c);
+    for(let j=0;j<pts.length-1;j++){const q=pts[j],r=pts[j+1];tri('plain',hex,[[q.x,wall,q.z],[r.x,wall,r.z],[r.x,wall+lift(r),r.z],[q.x,wall,q.z],[r.x,wall+lift(r),r.z],[q.x,wall+lift(q),q.z]],Array(6).fill([0,0]))}
+   }else if(k!='garage'){quad('plain','#8d8a84',a,c,wall,wall+.45,0,1,0,1)}
+   if(L>=(k=='garage'?2.2:1.8)){const d=nearest({x:(a.x+c.x)/2,z:(a.z+c.z)/2}).d;if(d<dd){dd=d;door={a,dx:dx/L,dz:dz/L,L}}}});
+  if(door&&(k=='house'||k=='garage'||k=='church'||k=='industrial')){
+   const{a,dx,dz,L}=door,W=k=='garage'?Math.min(L-.4,3):k=='industrial'?Math.min(L-.4,4):k=='church'?2.2:1.1,T=k=='industrial'?3.6:k=='church'?3.2:2.25,at=k=='house'&&L>4?L*.22:L/2;
+   const pt=s=>({x:a.x+dx*s+dz*.06,z:a.z+dz*s-dx*.06});
+   quad(k=='garage'||k=='industrial'?'gdoor':'door','#ffffff',pt(at-W/2),pt(at+W/2),0,Math.min(T,wall-.15),0,1,0,1)}
+  /* roof surface, following the exact outline */
+  const halves=pitched?[1,-1].map(s=>{const out=[];p.forEach((a,i)=>{const c=p[(i+1)%p.length],x=across(a)*s,y=across(c)*s;if(x>=0)out.push(a);if(x*y<0){const f_=x/(x-y);out.push({x:a.x+(c.x-a.x)*f_,z:a.z+(c.z-a.z)*f_})}});return out}):[p];
+  for(const poly of halves){if(poly.length<3)continue;const v=poly.map(q=>new THREE.Vector2(q.x,q.z));
+   for(const face of THREE.ShapeUtils.triangulateShape(v,[])){const q=face.map(i=>poly[i]);
+    tri(pitched?'roof':'plain',pitched?roofHex:(k=='house'?'#77716a':'#8f8c86'),q.map(o=>[o.x,wall+lift(o),o.z]),q.map(o=>[along(o)/2,across(o)/2]))}}
+  const c={x:p.reduce((s,q)=>s+q.x,0)/p.length,z:p.reduce((s,q)=>s+q.z,0)/p.length};
+  const block=(x,y,z,w,h,d,colr)=>{const q=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([i,j])=>({x:x+i/2,z:z+j/2}));q.forEach((a,i)=>quad('plain',colr,a,q[(i+1)%4],y,y+h,0,1,0,1));const T=q.map(o=>[o.x,y+h,o.z]);tri('plain',colr,[T[0],T[1],T[2],T[0],T[2],T[3]],Array(6).fill([0,0]))};
+  if(k=='house'&&pitched&&area>60&&id%3)block(c.x+ux*best.du*.25,wall+rise*.4,c.z+uz*best.du*.25,.6,rise*.6+.7,.6,'#8a4a3a');
+  if(!pitched&&area>200&&k!='garage'&&inside(c.x,c.z))block(c.x,wall,c.z,3,1.4,2.4,'#b4b8bc');
+  if(k=='church'){block(c.x,wall,c.z,2.4,rise+3,2.4,'#d8d2c6');block(c.x,wall+rise+3,c.z,.2,2,.2,'#4a4f57');b.h=wall+rise+5}
+ }
+ for(const[key,o]of Object.entries(bins)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.computeVertexNormals();world.add(new THREE.Mesh(g,M[key]))}
+}
+</script><script>
 /* fast map downloads: saved copies first, then both servers at once, 14 s limit */
 const ready_=new Promise(r=>document.readyState=='loading'?addEventListener('DOMContentLoaded',r):r());
 const net_=window.fetch.bind(window),SERVERS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
@@ -140,12 +233,10 @@ function build(d){
   }else if(t.building&&p.length>3){
    const est=!t.height&&!t['building:levels'];
    const h=parseFloat(t.height)||parseFloat(t['building:levels'])*3.2||(/house|detached|garage/.test(t.building)?6:9+e.id%4*3);
-   const s=new THREE.Shape(p.map(q=>new THREE.Vector2(q.x,-q.z)));
-   const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);
-   world.add(new THREE.Mesh(g,[mat('#6f6a66'),walls[e.id%5]]));
-   blds.push({p,h,est,name:t.name||t.brand,id:e.id});
+   blds.push({p,h,est,t,name:t.name||t.brand,id:e.id});
   }
  }
+ makeBuildings();
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(tris,3));
  world.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#4a4e55',side:2})));
  const l=new THREE.BufferGeometry();l.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
@@ -1037,6 +1128,7 @@ build=d=>{base(d);
 /* clearer north-up mini-map, same scale so tapping still works */
 const cv=$('map'),g=cv.getContext('2d');
 drawMap=()=>{g.clearRect(0,0,300,300);const X=p=>150-(p.x-car_.x)*S,Y=p=>150-(p.z-car_.z)*S;
+ for(const b of blds){if(Math.hypot(X(b.p[0])-150,Y(b.p[0])-150)>260)continue;g.fillStyle=MAPCOL[b.kind]||'#aaa';g.strokeStyle='#1c232d';g.lineWidth=1;g.beginPath();b.p.forEach((q,i)=>g[i?'lineTo':'moveTo'](X(q),Y(q)));g.closePath();g.fill();g.stroke()}
  const path=(p,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](X(q),Y(q)));g.stroke()};
  roads.forEach(r=>path(r.p,'#8793a3',Math.max(6,r.w*S)));if(route.length)path(route,'#2fa8ff',10);
  g.font='600 20px system-ui';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#111';g.fillStyle='#fff';const seen=new Set();
@@ -1095,10 +1187,6 @@ build=d=>{base(d);
  }
  const flat=new THREE.PlaneGeometry(4.6,4.6);flat.rotateX(-Math.PI/2);inst(flat,shadeMat,under);
  const leaves=c=>new THREE.MeshLambertMaterial({color:c});
- const pos=[],uv=[];
- for(const b of blds){let u=(b.id%4)/4;for(let i=0;i<b.p.length-1;i++){const a=b.p[i],c=b.p[i+1],dx=c.x-a.x,dz=c.z-a.z,L=Math.hypot(dx,dz);if(L<3)continue;const u2=u+Math.max(1,Math.round(L/6))/4;
-  for(const s of[.07,-.07]){const nx=-dz/L*s,nz=dx/L*s,q=[[a,0,u,0],[c,0,u2,0],[c,3.2,u2,1],[a,0,u,0],[c,3.2,u2,1],[a,3.2,u,1]];for(const[p,y,U,V]of q){pos.push(p.x+nx,y,p.z+nz);uv.push(U,V)}}u=u2}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));world.add(new THREE.Mesh(g,shopMat));
  /* people standing on the sidewalks */
  const who=[];let n=0;for(const r of roads)for(let i=0;i<r.p.length-1&&who.length<120;i++){const a=r.p[i],c=r.p[i+1],L=Math.hypot(c.x-a.x,c.z-a.z);if(L<12||n++%2)continue;const o=(n%4<2?1:-1)*(r.w/2+1.2)/L,x=(a.x+c.x)/2-(c.z-a.z)*o,z=(a.z+c.z)/2+(c.x-a.x)*o;if(nearest({x,z}).d>r.w/2+.5)who.push({x,z})}
  inst(new THREE.CylinderGeometry(.22,.16,1.4,8),leaves('#35507a'),who.map(p=>({x:p.x,y:.7,z:p.z})));
@@ -1188,11 +1276,6 @@ build=d=>{base(d);
    const[ex,ez,L]=dirs.sort((a,b)=>Math.abs(b[0]*sx+b[1]*sz)-Math.abs(a[0]*sx+a[1]*sz))[0];if(L<2.6)continue;
    let x=c.x+ex*1.4,z=c.z+ez*1.4,nx=-ez,nz=ex;if(inside(x+nx*.3,z+nz*.3)){nx=-nx;nz=-nz}
    const m=new THREE.Mesh(geo,plate(name));m.position.set(x+nx*.35,3.75,z+nz*.35);m.rotation.y=Math.atan2(nx,nz);world.add(m);plates.push(m.position)}}
- /* cornices and ledges */
- const trim=[],ledge=[];
- for(const b of blds)for(let i=0;i<b.p.length-1;i++){const a=b.p[i],c=b.p[i+1],dx=c.x-a.x,dz=c.z-a.z,L=Math.hypot(dx,dz);if(L<1)continue;
-  const x=(a.x+c.x)/2,z=(a.z+c.z)/2,h=Math.atan2(dx,dz);trim.push([x,b.h-.1,z,h,.6,.45,L+.3],[x,b.h+.35,z,h,.25,.5,L]);if(b.h>5)ledge.push([x,3.28,z,h,.3,.16,L+.15])}
- const cube=new THREE.BoxGeometry(1,1,1.001);inst(cube,lam('#d9d2c3'),trim);inst(cube,lam('#b9b2a5'),ledge);
  /* tall trees: canopy sits above signs, none beside corner plates */
  const trees=spots.filter(v=>!plates.some(p=>Math.hypot(p.x-v.x,p.z-v.z)<11));
  const size=i=>.85+(i*37%10)/33;
