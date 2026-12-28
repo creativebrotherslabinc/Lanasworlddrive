@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v59'; // change the version here only
+<script>const GAME_VERSION='v61'; // change the version here only
+window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -52,7 +53,7 @@ body.swap #pad{flex-direction:row-reverse}body.swap #pad button.pedal{margin:0 1
 .inside #map{display:block}.inside #wheel{opacity:.3}.inside #pad button.pedal{opacity:.6}.inside #bar button,.inside #gears button{opacity:.75}
 #ahead{position:fixed;right:10px;top:220px;z-index:2;background:#0e1420e6}body:not(.playing) #ahead{display:none}
 body:not(.ready){background:#0e1420}body:not(.ready)>*:not(#errbox){visibility:hidden!important}body:not(.ready)::before{content:"Loading Lana's World Drive…";position:fixed;inset:0;display:grid;place-items:center;font-size:20px;color:#d9b77a}
-</style><style>#vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 42%,#0000 55%,#000a 100%),linear-gradient(115deg,#0000 30%,#ffffff0b 40%,#0000 50%)}.playing.inside #vig{display:block}.inside #wheel{opacity:.12}</style><style>html,body{width:100%;height:100%;overflow:hidden}body>canvas{position:fixed;left:0;top:0;width:100%!important;height:100%!important}</style></head><body><style>
+</style><style>#vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 42%,#0000 55%,#0004 100%),linear-gradient(115deg,#0000 30%,#ffffff0b 40%,#0000 50%)}.playing.inside #vig{display:block}.inside #wheel{opacity:.12}</style><style>html,body{width:100%;height:100%;overflow:hidden}body>canvas{position:fixed;left:0;top:0;width:100%!important;height:100%!important}</style></head><body><style>
 #splash{position:fixed;inset:0;z-index:60;background:#0b1b2f;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;cursor:pointer;font-family:system-ui,sans-serif}
 #splash .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) brightness(.55)}
 #splash .art{position:relative;width:100%;max-height:78%;object-fit:contain;-webkit-mask-image:linear-gradient(#0000,#000 8%,#000 90%,#0000);mask-image:linear-gradient(#0000,#000 8%,#000 90%,#0000)}
@@ -494,7 +495,7 @@ function apply(){
  document.body.dataset.dash=$('dash').value;document.body.dataset.idash=$('idash').value;document.body.dataset.cam=$('view').value;document.body.dataset.btns=$('btns').value;
  document.body.classList.toggle('tilt',$('steer').value=='tilt');document.body.classList.toggle('swap',$('side').value=='r');spec=model(+$('kind').value);rebuild(spec,$('paint').value);
  view=+$('view').value;$('un').textContent=$('unit').selectedOptions[0].text;
- const[sky,h,d]=[['#8cc7ee',.85,.6],['#d98e73',.6,.4],['#101a30',.35,.1]][WX.t];
+ const[sky,h,d]=[['#8cc7ee',.85,.6],['#d98e73',.6,.4],['#2a3b5c',.7,.25]][WX.t];
  scene.background.set(sky);scene.fog.color.set(sky);scene.children[0].intensity=h;sun.intensity=d;
  $('stats').innerHTML=`<b>${spec.maker} ${spec.name}</b><br>${spec.cls}, ${spec.seats}, ${spec.len} m<br>${spec.digital?'digital':'dial'} cluster<br>`+[['Acceleration',spec.acc/22],['Top speed',spec.top/92],['Steering',spec.turn/2]].map(([n,v])=>n+'<i style="width:'+Math.min(100,v*100)+'%"></i>').join('');
  for(const i of IDS)[...$(i).nextElementSibling.children].forEach((b,n)=>b.setAttribute('aria-pressed',n==$(i).selectedIndex));
@@ -699,7 +700,7 @@ function glass(y0,W){
  d.fillStyle='#e4f1ff99';for(const p of drops){d.beginPath();d.arc(p[0],p[1],3,0,7);d.fill()}
 }
 let last=performance.now(),tick=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const c=car_;if(!playing())for(const k in K)K[k]=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(window.paused)return;const c=car_;if(!playing())for(const k in K)K[k]=0;
  /* GAS drives forward, Rev drives backward; pressed while rolling the other way, each one brakes first */
  const stop=a=>c.v-=Math.sign(c.v)*Math.min(Math.abs(c.v),a*dt);
  if(K.w&&K.r)stop(18);else if(K.w){if(c.v<-.3)stop(18);else{shift='D';if(fuel>0)c.v+=spec.acc*dt}}else if(K.r){if(c.v>.3)stop(18);else{shift='R';if(fuel>0)c.v-=4*dt}}
@@ -1273,7 +1274,7 @@ const D=['N','NE','E','SE','S','SW','W','NW'];
 setInterval(()=>{const i=Math.round((((-car_.h*180/Math.PI)%360+360)%360)/45)%8;$('comp').textContent=`${D[(i+7)%8]}    ▸ ${D[i]} ◂    ${D[(i+1)%8]}`},200);
 const here=()=>[origin[0]+car_.z/110540,origin[1]-car_.x/(111320*Math.cos(origin[0]*Math.PI/180))];
 let busy=false;
-setInterval(async()=>{if(busy||!origin||!grow&&!playing())return;
+setInterval(async()=>{if(window.paused||busy||!origin||!grow&&!playing())return;
  const k_=Math.cos(origin[0]*Math.PI/180)*111320,lead=grow?0:150,[y0,x0]=here(),snap=v=>+(Math.round(v/.001)*.001).toFixed(3);
  const tLat=snap(y0+Math.cos(car_.h)*lead/110540),tLon=snap(x0-Math.sin(car_.h)*lead/k_);
  if(!grow&&Math.hypot((tLat-origin[0])*110540,(tLon-origin[1])*k_)<180)return;busy=true;
@@ -1315,7 +1316,7 @@ build=d=>{base(d);
  const ground=world.children[0];ground.material.map=grass;ground.material.color.set('#fff');ground.material.needsUpdate=true;
  const trees=[],under=[],carUnder=[];
  for(const o of[...world.children]){
-  if(o.isMesh&&o.material.isMeshBasicMaterial&&o.material.color.getHexString()=='4a4e55'){const p=o.geometry.attributes.position,uv=[];for(let i=0;i<p.count;i++)uv.push(p.getX(i)/8,p.getZ(i)/8);o.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));o.material.map=asphalt;o.material.color.set('#fff');o.material.needsUpdate=true}
+  if(o.isMesh&&o.material.isMeshBasicMaterial&&o.material.color.getHexString()=='4a4e55'){const p=o.geometry.attributes.position,uv=[];for(let i=0;i<p.count;i++)uv.push(p.getX(i)/8,p.getZ(i)/8);o.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));o.material.map=asphalt;o.material.color.set('#fff');o.material.fog=false;o.material.needsUpdate=true}
   if(o.isInstancedMesh){const k=o.geometry.type;if(k=='IcosahedronGeometry'||k=='BoxGeometry'&&o.geometry.parameters.depth==4.2){const m=new THREE.Matrix4();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);const v=new THREE.Vector3().setFromMatrixPosition(m);(k=='IcosahedronGeometry'?under:carUnder).push({x:v.x,y:.135,z:v.z});if(k=='IcosahedronGeometry')trees.push(v)}}}
  }
  const flat=new THREE.PlaneGeometry(4.6,4.6);flat.rotateX(-Math.PI/2);inst(flat,shadeMat,under);if(carUnder.length){inst(flat,shadeMat,carUnder);world.children[world.children.length-1].userData.car=true}
@@ -1339,7 +1340,7 @@ const leafTex=(()=>{const c=document.createElement('canvas');c.width=c.height=10
 const leafMat=new THREE.MeshBasicMaterial({map:leafTex,alphaTest:.5,side:2});
 const label=name=>{const c=document.createElement('canvas'),g=c.getContext('2d'),f='700 190px system-ui';g.font=f;c.width=Math.ceil(g.measureText(name).width)+40;c.height=256;
  g.font=f;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=18;g.strokeStyle='#14181d';g.fillStyle='#fff';g.strokeText(name,20,134);g.fillText(name,20,134);
- const t=new THREE.CanvasTexture(c);t.anisotropy=aniso;return{w:c.width/256*2.6,m:new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false})}};
+ const t=new THREE.CanvasTexture(c);t.anisotropy=aniso;return{w:c.width/256*2.6,m:new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false})}};
 build=d=>{base(d);
  const balls=world.children.find(o=>o.isInstancedMesh&&o.geometry.type=='IcosahedronGeometry');
  if(balls){balls.visible=false;const m=new THREE.Matrix4(),v=new THREE.Vector3(),o=new THREE.Object3D();
@@ -1821,7 +1822,7 @@ function weatherTick(){if(['season','weather','time'].some(i=>$(i).value=='live'
  if(world&&key!=painted){painted=key;paintWorld()}
  const snow=WX.w=='snow';
  if(!document.body.classList.contains('garage')){
-  let[sky,h,d]=[['#8cc7ee',.85,.6],['#d98e73',.6,.4],['#101a30',.35,.1]][WX.t];
+  let[sky,h,d]=[['#8cc7ee',.85,.6],['#d98e73',.6,.4],['#2a3b5c',.7,.25]][WX.t];
   if(WX.w!='0'){sky=['#a9b4bf','#8d7f84','#141a24'][WX.t];d*=.35;h*=.95}
   scene.background.set(sky);scene.fog.color.set(sky);scene.children[0].intensity=h;sun.intensity=d;
   const hz=$('grip').value=='1'?WX.w:'0';scene.fog.near=hz=='fog'?8:hz=='snow'?50:150;scene.fog.far=hz=='fog'?90:hz=='snow'?250:hz=='1'?400:600}
@@ -1884,7 +1885,7 @@ function arrive(){const j=job,late=j.left<0;j.score+=late?50:100+Math.round(j.le
  if(j.mode=='amb'||j.mode=='taxi')j.score+=Math.max(0,200-j.bumps*50);
  let best=0;try{best=+localStorage.getItem('wd-best-'+j.mode)||0;localStorage.setItem('wd-best-'+j.mode,Math.max(best,j.score))}catch{}
  const done=`Done! ${j.score} points${j.score>best?' · new best':' · best '+best}. Next job soon…`;beacon.visible=false;j.to=null;say(done);$('md').textContent='';const mine=token;setTimeout(()=>{if(mine==token)begin()},6000)}
-setInterval(()=>{const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;const v=car_.v;
+setInterval(()=>{const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;if(window.paused)return;const v=car_.v;
  if(job&&origin&&metres(job.start,here())>8000){begin()}
  if(!job||!job.to||busy||!playing()||!origin){lastV=v;return}
  if(Math.abs(lastV)>5&&Math.abs(v)<1&&!K.s&&!K[' '])job.bumps++;lastV=v;
@@ -2572,7 +2573,7 @@ function place(c){const{a,b}=c,dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz)||1,t=c.
  const ox=-dz/L*o,oz=dx/L*o,face=Math.atan2(dx,dz);if(c.ox===undefined){c.ox=ox;c.oz=oz;c.ry=face}c.ox+=(ox-c.ox)*.08;c.oz+=(oz-c.oz)*.08;c.ry+=Math.atan2(Math.sin(face-c.ry),Math.cos(face-c.ry))*.15;
  c.m.position.set(a.x+dx*t+c.ox,c.y,a.z+dz*t+c.oz);c.m.rotation.order='YXZ';c.m.rotation.set(-Math.atan2(yOf(b.id)-yOf(a.id),L),c.ry,0);return L}
 let last=performance.now();
-function move(now){requestAnimationFrame(move);const dt=Math.min(.05,(now-last)/1000);last=now;
+function move(now){requestAnimationFrame(move);const dt=Math.min(.05,(now-last)/1000);last=now;if(window.paused)return;
  const on=world&&playing()&&$('scenery')?.value!='0'&&$('traffic').value!='0';
  if(!on){traffic.forEach(c=>c.m.visible=false);return}
  window.cars_=traffic;if(traffic.length<22&&Math.random()<.2)spawn();
@@ -2665,7 +2666,7 @@ window.roadRule=(c,x,z,h,dt)=>{let limit=99;const fx=Math.sin(h),fz=Math.cos(h);
 const hitsBase=hits;
 hits=(x,z,h)=>{let n=hitsBase(x,z,h);if(on()&&Math.abs(carY)<2){const fx=Math.sin(h),fz=Math.cos(h);for(const w of walkers)if(Math.abs((w.x-x)*fx+(w.z-z)*fz)<spec.len/2+.3&&Math.abs((w.x-x)*fz-(w.z-z)*fx)<spec.wid/2+.3)n++}return n};
 let last=performance.now();
-function lifeTick(now){requestAnimationFrame(lifeTick);const dt=Math.min(.05,(now-last)/1000);last=now;
+function lifeTick(now){requestAnimationFrame(lifeTick);const dt=Math.min(.05,(now-last)/1000);last=now;if(window.paused)return;
  const show=on();people.visible=show;if(life)life.visible=show;if(!show||!world||!playing())return;
  clock+=dt;
  for(const c of ctls)for(const l of c.lamps){const p=phase(c,l.g);l.m.color.set(l.i==(p==0?2:p==1?1:0)?l.col:'#333333')}
@@ -2986,5 +2987,20 @@ build=d=>{
  }
  lht=d.lht;base(d)};
 }
+</script>
+<style>#pz{position:fixed;right:10px;top:272px;z-index:2;background:#0e1420e6}body:not(.playing) #pz{display:none}
+#pzs{position:fixed;inset:0;z-index:50;display:none;place-content:center;gap:12px;background:#0e1420b3}body.paused #pzs{display:grid}</style>
+<button id="pz">Pause</button><div id="pzs"><h1>Paused</h1><button id="pzr">Resume</button><button id="pzm">Menu</button></div>
+<script>
+{const setPause=v=>{window.paused=v;document.body.classList.toggle('paused',v);for(const k in K)K[k]=0;for(const a of wdAudio)v?a.suspend():a.resume()};
+$('pz').onclick=()=>setPause(true);$('pzr').onclick=()=>setPause(false);$('pzm').onclick=()=>{setPause(false);$('open').click()};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(window.paused){e.stopImmediatePropagation();if(k=='p'||k=='escape')setPause(false)}else if(k=='p'&&playing())setPause(true)},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing())setPause(true)});
+/* hide unselected cars/people before a new piece of map is ever drawn */
+let seen,count=0;const draw=R.render.bind(R);
+R.render=(s,c)=>{if(s===scene&&world&&(world!==seen||world.children.length!==count)){seen=world;count=world.children.length;sceneryTick();weatherTick()}draw(s,c)};
+/* keep the same daylight and weather after you leave and come back */
+const fresh=resolveWx;let held,key;
+resolveWx=(...a)=>{const k=['season','weather','time'].map(i=>$(i).value).join();if(k!==key){key=k;held=null}if(held)return held;const w=fresh(...a);if(playing())held=w;return w}}
 </script>
 </body></html>
