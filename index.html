@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v48'; // change the version here only
+<script>const GAME_VERSION='v49'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -252,8 +252,9 @@ async function roadData(lat,lon,R){const tiles=await tilesAround(lat,lon,R),els=
   for(const f of T.layers.transportation||[]){if(f.type!=2)continue;const t=f.t,c=t.class,tags={};
    if(/^(motorway|trunk|primary|secondary|tertiary|minor|service|track|busway)$/.test(c))tags.highway=(c=='minor'?'residential':c)+(t.ramp==1&&/motorway|trunk|primary|secondary|tertiary/.test(c)?'_link':'');
    else if(c=='path')tags.highway=/^(cycleway|pedestrian|steps)$/.test(t.subclass)?t.subclass:'footway';
+   else if(/_construction$/.test(c)){tags.highway='construction';tags.construction=c.replace('_construction','')}
    else if(c=='rail'||c=='transit')tags.railway=t.subclass||'rail';else continue;
-   if(t.oneway==1)tags.oneway='yes';if(t.oneway==-1)tags.oneway='-1';if(t.brunnel)tags[t.brunnel]='yes';
+   if(t.oneway==1)tags.oneway='yes';if(t.oneway==-1)tags.oneway='-1';if(t.brunnel)tags[t.brunnel]='yes';if(t.layer)tags.layer=String(t.layer);
    for(const l of f.parts)for(const part of clip(l)){const g=part.map(p=>geo(T,p));if(near(g))ways.push({g,tags})}}
   for(const f of T.layers.building||[])for(const ring of f.parts){let area=0;for(let i=1;i<ring.length;i++)area+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];
    const cx=ring.reduce((s,p)=>s+p[0],0)/ring.length,cy=ring.reduce((s,p)=>s+p[1],0)/ring.length;if(area<=0||cx<0||cx>=1||cy<0||cy>=1||f.t.hide_3d)continue;
@@ -272,13 +273,16 @@ async function roadData(lat,lon,R){const tiles=await tilesAround(lat,lon,R),els=
 /* real OpenStreetMap buildings: every outline, with type, levels and roof tags. null if no server answers in time */
 const osmB=new Map();
 function osmBuildings(lat,lon,r){const key=[lat,lon,r].join();if(osmB.has(key))return osmB.get(key);
- const body='data='+encodeURIComponent(`[out:json][timeout:8];way[building](around:${r},${lat},${lon});out body geom qt;`);
- const job=Promise.any(SERVERS.map(async u=>{const res=await net_(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:AbortSignal.timeout(8000)});
-  if(!res.ok)throw res.status;const d=await res.json();if(d.remark)throw d.remark;return d.elements.filter(e=>e.geometry)})).catch(e=>{osmB.delete(key);console.warn('OSM buildings',e);return null});
+ const body='data='+encodeURIComponent(`[out:json][timeout:12];(way[building](around:${r},${lat},${lon});way[highway][junction~"^(roundabout|circular)$"](around:${r},${lat},${lon});node[highway=mini_roundabout](around:${r},${lat},${lon});way[barrier~"^(guard_rail|jersey_barrier)$"](around:${r},${lat},${lon});way[highway][maxspeed](around:${r},${lat},${lon});way[highway][~"^cycleway"~"lane|track"](around:${r},${lat},${lon});node[highway~"^(give_way|bus_stop)$"](around:${r},${lat},${lon});node[barrier=toll_booth](around:${r},${lat},${lon});nwr[amenity~"^(parking|fuel)$"](around:${r},${lat},${lon}););out body geom qt;`);
+ const job=Promise.any(SERVERS.map(async u=>{const res=await net_(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:AbortSignal.timeout(12000)});
+  if(!res.ok)throw res.status;const d=await res.json();if(d.remark)throw d.remark;return d.elements.filter(e=>e.geometry||e.type=='node')})).catch(e=>{osmB.delete(key);console.warn('OSM buildings',e);return null});
  osmB.set(key,job);if(osmB.size>20)osmB.delete(osmB.keys().next().value);return job}
+const lands=new Map();
+function countryOf(lat,lon){const k=lat.toFixed(2)+','+lon.toFixed(2);if(!lands.has(k))lands.set(k,net_(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&lat=${lat}&lon=${lon}`,{signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(j=>{const a=j.address||{},v=Object.values(a);
+ return[(a.country_code||'').toUpperCase(),v.includes('CN-HK')&&'HK',v.includes('CN-MO')&&'MO'].filter(Boolean)}).catch(()=>{lands.delete(k);return[]}));return lands.get(k)}
 window.fetch=async(u,o)=>{if(!SERVERS.includes(u))return net_(u,o);
- const m=decodeURIComponent(o.body.slice(5)).match(/around:([\d.]+),(-?[\d.]+),(-?[\d.]+)/),[tiled,real]=await Promise.all([roadData(+m[2],+m[3],+m[1]),osmBuildings(+m[2],+m[3],+m[1])]),elements=real&&real.length?tiled.filter(e=>!e.tags.building).concat(real):tiled;
- await ready_;return new Response(JSON.stringify({elements}))};
+ const m=decodeURIComponent(o.body.slice(5)).match(/around:([\d.]+),(-?[\d.]+),(-?[\d.]+)/),[tiled,real,codes]=await Promise.all([roadData(+m[2],+m[3],+m[1]),osmBuildings(+m[2],+m[3],+m[1]),countryOf(+m[2],+m[3])]),houses=(real||[]).filter(e=>e.tags&&e.tags.building),extra=(real||[]).filter(e=>e.tags&&(!e.tags.building||e.tags.amenity=='fuel')).map(e=>{const t=e.tags;return t.junction&&e.type=='way'?{type:'ring',id:e.id,tags:{},geometry:e.geometry}:t.barrier&&e.type=='way'?{type:'barrier',id:e.id,tags:{barrier:t.barrier},geometry:e.geometry}:t.highway=='mini_roundabout'?e:{type:'extra',id:e.id,tags:{},x:t,lat:e.lat!=null?e.lat:e.bounds&&(e.bounds.minlat+e.bounds.maxlat)/2,lon:e.lon!=null?e.lon:e.bounds&&(e.bounds.minlon+e.bounds.maxlon)/2,geometry:e.geometry}}),elements=(houses.length?tiled.filter(e=>!e.tags.building).concat(houses):tiled).concat(extra);
+ await ready_;return new Response(JSON.stringify({elements:elements.concat(codes.map((c,i)=>({type:'area',id:-1-i,tags:{'ISO3166-1':c}})))}))};
 let grow=false;
 const $=i=>document.getElementById(i),R=new THREE.WebGLRenderer({antialias:true});
 R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,3));document.body.prepend(R.domElement);
@@ -314,6 +318,9 @@ async function load(lat,lon){
  if(!origin&&tries++<3){$('msg').textContent='The map servers are slow. Trying again…';setTimeout(()=>{if(lat==want[0]&&lon==want[1]&&!origin)load(lat,lon)},4000);return}
  $('street').textContent='Map not loaded';$('msg').textContent='This place did not load. Choose it again in a minute. Details: '+why.join('; ').slice(0,140);
 }
+/* driving side: true where traffic keeps left */
+let lht=false;
+const LEFT=new Set('AG AI AU BB BD BM BN BS BT BW CC CK CX CY DM FJ FK GB GD GG GY HK ID IE IM IN JE JM JP KE KI KN KY LC LK LS MO MS MT MU MV MW MY MZ NA NF NP NR NU NZ PG PK PN SB SC SG SH SR SZ TC TH TK TL TO TT TV TZ UG VC VG VI WS ZA ZM ZW'.split(' '));
 function laneInfo(r){const t=r.t,n=Math.max(1,Math.min(8,parseInt(t.lanes)||(r.one?(/motorway|trunk|primary/.test(t.highway)?2:1):r.w>=6?2:1)));
  const back=r.one?0:parseInt(t['lanes:backward'])||(t['lanes:forward']?n-parseInt(t['lanes:forward']):Math.floor(n/2));return{n,back,est:!t.lanes}}
 function sprite(t,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');g.font='bold 30px sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeText(t,256,42);g.fillStyle='#fff';g.fillText(t,256,42);
@@ -710,16 +717,16 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  $('fill').hidden=fuel>.15;$('eye').textContent=view==1?'Outside view':'Inside view';
  const inside_=view==1&&playing();if(inside_!=document.body.classList.contains('inside')){document.body.classList.toggle('inside',inside_);if(!inside_)M.removeAttribute('style')}
  extras(dt,steer);if(inside_)drawDash();if(tick%300==0)try{localStorage.setItem('wd-odo',odo)}catch{}
- car.position.set(c.x,0,c.z);car.rotation.y=c.h;roof.visible=view!=1;
+ car.position.set(c.x,carY,c.z);car.rotation.y=c.h;roof.visible=view!=1;
  const off=[[-6-spec.len,3+spec.top_,8],[spec.ez,spec.eye,spec.ez+20],[spec.len/2+.2,spec.belt+.25,30]][view];
- C.position.set(c.x+fx*off[0],off[1],c.z+fz*off[0]);if(view==0)clearCamera(c);C.lookAt(c.x+fx*off[2],1,c.z+fz*off[2]);
- if(!playing()){const a=matchMedia('(prefers-reduced-motion:reduce)').matches?2.4:now/6000,wide=innerWidth>=800;C.position.set(c.x+Math.sin(a)*(5+spec.len),1.8+spec.top_,c.z+Math.cos(a)*(5+spec.len));clearCamera(c);C.lookAt(c.x,.8,c.z);C.setViewOffset(innerWidth,innerHeight,wide?-200:0,wide?0:innerHeight*.28,innerWidth,innerHeight);roof.visible=true}else if(view==1)C.setViewOffset(innerWidth,innerHeight,0,innerHeight*(innerHeight>innerWidth?.17:.03),innerWidth,innerHeight);else C.clearViewOffset();
+ C.position.set(c.x+fx*off[0],off[1]+carY,c.z+fz*off[0]);if(view==0&&carY>-1)clearCamera(c);if(carY<-1)C.position.y=Math.min(C.position.y,carY+3.9);C.lookAt(c.x+fx*off[2],1+carY,c.z+fz*off[2]);
+ if(!playing()){const a=matchMedia('(prefers-reduced-motion:reduce)').matches?2.4:now/6000,wide=innerWidth>=800;C.position.set(c.x+Math.sin(a)*(5+spec.len),1.8+spec.top_+carY,c.z+Math.cos(a)*(5+spec.len));clearCamera(c);C.lookAt(c.x,.8+carY,c.z);C.setViewOffset(innerWidth,innerHeight,wide?-200:0,wide?0:innerHeight*.28,innerWidth,innerHeight);roof.visible=true}else if(view==1)C.setViewOffset(innerWidth,innerHeight,0,innerHeight*(innerHeight>innerWidth?.17:.03),innerWidth,innerHeight);else C.clearViewOffset();
  const ins=view==1&&playing();cab.visible=ins;shell.visible=!ins;if(ins)roof.visible=false;
  const tall=innerHeight>innerWidth;C.fov=ins?(tall?100:68):65;C.near=ins?.05:.3;C.updateProjectionMatrix();
- if(ins){buildCab();const sd=$('side').value=='l'?1:1;cab.position.set(0,spec.eye,spec.ez);rim3.rotation.z=steer*2.1;
-  const cx=(tall?.15:.06)*sd,w_=(x,y,z)=>new THREE.Vector3(c.x+fz*x+fx*(spec.ez+z),spec.eye+y,c.z-fx*x+fz*(spec.ez+z));C.position.copy(w_(cx,0,tall?-.06:-.02));const yaw=Math.atan2(-cx*.4,1.06)+lookY,pit=-.275+lookP;C.lookAt(w_(cx+Math.sin(yaw)*Math.cos(pit),Math.sin(pit),(tall?-.06:-.02)+Math.cos(yaw)*Math.cos(pit)));car.updateMatrixWorld()}
+ if(ins){buildCab();const sd=$('side').value=='l'?1:1;cab.position.set(0,spec.eye,spec.ez);/* cab sits on the car */rim3.rotation.z=steer*2.1;
+  const cx=(tall?.15:.06)*sd,w_=(x,y,z)=>new THREE.Vector3(c.x+fz*x+fx*(spec.ez+z),spec.eye+y+carY,c.z-fx*x+fz*(spec.ez+z));C.position.copy(w_(cx,0,tall?-.06:-.02));const yaw=Math.atan2(-cx*.4,1.06)+lookY,pit=-.275+lookP;C.lookAt(w_(cx+Math.sin(yaw)*Math.cos(pit),Math.sin(pit),(tall?-.06:-.02)+Math.cos(yaw)*Math.cos(pit)));car.updateMatrixWorld()}
  $('ahead').hidden=!ins||Math.abs(lookY)+Math.abs(lookP)<.1;
- R.render(scene,C);$('v').textContent=Math.round(Math.abs(c.v)*$('unit').value);
+ if(carY<-3)rain.visible=false;R.render(scene,C);$('v').textContent=Math.round(Math.abs(c.v)*$('unit').value);
  if(tick++%8==0&&roads.length){const n=nearest(c),t=n.r.t;const a=n.r.p[n.i],b=n.r.p[n.i+1];
   const wrong=n.r.one&&c.v>2&&((b.x-a.x)*fx+(b.z-a.z)*fz)*n.r.one<0;
   $('street').textContent=(wrong?'Wrong way: ':'')+(n.d>n.r.w?'Off road':t.name||'Unnamed road');
@@ -1027,7 +1034,7 @@ const fill=(p,rows)=>{const t=p.querySelector('input').value.trim().toLowerCase(
  if(!head)l.textContent='No match. Try a shorter word.'};
 const G={hatch:'Hatchbacks',sedan:'Sedans',coupe:'Sports cars',open:'Sports cars',super:'Sports cars',suv:'SUVs',fast:'SUVs',pickup:'Pickups',van:'Vans',bus:'Buses',artic:'Buses',box:'Trucks and touring',semi:'Trucks and touring',rv:'Trucks and touring'},order=[...new Set(Object.values(G))];
 const carRows=()=>CAT.map(([name,maker,cls,seats,len,type],i)=>[G[type],`${maker} ${name}`,`${cls}, ${seats}, ${len} m`,`${maker} ${name} ${cls} ${G[type]}`,()=>{$('openG').click();$('gl').children[i].click()},i==+$('kind').value]).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
-const CITIES=`Abu Dhabi,UAE,24.466,54.366;Accra,Ghana,5.556,-0.197;Amsterdam,Netherlands,52.373,4.893;Athens,Greece,37.976,23.735;Bangkok,Thailand,13.746,100.534;Beijing,China,39.915,116.404;Berlin,Germany,52.517,13.389;Bogotá,Colombia,4.598,-74.076;Brasília,Brazil,-15.794,-47.882;Brussels,Belgium,50.847,4.352;Buenos Aires,Argentina,-34.604,-58.382;Cairo,Egypt,30.044,31.236;Canberra,Australia,-35.281,149.128;Cape Town,South Africa,-33.925,18.424;Chicago,United States,41.882,-87.628;Copenhagen,Denmark,55.676,12.568;Delhi,India,28.631,77.217;Dubai,UAE,25.197,55.274;Dublin,Ireland,53.347,-6.259;Hong Kong,China,22.281,114.158;Istanbul,Turkey,41.037,28.985;Jakarta,Indonesia,-6.195,106.823;Kingston,Jamaica,17.997,-76.794;Lagos,Nigeria,6.454,3.395;Lima,Peru,-12.047,-77.031;Lisbon,Portugal,38.711,-9.139;London,United Kingdom,51.513,-0.137;Los Angeles,United States,34.05,-118.25;Madrid,Spain,40.417,-3.703;Manila,Philippines,14.599,120.984;Mexico City,Mexico,19.433,-99.133;Montreal,Canada,45.503,-73.568;Nairobi,Kenya,-1.284,36.823;New York,United States,40.758,-73.986;Oslo,Norway,59.914,10.746;Ottawa,Canada,45.421,-75.697;Paris,France,48.874,2.295;Reykjavík,Iceland,64.147,-21.933;Rio de Janeiro,Brazil,-22.971,-43.182;Rome,Italy,41.896,12.482;San Francisco,United States,37.788,-122.408;Santiago,Chile,-33.438,-70.65;Seoul,South Korea,37.566,126.978;Singapore,Singapore,1.29,103.852;Stockholm,Sweden,59.33,18.069;Sydney,Australia,-33.87,151.209;Tokyo,Japan,35.66,139.701;Toronto,Canada,43.649,-79.396;Vancouver,Canada,49.283,-123.121;Vienna,Austria,48.209,16.372;Wellington,New Zealand,-41.287,174.776`.split(';').map(r=>r.split(','));
+const CITIES=`Abu Dhabi,UAE,24.466,54.366;Accra,Ghana,5.556,-0.197;Amsterdam,Netherlands,52.373,4.893;Athens,Greece,37.976,23.735;Bangkok,Thailand,13.746,100.534;Beijing,China,39.915,116.404;Berlin,Germany,52.517,13.389;Bogotá,Colombia,4.598,-74.076;Brasília,Brazil,-15.794,-47.882;Brussels,Belgium,50.847,4.352;Buenos Aires,Argentina,-34.604,-58.382;Cairo,Egypt,30.044,31.236;Canberra,Australia,-35.281,149.128;Cape Town,South Africa,-33.925,18.424;Chicago,United States,41.882,-87.628;Copenhagen,Denmark,55.676,12.568;Delhi,India,28.631,77.217;Dubai,UAE,25.197,55.274;Dublin,Ireland,53.347,-6.259;Hong Kong,China,22.281,114.158;Istanbul,Turkey,41.037,28.985;Jakarta,Indonesia,-6.195,106.823;Kingston,Jamaica,17.997,-76.794;Lagos,Nigeria,6.454,3.395;Lima,Peru,-12.047,-77.031;Lisbon,Portugal,38.711,-9.139;London,United Kingdom,51.513,-0.137;Los Angeles,United States,34.05,-118.25;Madrid,Spain,40.417,-3.703;Manila,Philippines,14.599,120.984;Mexico City,Mexico,19.433,-99.133;Montreal,Canada,45.503,-73.568;Nairobi,Kenya,-1.284,36.823;New York,United States,40.758,-73.986;Oslo,Norway,59.914,10.746;Ottawa,Canada,45.421,-75.697;Paris,France,48.874,2.295;Reykjavík,Iceland,64.147,-21.933;Rio de Janeiro,Brazil,-22.971,-43.182;Rome,Italy,41.896,12.482;San Francisco,United States,37.788,-122.408;Santiago,Chile,-33.438,-70.65;Seoul,South Korea,37.566,126.978;Singapore,Singapore,1.29,103.852;Stockholm,Sweden,59.33,18.069;Sydney,Australia,-33.87,151.209;Tokyo,Japan,35.66,139.701;Toronto,Canada,43.649,-79.396;Vancouver,Canada,49.283,-123.121;Vienna,Austria,48.209,16.372;Wellington,New Zealand,-41.287,174.776`.split(';').map(r=>r.split(','));window.wdCities=CITIES;
 const go=(name,ll)=>{if(window.wdConfirm&&window.wdConfirm(name,()=>go(name,ll),()=>{pin=null}))return;if(world)scene.remove(world);world=null;roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;origin=null;grow=false;tries=0;pad_.visible=true;car_={x:0,z:0,h:car_.h,v:0};$('street').textContent='Loading '+name;$('ll').value=ll;$('go').click();town=name;try{localStorage.setItem('wd-town',JSON.stringify([name,ll]))}catch{}names();city.classList.remove('on')};
 window.pickCity=go;
 const cityRows=()=>CITIES.map(([c,k,a,b])=>[c[0],`${c}, ${k}`,'Streets around the city centre',`${c} ${k}`,()=>go(c,a+','+b),c==town]);
@@ -1234,7 +1241,7 @@ build=d=>{base(d);
   if(r.w>=9||r.one&&r.w>=6)for(let s=2;s<L-2;s+=9)for(const o of r.w>=9?[-r.w/4,r.w/4]:[0]){const[x,z]=at(s,o);dash.push([x,.13,z,h])}
   for(let s=8;s<L-4;s+=26)for(const side of[-1,1]){k++;
    const[x,z]=at(s,side*(r.w/2+2.9));if(clear(x,z)){if(k%5){trunk.push([x,1.2,z,0]);leaf.push([x,3.6,z,k])}else{pole.push([x,3,z,0]);lamp.push([x,6,z,h])}}
-   if(r.w>=9&&k%3==0){const[px,pz]=at(s+4,side*(r.w/2-.95));const n=nearest({x:px,z:pz});if(n.r===r){body.push([px,.7,pz,h]);top.push([px,1.3,pz,h])}}}
+   if(r.w>=9&&k%3==0){const[px,pz]=at(s+4,side*(r.w/2-.95));const n=nearest({x:px,z:pz});if(n.r===r){const ph=(r.one?r.one<0:side*(lht?-1:1)<0)?h+Math.PI:h;body.push([px,.7,pz,ph]);top.push([px,1.3,pz,ph])}}}
  }
  const flat=new THREE.PlaneGeometry(1,1);flat.rotateX(-Math.PI/2);
  many(flat,'#c3beb4',walk);many(new THREE.BoxGeometry(.15,.02,3),'#f2f2f2',dash);
@@ -1266,7 +1273,7 @@ setInterval(async()=>{if(busy||!origin||!grow&&!playing())return;
   const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!res.ok)continue;
   const d=await res.json();if(origin!==from)break;
   const[cLat,cLon]=here(),{h,v}=car_,gear=document.querySelector('#gears [aria-pressed=true]')?.dataset.g;
-  d.center=[lat,lon];d.r=R0;grow=false;build(d);
+  d.center=[lat,lon];d.r=R0;d.lht=lht;grow=false;build(d);
   const x=-(cLon-lon)*111320*Math.cos(lat*Math.PI/180),z=(cLat-lat)*110540;
   car_={x,z,h,v:0};setTimeout(()=>{if(gear)setGear(gear);car_.v=v});break}catch(e){console.warn(e)}
  setTimeout(()=>busy=false,3000)},700);
@@ -1333,7 +1340,7 @@ build=d=>{base(d);
  for(const r of roads){const n=r.t.name;if(!n)continue;const L=cache[n]||(cache[n]=label(n)),list=placed[n]||(placed[n]=[]);let run=0;
   for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(!len)continue;
    for(let s=(18-run%18)%18;s<len;s+=18){const x=a.x+dx/len*s,z=a.z+dz/len*s;if(list.some(p=>Math.hypot(p[0]-x,p[1]-z)<Math.max(40,L.w+12)))continue;list.push([x,z]);
-    const g=new THREE.PlaneGeometry(L.w,2.6);g.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(g,L.m);world.add(mesh);names.push({mesh,x,z,h:Math.atan2(dx,dz),side:(l=>r.one&&l.n%2?0:r.w/l.n/2)(laneInfo(r))})}
+    const g=new THREE.PlaneGeometry(L.w,2.6);g.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(g,L.m);world.add(mesh);names.push({mesh,x,z,h:Math.atan2(dx,dz),side:(l=>r.one&&l.n%2?0:(lht?-1:1)*r.w/l.n/2)(laneInfo(r))})}
    run+=len}}
  turnNames()};
 /* keep every name reading away from the driver, in the driver's lane */
@@ -1366,17 +1373,17 @@ build=d=>{base(d);
  for(const r of roads)for(let i=0;i<r.p.length-1;i++)for(const[a,b]of[[r.p[i],r.p[i+1]],[r.p[i+1],r.p[i]]]){
   const j=J[key(a)]||(J[key(a)]={x:a.x,z:a.z,n:0,s:{}});j.n++;if(r.t.name){const L=Math.hypot(b.x-a.x,b.z-a.z)||1;j.s[r.t.name]=[(b.x-a.x)/L,(b.z-a.z)/L]}}
  /* lanes, centre lines and direction arrows */
- const white=[],yellow=[],arrows=[];
+ const white=[],yellow=[],arrows=[],S=lht?-1:1;
  for(const r of roads){if(r.w<5)continue;const{n,back}=laneInfo(r),lw=r.w/n;
   for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],L=Math.hypot(b.x-a.x,b.z-a.z);if(!L)continue;
    const ux=(b.x-a.x)/L,uz=(b.z-a.z)/L,h=Math.atan2(ux,uz),s0=J[key(a)].n>2?7:0,s1=L-(J[key(b)].n>2?7:0),len=s1-s0;if(len<=0)continue;
    const at=(s,o,y)=>[a.x+ux*s-uz*o,y,a.z+uz*s+ux*o],mid=(s0+s1)/2;
    for(const o of[-r.w/2+.25,r.w/2-.25])white.push([...at(mid,o,.11),h,.12,1,len]);
    for(let k=1;k<n;k++){const o=-r.w/2+k*lw;
-    if(!r.one&&k==back)for(const q of[-.14,.14])yellow.push([...at(mid,o+q,.112),h,.12,1,len]);
-    else for(let s=s0+1;s+3<s1;s+=9)white.push([...at(s+1.5,o,.111),h,.12,1,3])}
+    if(!r.one&&k==back)for(const q of[-.14,.14])yellow.push([...at(mid,S*o+q,.112),h,.12,1,len]);
+    else for(let s=s0+1;s+3<s1;s+=9)white.push([...at(s+1.5,S*o,.111),h,.12,1,3])}
    for(let s=s0+9;s<s1-4;s+=45)for(let k=0;k<n;k++){const rev=r.one<0||!r.one&&k<back;if(!r.one&&n<2)break;
-    arrows.push([...at(s,-r.w/2+(k+.5)*lw,.115),rev?h+Math.PI:h])}
+    arrows.push([...at(s,S*(-r.w/2+(k+.5)*lw),.115),rev?h+Math.PI:h])}
   }}
  inst(flat(1,1),new THREE.MeshBasicMaterial({color:'#e9ebe6'}),white);
  inst(flat(1,1),new THREE.MeshBasicMaterial({color:'#f2bd1d'}),yellow);
@@ -1485,10 +1492,10 @@ build=d=>{base(d);
    else if(closed&&(t.natural=='wood'||t.landuse=='forest'));
    else if(closed&&(t.leisure=='park'||t.landuse=='grass'));
    else if(t.waterway){const w=t.waterway=='river'?14:t.waterway=='canal'?8:3;for(let i=0;i<p.length-1;i++){const b=p[i],c=p[i+1];add(new THREE.BoxGeometry(w,.01,Math.hypot(c.x-b.x,c.z-b.z)+1),water,(b.x+c.x)/2,0,(b.z+c.z)/2,Math.atan2(c.x-b.x,c.z-b.z))}}}
-  if(e.type!='node'||!t.highway||!roads.length)continue;
+  if(e.type!='node'||!t.highway||t.highway=='mini_roundabout'||!roads.length)continue;
   const q=P(e),n=nearest(q);if(n.d>3)continue;const a=n.r.p[n.i],b=n.r.p[n.i+1],h=Math.atan2(b.x-a.x,b.z-a.z),fx=Math.sin(h),fz=Math.cos(h),w=n.r.w;
   if(t.highway=='crossing')for(let o=-w/2+.7;o<w/2-.4;o+=1.1)add(strip,paint,n.x-fz*o,.125,n.z+fx*o,h);
-  else{const x=n.x-fz*(w/2+.8),z=n.z+fx*(w/2+.8),tall=t.highway=='stop'?2.4:4.2;const m=new THREE.Mesh(pole,steel);m.scale.y=tall;m.position.set(x,tall/2,z);world.add(m);
+  else{const S=lht?-1:1,x=n.x-fz*S*(w/2+.8),z=n.z+fx*S*(w/2+.8),tall=t.highway=='stop'?2.4:4.2;const m=new THREE.Mesh(pole,steel);m.scale.y=tall;m.position.set(x,tall/2,z);world.add(m);
    if(t.highway=='stop'){add(sign,red,x,2.7,z,h)}else{add(head,dark,x,4.6,z,h);lamps.forEach((l,i)=>{for(const s of[-.21,.21])add(lamp,l,x+fx*s,4.95-i*.35,z+fz*s)})}}
  }
 };
@@ -1642,7 +1649,7 @@ function findDeadEnds(d,P){const at={},ends=[],limit=(d.r||180)-10,o=P({lat:d.ce
   if(!bulb){for(let s=-w/2,i=0;s<w/2;s+=.6,i++){const[px,pz]=side(s+.3);box_(i%2?'#f4f4f4':'#d22727',px,.95,pz,h,.6,.3,.12);solid.push([px,pz,.35]);if(i%3==0)box_('#6b7280',px,.45,pz,h,.1,.9,.1)}
   sign('DEAD END',x+ux*1.6,z+uz*1.6,h)}
   if(e.entry){const{p,back}=e.entry;if(Math.hypot(p.x-x,p.z-z)<12)continue;const L=Math.hypot(back.x-p.x,back.z-p.z)||1,ix=(back.x-p.x)/L,iz=(back.z-p.z)/L,s=Math.min(9,L);
-   sign('NO EXIT',p.x+ix*s-iz*(w/2+1.3),p.z+iz*s+ix*(w/2+1.3),Math.atan2(ix,iz),true)}}
+   sign('NO EXIT',p.x+ix*s-iz*(lht?-1:1)*(w/2+1.3),p.z+iz*s+ix*(lht?-1:1)*(w/2+1.3),Math.atan2(ix,iz),true)}}
  for(const el of d.elements){const t=el.tags||{};
   if(el.type=='node'){if(t.railway=='level_crossing'){const q=P(el),n=nearest(q);if(n.d>4)continue;const a=n.r.p[n.i],b=n.r.p[n.i+1],h=Math.atan2(b.x-a.x,b.z-a.z);
      for(const s of[-1,1]){const x=q.x-Math.cos(h)*s*(n.r.w/2+1)-Math.sin(h)*s*3,z=q.z+Math.sin(h)*s*(n.r.w/2+1)-Math.cos(h)*s*3;box_('#c9ced6',x,1.6,z,h,.14,3.2,.14);solid.push([x,z,.15]);
@@ -1958,7 +1965,7 @@ const JOBS={pizza:'Pizza',amb:'Ambulance',taxi:'Taxi',parcel:'Parcels',tour:'Lan
 $('hcup').onclick=()=>box('Best scores\n'+Object.keys(JOBS).map(k=>JOBS[k]+': '+(read('wd-best-'+k)||'–')).join('\n'));
 $('hstat').onclick=()=>box(`Stats\nDistance driven: ${Math.round(+read('wd-odo')||odo||0)} km\n\n${spec.maker} ${spec.name}\nTop speed: ${Math.round(spec.top*$('unit').value)} ${$('unit').selectedOptions[0].text}\n${spec.seats}, ${spec.len} m`);
 $('hpro').onclick=()=>{box('Driver name');const i=document.createElement('input');i.value=read('wd-driver')||'';i.placeholder='Type your name';i.maxLength=24;i.onkeydown=e=>e.stopPropagation();i.oninput=()=>{try{localStorage.setItem('wd-driver',i.value)}catch{}};$('hbt').append(i)};
-document.body.insertAdjacentHTML('beforeend',"<div id=\"about\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"abh\" hidden>\n<header><button id=\"abx\" aria-label=\"Back to menu\">‹ Back<\/button><\/header>\n<main>\n<h1 id=\"abh\">About Lana’s World Drive<\/h1>\n<p>Version 48, by Creative Brothers Lab Inc.<\/p>\n<p>Lana’s World Drive is a driving game that runs in your web browser. It builds 3D streets from real map data, so you can drive around cities across the world.<\/p>\n<h2>What you can do<\/h2>\n<ul><li>Choose a vehicle and paint colour in the Garage.<\/li><li>Pick a city or search for a place.<\/li><li>Play Pizza, Ambulance, Taxi, Parcels and Landmarks jobs.<\/li><li>Steer with the on-screen wheel, tilt or a keyboard.<\/li><\/ul>\n<h2>Stay safe<\/h2>\n<p>This is a game, not a navigation or driver training tool. Streets, speed limits, directions and weather may be wrong or out of date. Never play while driving a real vehicle.<\/p>\n<h2>Data privacy<\/h2>\n<p>The game has no sign-up, and it has no advertising or analytics code. It does not ask for your GPS location.<\/p>\n<h3>Saved on your device<\/h3>\n<p>Your driver name, settings, paint colour, last city, distance driven, best scores, and downloaded map and weather data are kept in your browser’s storage. The game does not send your driver name or scores to us. To erase everything, clear this site’s data in your browser settings.<\/p>\n<h3>Sent to other services<\/h3>\n<p>To work, the game contacts the services below. Like any website, they receive your IP address and basic browser details, and handle them under their own policies.<\/p>\n<ul>\n<li>GitHub Pages hosts the game.<\/li>\n<li>OpenFreeMap, Overpass (overpass-api.de and private.coffee) receive the map area you are viewing.<\/li>\n<li>Nominatim (OpenStreetMap) and Photon (Komoot) receive the places you search for.<\/li>\n<li>Zippopotam.us receives the first three characters of a Canadian postal code if you search for one.<\/li>\n<li>MET Norway receives approximate map coordinates to return the weather.<\/li>\n<li>Google Fonts and cdnjs supply the font and 3D library.<\/li>\n<\/ul>\n<p>Please don’t type private information into the place search.<\/p>\n<h3>Motion sensors<\/h3>\n<p>If you use tilt steering, your device’s motion is read to turn the car. It stays on your device.<\/p>\n<h3>Email<\/h3>\n<p>If you email us, we receive your address and message, and use them to reply. You can ask us to delete them.<\/p>\n<h3>Changes<\/h3>\n<p>We may update this page when the game changes. Last updated December 28, 2026.<\/p>\n<h2>Credits<\/h2>\n<p>Maps: <a href=\"https://openfreemap.org\" target=\"_blank\" rel=\"noopener\">OpenFreeMap<\/a>, <a href=\"https://openmaptiles.org/\" target=\"_blank\" rel=\"noopener\">© OpenMapTiles<\/a>, data from <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors<\/a>.<br>Weather: <a href=\"https://api.met.no/\" target=\"_blank\" rel=\"noopener\">MET Norway<\/a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0<\/a>).<br>3D graphics: <a href=\"https://threejs.org\" target=\"_blank\" rel=\"noopener\">three.js<\/a>.<\/p>\n<h2>Contact us<\/h2>\n<p>Questions, bug reports or privacy requests: email <a href=\"mailto:creativebrotherslabinc@gmail.com\">creativebrotherslabinc@gmail.com<\/a><\/p>\n<\/main><\/div>\n<style>#about{position:fixed;inset:0;z-index:50;overflow-y:auto;touch-action:pan-y;user-select:text;background:#0b1433;color:#eef2ff;font:16px/1.6 Jost,system-ui,sans-serif}#about[hidden]{display:none}\n#about header{position:sticky;top:0;background:#0b1433;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid #9db8ff55}\n#about main{max-width:640px;margin:auto;padding:8px 20px calc(40px + env(safe-area-inset-bottom))}#about h1{font-size:28px;line-height:1.2}#about h2{font-size:21px;margin:30px 0 6px;color:#ffc93c}#about h3{font-size:17px;margin:18px 0 4px}#about a{color:#8fd6ff;overflow-wrap:anywhere}<\/style>");
+document.body.insertAdjacentHTML('beforeend',"<div id=\"about\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"abh\" hidden>\n<header><button id=\"abx\" aria-label=\"Back to menu\">‹ Back<\/button><\/header>\n<main>\n<h1 id=\"abh\">About Lana’s World Drive<\/h1>\n<p>Version 48, by Creative Brothers Lab Inc.<\/p>\n<p>Lana’s World Drive is a driving game that runs in your web browser. It builds 3D streets from real map data, so you can drive around cities across the world.<\/p>\n<h2>What you can do<\/h2>\n<ul><li>Choose a vehicle and paint colour in the Garage.<\/li><li>Pick a city or search for a place.<\/li><li>Play Pizza, Ambulance, Taxi, Parcels and Landmarks jobs.<\/li><li>Steer with the on-screen wheel, tilt or a keyboard.<\/li><\/ul>\n<h2>Stay safe<\/h2>\n<p>This is a game, not a navigation or driver training tool. Streets, speed limits, directions and weather may be wrong or out of date. Never play while driving a real vehicle.<\/p>\n<h2>Data privacy<\/h2>\n<p>The game has no sign-up, and it has no advertising or analytics code. It does not ask for your GPS location.<\/p>\n<h3>Saved on your device<\/h3>\n<p>Your driver name, settings, paint colour, last city, distance driven, best scores, and downloaded map and weather data are kept in your browser’s storage. The game does not send your driver name or scores to us. To erase everything, clear this site’s data in your browser settings.<\/p>\n<h3>Sent to other services<\/h3>\n<p>To work, the game contacts the services below. Like any website, they receive your IP address and basic browser details, and handle them under their own policies.<\/p>\n<ul>\n<li>GitHub Pages hosts the game.<\/li>\n<li>OpenFreeMap, Overpass (overpass-api.de and private.coffee) receive the map area you are viewing.<\/li>\n<li>Nominatim (OpenStreetMap) and Photon (Komoot) receive the places you search (Nominatim also gets the map location, to find the country) for.<\/li>\n<li>Zippopotam.us receives the first three characters of a Canadian postal code if you search for one.<\/li>\n<li>MET Norway receives approximate map coordinates to return the weather.<\/li>\n<li>Google Fonts and cdnjs supply the font and 3D library.<\/li>\n<\/ul>\n<p>Please don’t type private information into the place search.<\/p>\n<h3>Motion sensors<\/h3>\n<p>If you use tilt steering, your device’s motion is read to turn the car. It stays on your device.<\/p>\n<h3>Email<\/h3>\n<p>If you email us, we receive your address and message, and use them to reply. You can ask us to delete them.<\/p>\n<h3>Changes<\/h3>\n<p>We may update this page when the game changes. Last updated December 28, 2026.<\/p>\n<h2>Credits<\/h2>\n<p>Maps: <a href=\"https://openfreemap.org\" target=\"_blank\" rel=\"noopener\">OpenFreeMap<\/a>, <a href=\"https://openmaptiles.org/\" target=\"_blank\" rel=\"noopener\">© OpenMapTiles<\/a>, data from <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors<\/a>.<br>Weather: <a href=\"https://api.met.no/\" target=\"_blank\" rel=\"noopener\">MET Norway<\/a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0<\/a>).<br>3D graphics: <a href=\"https://threejs.org\" target=\"_blank\" rel=\"noopener\">three.js<\/a>.<\/p>\n<h2>Contact us<\/h2>\n<p>Questions, bug reports or privacy requests: email <a href=\"mailto:creativebrotherslabinc@gmail.com\">creativebrotherslabinc@gmail.com<\/a><\/p>\n<\/main><\/div>\n<style>#about{position:fixed;inset:0;z-index:50;overflow-y:auto;touch-action:pan-y;user-select:text;background:#0b1433;color:#eef2ff;font:16px/1.6 Jost,system-ui,sans-serif}#about[hidden]{display:none}\n#about header{position:sticky;top:0;background:#0b1433;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid #9db8ff55}\n#about main{max-width:640px;margin:auto;padding:8px 20px calc(40px + env(safe-area-inset-bottom))}#about h1{font-size:28px;line-height:1.2}#about h2{font-size:21px;margin:30px 0 6px;color:#ffc93c}#about h3{font-size:17px;margin:18px 0 4px}#about a{color:#8fd6ff;overflow-wrap:anywhere}<\/style>");
 {const A=$('about'),hide=()=>{A.hidden=true};
 $('habout').onclick=()=>{$('hbox').style.display='none';A.hidden=false;A.scrollTop=0;history.pushState({about:1},'');$('abx').focus()};
 $('abx').onclick=()=>history.back();addEventListener('popstate',hide);
@@ -2394,5 +2401,368 @@ function addFigures(who){
   const m=new THREE.InstancedMesh(figure(coat,cap),mat,list.length);
   list.forEach((p,i)=>{const turn=(p.x*7.3+p.z*3.1)%6.283;O.position.set(p.x,0,p.z);O.rotation.set(0,turn,0);O.scale.setScalar(.96+Math.abs(p.x+p.z)%9/100);O.updateMatrix();m.setMatrixAt(i,O.matrix)});
   m.userData.deco=m.userData.person=true;m.frustumCulled=false;world.add(m)})}
+</script>
+<script>
+/* overpasses with ramps, road works from the map, and moving traffic */
+let carY=0;
+{
+const RISE=5.5,SLOPE=.09;
+let high=[],traffic=[],H={};
+const mat_={},glow='#fff1c4',M=c=>mat_[c]||(mat_[c]=c==glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.12,side:2}));
+/* open the ground above the ramps: a picture of the trenches, and the street level skips those spots */
+let tunnels=[],cuts=[],paving=false;const SPAN=1200,cv=document.createElement('canvas');cv.width=cv.height=2048;const cx=cv.getContext('2d'),mask=new THREE.CanvasTexture(cv);mask.flipY=false;mask.generateMipmaps=false;mask.minFilter=THREE.LinearFilter;
+const paintMask=()=>{const s=cv.width/SPAN,X=v=>(v+SPAN/2)*s;cx.fillStyle='#000';cx.fillRect(0,0,cv.width,cv.height);cx.strokeStyle='#fff';cx.lineCap='butt';for(const[x1,z1,x2,z2,w]of cuts){cx.lineWidth=w*s;cx.beginPath();cx.moveTo(X(x1),X(z1));cx.lineTo(X(x2),X(z2));cx.stroke()}mask.needsUpdate=true};
+const cutShader=sh=>{if(!sh.vertexShader.includes('#include <project_vertex>'))return;sh.uniforms.cutMask={value:mask};
+ sh.vertexShader='varying vec3 vCut;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvCut=(modelMatrix*q).xyz;}');
+ sh.fragmentShader='uniform sampler2D cutMask;varying vec3 vCut;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(vCut.y>-.25&&vCut.y<.45&&texture2D(cutMask,vCut.xz/'+SPAN+'.+.5).r>.5)discard;')};
+/* only the map itself is cut, never the cars; some of it arrives late, so look again now and then */
+const own=new Set();const openGround=()=>{if(!world||!cuts.length)return;world.traverse(o=>{for(const m of[].concat(o.material||[]))if(!own.has(m)&&!m.userData.cut){m.userData.cut=true;m.onBeforeCompile=cutShader;m.customProgramCacheKey=()=>'cut';m.needsUpdate=true}})};
+setInterval(openGround,500);
+const box=(c,w,ht,l,x,y,z,h=0,tilt=0,to=world)=>{const m=M(c);const o=new THREE.Mesh(new THREE.BoxGeometry(w,ht,l),to===world&&!paving?m:own_(m));o.position.set(x,y,z);o.rotation.order='YXZ';o.rotation.set(tilt,h,0);to.add(o);return o};
+const copies=new Map(),own_=m=>{let c=copies.get(m);if(!c){c=m.clone();c.userData={};copies.set(m,c);own.add(c)}return c};
+/* true only where two pieces really cross; roads running in the same line do not count */
+const cross=(a,b,c,d)=>{const rx=b.x-a.x,rz=b.z-a.z,sx=d.x-c.x,sz=d.z-c.z,den=rx*sz-rz*sx;if(Math.abs(den)<1e-3*Math.hypot(rx,rz)*Math.hypot(sx,sz))return false;
+ const t=((c.x-a.x)*sz-(c.z-a.z)*sx)/den,u=((c.x-a.x)*rz-(c.z-a.z)*rx)/den;return t>=-1e-6&&t<=1+1e-6&&u>=-1e-6&&u<=1+1e-6};
+const widthOf=t=>parseFloat(t.width)||(t.lanes?t.lanes*3.3:WIDTH[t.highway.replace('_link','')])||7;
+const deadBase=findDeadEnds;
+findDeadEnds=(d,P)=>deadBase(d,P).filter(e=>!high.some(s=>s.p.some(q=>Math.hypot(q.x-e.x,q.z-e.z)<12)));
+/* split roads into short pieces, then work out how high each point is */
+function cut_(e,P){const pts=[];e.geometry.forEach((g,i)=>{const b=P(g);if(i){const a=pts[pts.length-1],n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/8);for(let k=1;k<n;k++)pts.push({id:e.id+'_'+i+'_'+k,x:a.x+(b.x-a.x)*k/n,z:a.z+(b.z-a.z)*k/n})}pts.push({id:e.nodes[i],x:b.x,z:b.z})});return pts}
+function plan(d,P){
+ const ways=d.elements.filter(e=>e.geometry&&e.nodes&&e.tags&&DRIVE.test(e.tags.highway||'')&&e.tags.area!=='yes').map(e=>{
+  const pts=cut_(e,P);
+  return{e,pts,bridge:!!e.tags.bridge&&e.tags.bridge!='no',layer:parseInt(e.tags.layer)||0,tunnel:!!e.tags.tunnel&&!/^(no|culvert|building_passage)$/.test(e.tags.tunnel)}});
+ /* only bridges that really pass over another road are raised; join the pieces of one bridge */
+ const tracks=d.elements.filter(e=>e.geometry&&e.nodes&&e.tags&&RAIL.test(e.tags.railway||'')&&!e.tags.bridge&&!e.tags.tunnel).map(e=>({pts:cut_(e,P),bridge:false,layer:0}));
+ const bridges=ways.filter(w=>w.bridge),over=new Set(bridges.filter(w=>ways.concat(tracks).some(o=>o!==w&&(!o.bridge||o.layer<w.layer)&&w.pts.some((a,i)=>i&&o.pts.some((c,j)=>j&&![c.id,o.pts[j-1].id].some(k=>w.pts.some(q=>q.id==k))&&cross(w.pts[i-1],a,o.pts[j-1],c))))));
+ for(let more=true;more;){more=false;for(const w of bridges)if(!over.has(w)&&[...over].some(o=>o.layer==w.layer&&o.pts.some(p=>w.pts.some(q=>q.id==p.id)))){over.add(w);more=true}}
+ const next={},h={},queue=[];
+ for(const w of ways)w.pts.forEach((p,i)=>{if(!i)return;const q=w.pts[i-1],L=Math.hypot(p.x-q.x,p.z-q.z);(next[p.id]=next[p.id]||[]).push([q.id,L]);(next[q.id]=next[q.id]||[]).push([p.id,L])});
+ for(const w of over)for(const p of w.pts){h[p.id]=Math.max(h[p.id]||0,RISE*Math.max(1,Math.min(3,w.layer)));queue.push(p.id)}
+ while(queue.length){const id=queue.pop();for(const[n,L]of next[id]||[]){const y=h[id]-L*SLOPE;if(y>(h[n]||0)+.05){h[n]=y;queue.push(n)}}}
+ const seen=new Set();for(const w of bridges){if(over.has(w)||w.tunnel||seen.has(w))continue;const group=[w];seen.add(w);
+  for(const g of group)for(const o of bridges)if(!seen.has(o)&&!over.has(o)&&!o.tunnel&&o.pts.some(p=>g.pts.some(q=>q.id==p.id))){seen.add(o);group.push(o)}
+  let len=0;for(const g of group)g.pts.forEach((p,i)=>{if(i)len+=Math.hypot(p.x-g.pts[i-1].x,p.z-g.pts[i-1].z)});
+  const y=Math.max(1,Math.min(3.5,len*.08));for(const g of group){g.span=true;for(const p of g.pts){h[p.id]=Math.max(h[p.id]||0,y);queue.push(p.id)}}}
+ while(queue.length){const id=queue.pop();for(const[n,L]of next[id]||[]){const y=h[id]-L*SLOPE;if(y>(h[n]||0)+.05){h[n]=y;queue.push(n)}}}
+ const low={};for(const w of ways)if(w.tunnel&&!over.has(w))for(const p of w.pts){low[p.id]=-RISE;queue.push(p.id)}
+ while(queue.length){const id=queue.pop();for(const[n,L]of next[id]||[]){const y=low[id]+L*SLOPE;if(y<(low[n]||0)-.05){low[n]=y;queue.push(n)}}}
+ for(const id in low)if(!h[id])h[id]=low[id];
+ return{h,up:ways.filter(w=>w.pts.some(p=>Math.abs(h[p.id]||0)>.3))}}
+/* draw one raised road: deck, side walls, lines, arrows and pillars */
+function deck(w,h){
+ const t=w.e.tags,width=widthOf(t),one=['yes','1','true'].includes(t.oneway)||t.junction==='roundabout'||t.highway==='motorway'?1:t.oneway==='-1'?-1:0;
+ const p=w.pts.map(q=>({x:q.x,z:q.z,y:h[q.id]||0,id:q.id})),r={p,w:width,t,one,id:w.e.id,tunnel:w.tunnel};roads.push(r);
+ const S=lht?-1:1;let run=0;
+ for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(!L)continue;
+  const hd=Math.atan2(dx,dz),tilt=-Math.atan2(b.y-a.y,L),x=(a.x+b.x)/2,y=(a.y+b.y)/2,z=(a.z+b.z)/2,len=Math.hypot(L,b.y-a.y),nx=-dz/L,nz=dx/L;
+  const at=(o,up,c,wd,ht,l)=>box(c,wd,ht,l,x+nx*o,y+up,z+nz*o,hd,tilt);
+  at(0,-.12,'#4a4e55',width,.4,len+.6);
+  at(0,.09,one?'#e9ebe6':'#f2bd1d',.18,.02,one?0.01:len);
+  for(const s of[-1,1]){at(s*(width/2-.25),.09,'#e9ebe6',.12,.02,len);if(w.span){at(s*(width/2+.15),.2,'#c3beb4',.3,.4,len+.4);at(s*(width/2+.15),1.05,'#8b929c',.14,.12,len+.4);const o=s*(width/2+.15);for(let u=-len/2;u<len/2;u+=2)box('#8b929c',.12,.9,.12,x+nx*o+dx/L*u,y+.6+(b.y-a.y)/L*u,z+nz*o+dz/L*u,hd)}else if(y>1)at(s*(width/2+.15),.45,'#c3beb4',.3,.9,len+.4)}
+  if(w.tunnel||y<-.4){const top=w.tunnel?4.7:-y+.5;
+   for(const k of[-1,1]){const o=k*(width/2+.3);if(tunnels.some(q=>q.id!==r.id&&nearest_({x:x+nx*o,z:z+nz*o},[q])<-.3))continue;
+    box(w.tunnel?'#77736a':'#9c978c',.4,top,len+.5,x+nx*o,y+top/2,z+nz*o,hd,tilt,world);
+    if(w.tunnel)box(glow,.08,.14,len*.6,x+nx*k*(width/2+.06),y+3.6,z+nz*k*(width/2+.06),hd,tilt)}
+   if(w.tunnel){box('#3d3b37',width+1,.3,len+.5,x,y+4.85,z,hd,tilt);
+    for(const[q,end]of[[a,i==0],[b,i==p.length-2]])if(end)box('#b5afa2',width+1.4,-q.y-4.7+.7,.7,q.x,(q.y+4.7+.7)/2,q.z,hd)}
+   }
+  if(!w.tunnel&&Math.min(a.y,b.y)<-.05)cuts.push([a.x,a.z,b.x,b.z,width+.4]);
+  if(w.span&&y>.7&&(run+=L)>12){run=0;for(const k of[-1,1])box('#a8a49b',1,y+.3,1.6,x+nx*k*width*.3,(y-.3)/2-.15,z+nz*k*width*.3,hd)}
+  if(!w.span&&y>1.2&&(run+=L)>16){run=0;const near=nearest_({x,z},roads.filter(o=>!o.p[0].y&&o!==r));if(near>width/2+1)box('#a8a49b',1.2,y-.3,1.2,x,(y-.3)/2,z,hd)}
+  if(i%3==1){const dir=one||1;for(const s of one?[0]:[-1,1]){const o=s*S*width/4,f=one?dir:s,m=box('#eef0ea',.2,.02,2,x+nx*o,y+.1,z+nz*o,hd,tilt);
+    for(const k of[-1,1]){const tip=box('#eef0ea',.2,.02,.9,0,0,0,hd+k*.6,0,world);tip.position.set(x+nx*o+dx/L*f*.75+nz*0+nx*k*f*.25,y+.1+(b.y-a.y)/L*f*.75,z+nz*o+dz/L*f*.75+nz*k*f*.25)}}}
+  for(const[m,n]of[[a,b],[b,a]]){nodes[m.id]=nodes[m.id]||{id:m.id,x:m.x,z:m.z,to:[]}}
+  if(!/^(no|private)$/.test(t.access||'')){if(one>=0)nodes[a.id].to.push([b.id,L,t.name]);if(one<=0)nodes[b.id].to.push([a.id,L,t.name])}
+ }}
+const nearest_=(q,list)=>{let d=1e9;for(const r of list)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.z-a.z)*dz)/(dx*dx+dz*dz||1)));d=Math.min(d,Math.hypot(q.x-a.x-dx*t,q.z-a.z-dz*t)-r.w/2)}return d};
+/* the road height under a point, choosing the level closest to where you already are */
+function ground(x,z,from){let best=null;for(const r of roads)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));
+ if(Math.hypot(x-a.x-dx*t,z-a.z-dz*t)>r.w/2)continue;const y=(a.y||0)+((b.y||0)-(a.y||0))*t;if(Math.abs(y-from)<1.6&&(best===null||Math.abs(y-from)<Math.abs(best-from)))best=y}
+ return best}
+/* road works: only where the map says a road is being built */
+function works(d,P){for(const e of d.elements){const t=e.tags||{};if(!e.geometry||t.highway!='construction')continue;const p=e.geometry.map(P),w=WIDTH[t.construction]||7;let cones=0;
+ p.forEach((a,i)=>{const b=p[i+1];if(!b)return;const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(!L)return;const h=Math.atan2(dx,dz),nx=-dz/L,nz=dx/L;
+  box('#8a6f4d',w,.04,L+1,(a.x+b.x)/2,.06,(a.z+b.z)/2,h);
+  for(let s=0;s<L&&cones<120;s+=4)for(const side of[-1,1]){const x=a.x+dx*s/L+nx*side*w/2,z=a.z+dz*s/L+nz*side*w/2;if(nearest_({x,z},roads)<0)continue;cones++;
+   const c=new THREE.Mesh(new THREE.ConeGeometry(.28,.8,10),M('#ff6a13'));c.position.set(x,.45,z);world.add(c);box('#f4f4f4',.3,.1,.3,x,.45,z)}
+  if(!i||i==p.length-2){const q=i?b:a;box('#ff6a13',w,.5,.2,q.x,.9,q.z,h);for(let o=-w/2+.6;o<w/2;o+=1.4)box('#f4f4f4',.5,.52,.22,q.x+nx*o,.9,q.z+nz*o,h)}
+ })}}
+/* railway bridges: raised track, girders and piers, with a long earth ramp up to them */
+const RAIL=/^(rail|light_rail|subway|tram|narrow_gauge)$/;
+function railPlan(d,P,streets){
+ const ways=d.elements.filter(e=>e.geometry&&e.nodes&&e.tags&&RAIL.test(e.tags.railway||'')&&!(e.tags.tunnel&&e.tags.tunnel!='no')).map(e=>({e,pts:cut_(e,P),bridge:!!e.tags.bridge&&e.tags.bridge!='no'}));
+ const next={},h={},queue=[],seen=new Set(),bridges=ways.filter(w=>w.bridge);
+ for(const w of ways)w.pts.forEach((p,i)=>{if(!i)return;const q=w.pts[i-1],L=Math.hypot(p.x-q.x,p.z-q.z);(next[p.id]=next[p.id]||[]).push([q.id,L]);(next[q.id]=next[q.id]||[]).push([p.id,L])});
+ for(const w of bridges){if(seen.has(w))continue;const group=[w];seen.add(w);for(const g of group)for(const o of bridges)if(!seen.has(o)&&o.pts.some(p=>g.pts.some(q=>q.id==p.id))){seen.add(o);group.push(o)}
+  const overRoad=group.some(g=>streets.some(o=>g.pts.some((a,i)=>i&&o.pts.some((c,j)=>j&&cross(g.pts[i-1],a,o.pts[j-1],c)))));
+  for(const g of group)for(const p of g.pts){h[p.id]=Math.max(h[p.id]||0,overRoad?RISE:1.8);queue.push(p.id)}}
+ while(queue.length){const id=queue.pop();for(const[n,L]of next[id]||[]){const y=h[id]-L*.05;if(y>(h[n]||0)+.05){h[n]=y;queue.push(n)}}}
+ return{h,up:ways.filter(w=>w.pts.some(p=>h[p.id]>.3))}}
+function railDeck(w,h){const p=w.pts.map(q=>({x:q.x,z:q.z,y:h[q.id]||0}));rails.push(p);let run=8;
+ for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(!L)continue;
+  const hd=Math.atan2(dx,dz),tilt=-Math.atan2(b.y-a.y,L),x=(a.x+b.x)/2,y=(a.y+b.y)/2,z=(a.z+b.z)/2,len=Math.hypot(L,b.y-a.y),nx=-dz/L,nz=dx/L;
+  const at=(o,up,c,wd,ht,l)=>box(c,wd,ht,l,x+nx*o,y+up,z+nz*o,hd,tilt);
+  at(0,-.2,'#7d756c',3.8,.4,len+.3);
+  for(let u=-len/2;u<len/2;u+=.9)box('#4a3426',2.5,.08,.26,x+dx/L*u,y+.04+(b.y-a.y)/L*u,z+dz/L*u,hd,tilt);
+  for(const s of[-.72,.72])at(s,.14,'#c4c9d0',.09,.13,len+.1);
+  if(w.bridge){for(const s of[-1,1])at(s*2.05,0,'#7a3b2a',.3,1.1,len+.2);
+   if(y>1.2&&(run+=L)>12&&nearest_({x,z},roads.filter(r=>!r.p[0].y))>1.2){run=0;box('#8f8a80',3,y-.4,1.1,x,(y-.4)/2,z,hd)}}
+  else if(y>.4&&nearest_({x,z},roads.filter(r=>!r.p[0].y))>1)box('#6f7f4e',4.6,y-.3,len+.2,x,(y-.3)/2,z,hd)}}
+const base=build;
+build=d=>{
+ const kx=111320*Math.cos(d.center[0]*Math.PI/180),P=g=>({x:-(g.lon-d.center[1])*kx,z:(g.lat-d.center[0])*110540});
+ const{h,up}=plan(d,P);H=h;
+ const tr=railPlan(d,P,d.elements.filter(e=>e.geometry&&e.nodes&&e.tags&&DRIVE.test(e.tags.highway||'')&&!e.tags.bridge&&!e.tags.tunnel).map(e=>({pts:cut_(e,P)})));
+ const skip=new Set(up.concat(tr.up).map(w=>w.e));high=up.map(w=>({p:w.pts.filter(p=>h[p.id])}));
+ const all=d.elements;d.elements=all.filter(e=>!skip.has(e));
+ try{base(d)}finally{d.elements=all}
+ cuts=[];tunnels=up.filter(w=>w.tunnel).map(w=>({id:w.e.id,p:w.pts,w:widthOf(w.e.tags)}));
+ paving=true;up.forEach(w=>deck(w,h));tr.up.forEach(w=>railDeck(w,tr.h));paving=false;paintMask();openGround();works(d,P);
+ traffic.forEach(c=>scene.remove(c.m));traffic=[]};
+/* stay on the bridge, and do not bump into things on the ground underneath */
+const hitsBase=hits;
+hits=(x,z,hd)=>{let n=Math.abs(carY)>2?0:hitsBase(x,z,hd);for(const c of traffic)if(Math.abs(c.y-carY)<2){const dx=c.m.position.x-x,dz=c.m.position.z-z,along=dx*Math.sin(hd)+dz*Math.cos(hd),side=dx*Math.cos(hd)-dz*Math.sin(hd);if(Math.abs(along)<spec.len/2+2&&Math.abs(side)<spec.wid/2+.9)n++}return n};
+const driveBase=drive;
+drive=(c,h0,dt)=>{const x=c.x,z=c.z;driveBase(c,h0,dt);let y=ground(c.x,c.z,carY);
+ if(y===null&&Math.abs(carY)>1){c.x=x;c.z=z;c.v*=.5;y=ground(x,z,carY)}carY=y||0};
+/* other drivers: they follow the streets on the city's side and queue behind each other */
+const COL=['#b8bcc2','#20242a','#f4f4f4','#a32a2a','#2a4f8f','#3d6b4f','#d99a1e'];
+function model_(){const g=new THREE.Group(),c=COL[Math.random()*COL.length|0];box(c,1.8,.6,4,0,.65,0,0,0,g);box('#2c3a48',1.65,.55,2,0,1.2,-.2,0,0,g);box(c,1.7,.08,1.9,0,1.5,-.2,0,0,g);
+ for(const x of[-.85,.85])for(const z of[-1.35,1.35])box('#111111',.25,.6,.6,x,.3,z,0,0,g);for(const x of[-.6,.6]){box('#fff6c9',.35,.15,.05,x,.7,2.01,0,0,g);box('#c4202a',.35,.15,.05,x,.7,-2.01,0,0,g)}return g}
+const yOf=id=>H[id]||0;
+function spawn(){const ids=Object.keys(nodes);for(let k=0;k<40;k++){const a=nodes[ids[Math.random()*ids.length|0]];if(!a||!a.to.length)continue;const e=a.to[Math.random()*a.to.length|0];
+ const d=Math.hypot(a.x-car_.x,a.z-car_.z);if(d<35||d>200||traffic.some(c=>Math.hypot(c.m.position.x-a.x,c.m.position.z-a.z)<14))continue;
+ const c={a,b:nodes[e[0]],s:0,v:0,top:7+Math.random()*5,y:0,wait:0,m:model_()};scene.add(c.m);traffic.push(c);place(c);return}}
+function place(c){const{a,b}=c,dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz)||1,t=c.s/L;
+ let r=null;for(const o of roads)if(o.p.some((p,i)=>i&&Math.abs((o.p[i-1].x+p.x-a.x-b.x))<1&&Math.abs((o.p[i-1].z+p.z-a.z-b.z))<1)){r=o;break}
+ const o=(lht?-1:1)*(r?(r.one?(r.w>=6?r.w/4:0):r.w/4):1.8);c.y=yOf(a.id)+(yOf(b.id)-yOf(a.id))*t;
+ c.m.position.set(a.x+dx*t-dz/L*o,c.y,a.z+dz*t+dx/L*o);c.m.rotation.order='YXZ';c.m.rotation.set(-Math.atan2(yOf(b.id)-yOf(a.id),L),Math.atan2(dx,dz),0);return L}
+let last=performance.now();
+function move(now){requestAnimationFrame(move);const dt=Math.min(.05,(now-last)/1000);last=now;
+ const on=world&&playing()&&$('scenery')?.value!='0';
+ if(!on){traffic.forEach(c=>c.m.visible=false);return}
+ if(traffic.length<14&&Math.random()<.1)spawn();
+ for(let i=traffic.length-1;i>=0;i--){const c=traffic[i],p=c.m.position,fx=Math.sin(c.m.rotation.y),fz=Math.cos(c.m.rotation.y);c.m.visible=true;
+  const ahead=(x,z,y)=>{const dx=x-p.x,dz=z-p.z,f=dx*fx+dz*fz;return Math.abs(y-c.y)<2&&f>0&&f<6+c.v&&Math.abs(dx*fz-dz*fx)<1.9};
+  const blocked=ahead(car_.x,car_.z,carY)||traffic.some(o=>o!==c&&ahead(o.m.position.x,o.m.position.z,o.y));
+  c.v=blocked?Math.max(0,c.v-14*dt):Math.min(c.top,c.v+3*dt);c.wait=c.v<.2?c.wait+dt:0;c.s+=c.v*dt;
+  let L=place(c);
+  if(c.s>=L){const opts=c.b.to.filter(e=>e[0]!=c.a.id),e=(opts.length?opts:c.b.to)[Math.random()*(opts.length||c.b.to.length)|0];
+   if(!e){c.wait=99}else{c.s-=L;c.a=c.b;c.b=nodes[e[0]]}}
+  const far=Math.hypot(p.x-car_.x,p.z-car_.z);if(far>240||c.wait>8&&far>25||c.wait>90){scene.remove(c.m);traffic.splice(i,1)}}}
+requestAnimationFrame(move);
+}
+</script>
+<script>
+/* roundabouts, where OpenStreetMap marks them: one-way ring, central island, yield lines and signs */
+{
+let islands=[];
+const inPoly=(x,z,p)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].z>z)!=(p[j].z>z)&&x<(p[j].x-p[i].x)*(z-p[i].z)/(p[j].z-p[i].z)+p[i].x)r=!r;return r};
+const toLine=(q,p)=>{let best={d:1e9};for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.z-a.z)*dz)/(dx*dx+dz*dz||1))),D=Math.hypot(q.x-a.x-dx*t,q.z-a.z-dz*t);if(D<best.d)best={d:D,dx,dz}}return best};
+const M=c=>new THREE.MeshLambertMaterial({color:c,side:2});
+const base=build;
+build=d=>{
+ const kx=111320*Math.cos(d.center[0]*Math.PI/180),P=g=>({x:-(g.lon-d.center[1])*kx,z:(g.lat-d.center[0])*110540});
+ const rings=d.elements.filter(e=>e.type=='ring').map(e=>({p:e.geometry.map(P)}));
+ /* mark the road pieces that lie on a roundabout, pointing the way traffic goes round */
+ for(const e of d.elements){if(e.type!='way'||!e.geometry||!e.tags||!DRIVE.test(e.tags.highway||''))continue;const p=e.geometry.map(P);
+  for(const r of rings){if(!p.every(q=>toLine(q,r.p).d<2.5))continue;let dot=0;for(let i=1;i<p.length;i++){const s=toLine({x:(p[i].x+p[i-1].x)/2,z:(p[i].z+p[i-1].z)/2},r.p);dot+=(p[i].x-p[i-1].x)*s.dx+(p[i].z-p[i-1].z)*s.dz}
+   if(dot<0){e.geometry=e.geometry.slice().reverse();e.nodes=e.nodes.slice().reverse()}e.tags.oneway='yes';e.tags.junction='roundabout';break}}
+ base(d);
+ islands=[];
+ /* join the pieces that make up one roundabout */
+ const left=roads.filter(r=>r.t.junction=='roundabout'&&!r.p.some(q=>q.y)),near=(a,b)=>a.p.some(q=>b.p.some(s=>Math.hypot(q.x-s.x,q.z-s.z)<2));
+ while(left.length){const group=[left.pop()];for(const g of group)for(let i=left.length;i--;)if(near(g,left[i]))group.push(...left.splice(i,1));
+  let X=0,Z=0,T=0;for(const r of group)for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],L=Math.hypot(b.x-a.x,b.z-a.z);X+=(a.x+b.x)/2*L;Z+=(a.z+b.z)/2*L;T+=L}
+  if(!T)continue;const c={x:X/T,z:Z/T},pts=group.flatMap(r=>r.p),w=Math.max(...group.map(r=>r.w)),R_=pts.reduce((s,q)=>s+Math.hypot(q.x-c.x,q.z-c.z),0)/pts.length;
+  /* only a whole circle gets an island */
+  const angles=[];for(const r of group)for(let i=1;i<r.p.length;i++)for(let k=0;k<=8;k++)angles.push({a:Math.atan2(r.p[i-1].x+(r.p[i].x-r.p[i-1].x)*k/8-c.x,r.p[i-1].z+(r.p[i].z-r.p[i-1].z)*k/8-c.z),r:Math.hypot(r.p[i-1].x+(r.p[i].x-r.p[i-1].x)*k/8-c.x,r.p[i-1].z+(r.p[i].z-r.p[i-1].z)*k/8-c.z)});
+  angles.sort((a,b)=>a.a-b.a);if(angles.some((q,i)=>(i?q.a-angles[i-1].a:q.a+2*Math.PI-angles[angles.length-1].a)>.8))continue;
+  const poly=[];for(let k=0;k<48;k++){const u=-Math.PI+(k+.5)*Math.PI/24,m=angles.filter(q=>Math.abs(q.a-u)<.09),rr=(m.length?m.reduce((s,q)=>s+q.r,0)/m.length:R_)-w/2-.2;poly.push({x:c.x+Math.sin(u)*Math.max(.5,rr),z:c.z+Math.cos(u)*Math.max(.5,rr)})}
+  island(c,poly,R_-w/2);entries(group,c)}
+};
+function flat(poly,colour,y){const g=new THREE.ShapeGeometry(new THREE.Shape(poly.map(q=>new THREE.Vector2(q.x,-q.z))));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,M(colour));m.position.y=y;world.add(m)}
+function island(c,poly,r){const shrink=k=>poly.map(q=>({x:c.x+(q.x-c.x)*k,z:c.z+(q.z-c.z)*k}));
+ if(r<2.5){flat(poly,'#eef0ea',.16);return}
+ flat(poly,'#d8d4ca',.17);const inner=shrink(Math.max(.5,(r-.8)/r));flat(inner,'#5f8f45',.19);
+ poly.forEach((q,i)=>{const b=poly[(i+1)%poly.length],m=new THREE.Mesh(new THREE.BoxGeometry(.3,.26,Math.hypot(b.x-q.x,b.z-q.z)),M('#c9c5bb'));m.position.set((q.x+b.x)/2,.13,(q.z+b.z)/2);m.rotation.y=Math.atan2(b.x-q.x,b.z-q.z);world.add(m)});
+ for(let i=0;i<Math.min(14,r);i++){const a=i*2.4,k=Math.sqrt((i+.5)/14)*(r-1.8),s=new THREE.Mesh(new THREE.SphereGeometry(.45+i%3*.2,8,6),M(i%2?'#3f6e34':'#4f8040'));if(k<0)break;s.position.set(c.x+Math.sin(a)*k,.55,c.z+Math.cos(a)*k);world.add(s)}
+ islands.push(poly);
+ /* clear away anything that was standing in the middle */
+ const Mx=new THREE.Matrix4(),v=new THREE.Vector3(),none=new THREE.Matrix4().makeScale(0,0,0);
+ for(const o of world.children)if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,Mx);v.setFromMatrixPosition(Mx);if(v.y>.2&&inPoly(v.x,v.z,poly))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}}
+function entries(group,c){const S=lht?-1:1,ring=group.flatMap(r=>r.p),done=[];
+ for(const r of roads){if(r.t.junction=='roundabout')continue;
+  for(const[i,step]of[[0,1],[r.p.length-1,-1]]){const end=r.p[i];if(!ring.some((q,k)=>Math.hypot(q.x-end.x,q.z-end.z)<2)&&!group.some(g=>toLine(end,g.p).d<2))continue;
+   /* step 1: the road starts at the ring, so traffic enters against its drawing order */
+   if(r.one&&r.one!=-step)continue;
+   let back=Math.max(...group.map(g=>g.w))/2+1.2,j=i,at=null,dir=null;
+   while(r.p[j+step]){const a=r.p[j],b=r.p[j+step],L=Math.hypot(b.x-a.x,b.z-a.z);if(L&&back<=L){at={x:a.x+(b.x-a.x)*back/L,z:a.z+(b.z-a.z)*back/L};dir={x:(a.x-b.x)/L,z:(a.z-b.z)/L};break}back-=L;j+=step}
+   if(!at||done.some(q=>Math.hypot(q.x-at.x,q.z-at.z)<3))continue;done.push(at);
+   const rx=-dir.z*S,rz=dir.x*S,h=Math.atan2(dir.x,dir.z),wide=r.one?r.w:r.w/2,mid=r.one?0:r.w/4;
+   const paint=(o,along,geo)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#f4f4f0',side:2}));m.position.set(at.x+rx*o+dir.x*along,.14,at.z+rz*o+dir.z*along);m.rotation.y=h;world.add(m);return m};
+   for(let o=mid-wide/2+.45;o<mid+wide/2-.2;o+=lht?1.1:.8){
+    if(lht){for(const k of[0,-.45])paint(o,k,new THREE.BoxGeometry(.7,.02,.2))}
+    else{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-.28,0,.3,.28,0,.3,0,0,-.4],3));paint(o,0,g)}}
+   /* give way sign beside the road, facing the driver */
+   const sx=at.x+rx*(r.w/2+1),sz=at.z+rz*(r.w/2+1),post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.4,8),M('#8b929c'));post.position.set(sx,1.2,sz);world.add(post);
+   for(const[size,colour,k]of[[.75,'#c4202a',0],[.45,'#ffffff',-.02]]){const g=new THREE.CircleGeometry(size,3);g.rotateZ(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:colour,side:2}));m.position.set(sx-dir.x*(.08-k),2.55,sz-dir.z*(.08-k));m.rotation.y=h+Math.PI;world.add(m)}}}}
+/* the island is solid */
+const hitsBase=hits;
+hits=(x,z,h)=>{let n=hitsBase(x,z,h);if(Math.abs(carY)<1){const fx=Math.sin(h),fz=Math.cos(h),l=spec.len/2,w=spec.wid/2;for(const a of[-l,0,l])for(const b of[-w,w])if(islands.some(p=>inPoly(x+fx*a+fz*b,z+fz*a-fx*b,p)))n++}return n};
+}
+</script>
+<script>
+/* medians between the two directions of divided roads, and guardrails on fast edges and sharp bends */
+{
+const base=build;
+build=d=>{base(d);
+ const kx=111320*Math.cos(d.center[0]*Math.PI/180),P=g=>({x:-(g.lon-d.center[1])*kx,z:(g.lat-d.center[0])*110540});
+ const solid=world.userData.solids||(world.userData.solids=[]),boxes={},S=lht?-1:1;
+ const box=(c,x,y,z,h,w,ht,l)=>(boxes[c]||(boxes[c]=[])).push([x,y,z,h,w,ht,l]);
+ /* road pieces filed in 40 m squares, so looking around a point is quick */
+ const grid=new Map(),CELL=40,key=(i,j)=>i+','+j;
+ for(const r of roads)for(let k=0;k<r.p.length-1;k++){const a=r.p[k],b=r.p[k+1],seg={r,a,b};
+  for(let i=Math.floor(Math.min(a.x,b.x)/CELL);i<=Math.floor(Math.max(a.x,b.x)/CELL);i++)for(let j=Math.floor(Math.min(a.z,b.z)/CELL);j<=Math.floor(Math.max(a.z,b.z)/CELL);j++){const q=key(i,j);(grid.get(q)||grid.set(q,[]).get(q)).push(seg)}}
+ const around=(x,z)=>{const out=new Set(),I=Math.floor(x/CELL),J=Math.floor(z/CELL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const s of grid.get(key(I+i,J+j))||[])out.add(s);return out};
+ const to=(x,z,{a,b})=>{const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1))),qx=a.x+dx*t,qz=a.z+dz*t,L=Math.hypot(dx,dz)||1;return{d:Math.hypot(x-qx,z-qz),x:qx,z:qz,ux:dx/L,uz:dz/L}};
+ const flatSeg=s=>!s.a.y&&!s.b.y;
+ const clear=(x,z,skip=[])=>{for(const s of around(x,z))if(flatSeg(s)&&!skip.includes(s.r)&&to(x,z,s).d<s.r.w/2+.35)return false;return!blds.some(b=>inside(x,z,b.p))};
+ const inside=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].z>z)!=(p[j].z>z)&&x<(p[j].x-p[i].x)*(z-p[i].z)/(p[j].z-p[i].z)+p[i].x)c=!c;return c};
+ const done=new Set(),once=(x,z)=>{const q=Math.round(x/1.4)+':'+Math.round(z/1.4);if(done.has(q))return false;done.add(q);return true};
+ const stop=(x,z,ux,uz)=>{for(const u of[-.5,.5])solid.push([x+ux*u,z+uz*u,.3])};
+ const rail=(x,z,h,ux,uz,len)=>{if(!once(x,z))return;box('#8b929c',x,.35,z,h,.12,.7,.12);box('#c3c9d1',x,.66,z,h,.09,.3,len);stop(x,z,ux,uz)};
+ const jersey=(x,z,h,ux,uz,len)=>{if(!once(x,z))return;box('#b8b4aa',x,.2,z,h,.6,.4,len);box('#c6c2b8',x,.6,z,h,.28,.45,len);stop(x,z,ux,uz)};
+ /* walk a line in 2 m steps */
+ const walk=(p,fn)=>{for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(a.y||b.y)continue;const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(!L)continue;const n=Math.ceil(L/2),ux=dx/L,uz=dz/L;for(let k=0;k<n;k++){const s=(k+.5)*L/n;fn(a.x+ux*s,a.z+uz*s,ux,uz,Math.atan2(ux,uz),L/n+.06,i,s)}}};
+ /* barriers the map records */
+ for(const e of d.elements)if(e.geometry&&e.tags&&/^(guard_rail|jersey_barrier)$/.test(e.tags.barrier||''))walk(e.geometry.map(P),(x,z,ux,uz,h,len)=>(e.tags.barrier=='jersey_barrier'?jersey:rail)(x,z,h,ux,uz,len));
+ const kind=r=>String(r.t.highway||'');
+ for(const r of roads){const c=kind(r);if(r.t.junction=='roundabout'||!/^(motorway|trunk|primary|secondary|tertiary|unclassified)/.test(c))continue;
+  const fast=/^(motorway|trunk)/.test(c);
+  /* divided road: two one-way halves running opposite ways. The median goes between them, on the inner side */
+  if(r.one&&!/_link/.test(c))walk(r.p,(x,z,ux,uz,h,len)=>{const vx=ux*r.one,vz=uz*r.one;let best;
+   for(const s of around(x,z)){const o=s.r;if(o===r||!o.one||!flatSeg(s)||/_link/.test(kind(o))||o.t.junction=='roundabout')continue;const q=to(x,z,s);
+    if((q.ux*vx+q.uz*vz)*o.one>-.9||q.d<3||q.d>(r.w+o.w)/2+16||(q.x-x)*(-vz)*S+(q.z-z)*vx*S>0)continue;
+    if(r.t.name&&o.t.name&&r.t.name!=o.t.name)continue;if(!best||q.d<best.d)best={...q,o}}
+   if(!best)return;const gap=best.d-(r.w+best.o.w)/2,t=(r.w/2+gap/2)/best.d,mx=x+(best.x-x)*t,mz=z+(best.z-z)*t;if(gap<-1.5||!clear(mx,mz,[r,best.o]))return;
+   if(fast)jersey(mx,mz,h,ux,uz,len);
+   else if(once(mx,mz)){const wide=Math.max(.6,Math.min(8,gap-.4));box('#c9c5bb',mx,.14,mz,h,wide,.26,len);if(wide>1.4)box('#5f8f45',mx,.29,mz,h,wide-.6,.06,len);stop(mx,mz,ux,uz)}});
+  /* outer edge of fast roads */
+  if(fast)for(const side of r.one?[1]:[-1,1])walk(r.p,(x,z,ux,uz,h,len)=>{const v=r.one||1,o=side*S*(r.w/2+.8),px=x-uz*v*o,pz=z+ux*v*o;if(clear(px,pz))rail(px,pz,h,ux,uz,len)});
+  /* sharp bends: a rail round the outside */
+  else{const p=r.p;walk(p,(x,z,ux,uz,h,len,i,s)=>{
+    const along=dist=>{let k=i,left=s+dist;const L=j=>Math.hypot(p[j+1].x-p[j].x,p[j+1].z-p[j].z);while(left<0&&k>0){k--;left+=L(k)}while(left>L(k)&&k<p.length-2){left-=L(k);k++}const a=p[k],b=p[k+1],l=L(k)||1;return Math.atan2((b.x-a.x)/l,(b.z-a.z)/l)};
+    let turn=along(14)-along(-14);turn=Math.atan2(Math.sin(turn),Math.cos(turn));if(Math.abs(turn)<.6)return;
+    const o=Math.sign(turn)*(r.w/2+.8),px=x-uz*o,pz=z+ux*o;if(clear(px,pz))rail(px,pz,h,ux,uz,len)})}
+ }
+ const cube=new THREE.BoxGeometry(1,1,1),O=new THREE.Object3D();
+ for(const[c,list]of Object.entries(boxes)){const m=new THREE.InstancedMesh(cube,new THREE.MeshLambertMaterial({color:c}),list.length);list.forEach(([x,y,z,h,w,ht,l],i)=>{O.position.set(x,y,z);O.rotation.set(0,h,0);O.scale.set(w,ht,l);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;world.add(m)}
+ /* clear trees and poles out of the barriers */
+ const Mx=new THREE.Matrix4(),v=new THREE.Vector3(),none=new THREE.Matrix4().makeScale(0,0,0),ours=new Set(world.children.slice(-Object.keys(boxes).length||world.children.length));
+ for(const o of world.children)if(o.isInstancedMesh&&!ours.has(o)){for(let i=0;i<o.count;i++){o.getMatrixAt(i,Mx);v.setFromMatrixPosition(Mx);if(v.y>.9&&done.has(Math.round(v.x/1.4)+':'+Math.round(v.z/1.4)))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}
+};
+}
+</script>
+<script>
+/* road signs and roadside places: speed limits, give way, one-way, no entry, parking, fuel, bus stops, bike lanes, tolls */
+{
+const base=build,cache=new Map();
+const canvas=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)};
+const face=(key,w,h,draw)=>cache.get(key)||cache.set(key,new THREE.MeshBasicMaterial({map:canvas(w,h,draw),transparent:true,alphaTest:.3})).get(key);
+const disc=(g,c,r)=>{g.fillStyle=c;g.beginPath();g.arc(64,64,r,0,7);g.fill()};
+const words=(g,t,x,y,size,c,max)=>{g.fillStyle=c;g.font=`700 ${size}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y,max)};
+const lam=c=>cache.get(c)||cache.set(c,new THREE.MeshLambertMaterial({color:c,side:2})).get(c);
+build=d=>{
+ const kx=111320*Math.cos(d.center[0]*Math.PI/180),P=g=>({x:-(g.lon-d.center[1])*kx,z:(g.lat-d.center[0])*110540});
+ const extras=d.elements.filter(e=>e.type=='extra').map(e=>({t:e.x||{},p:e.geometry?e.geometry.map(P):[P(e)]}));
+ const near=(q,p)=>{let best={d:1e9};for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.z-a.z)*dz)/(dx*dx+dz*dz||1))),D=Math.hypot(q.x-a.x-dx*t,q.z-a.z-dz*t),L=Math.hypot(dx,dz)||1;if(D<best.d)best={d:D,ux:dx/L,uz:dz/L,i,x:a.x+dx*t,z:a.z+dz*t}}return best};
+ /* copy speed limits and bike lanes on to the road pieces they belong to */
+ const tagged=extras.filter(e=>e.t.highway&&e.p.length>1&&(e.t.maxspeed||Object.keys(e.t).some(k=>k.startsWith('cycleway'))));
+ for(const e of d.elements){if(e.type!='way'||!e.geometry||!e.tags||!DRIVE.test(e.tags.highway||''))continue;const p=e.geometry.map(P);
+  for(const w of tagged){if(!p.every(q=>near(q,w.p).d<3))continue;const n=near(p[0],w.p),way=(p[p.length-1].x-p[0].x)*n.ux+(p[p.length-1].z-p[0].z)*n.uz<0?-1:1;
+   if(w.t.maxspeed)e.tags.maxspeed=w.t.maxspeed;
+   const has=v=>/^(lane|track|opposite_lane|opposite_track)$/.test(v||''),t=w.t,both=has(t['cycleway:both']),any=has(t.cycleway),oneway=t.oneway=='yes';
+   let left=both||has(t['cycleway:left'])||any&&(!oneway||lht),right=both||has(t['cycleway:right'])||any&&(!oneway||!lht);if(way<0)[left,right]=[right,left];
+   if(left||right)e.tags.bike=(left?'l':'')+(right?'r':'');break}}
+ base(d);
+ const codes=d.elements.filter(e=>e.type=='area').map(e=>e.tags['ISO3166-1']),US=codes.includes('US'),CA=codes.includes('CA'),S=lht?-1:1;
+ const solid=world.userData.solids||(world.userData.solids=[]),before=world.children.length;
+ const mesh=(geo,m,x,y,z,h=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=h;world.add(o);return o};
+ const box=(c,w,ht,l,x,y,z,h)=>mesh(new THREE.BoxGeometry(w,ht,l),lam(c),x,y,z,h);
+ const streets=roads.filter(r=>!r.p.some(q=>q.y));
+ const clear=(x,z,m=.4)=>!streets.some(r=>near({x,z},r.p).d<r.w/2+m);
+ const pumps=[],placed=[],free=(x,z,r)=>{if(placed.some(q=>Math.hypot(q[0]-x,q[1]-z)<r))return false;placed.push([x,z]);return true};
+ /* a sign on a post, read by a driver heading h */
+ const sign=(x,z,h,mat,w,ht,up=2.6)=>{box('#8b929c',.1,up,.1,x,up/2,z,h);mesh(new THREE.PlaneGeometry(w,ht),mat,x-Math.sin(h)*.08,up+ht/2-.2,z-Math.cos(h)*.08,h+Math.PI);mesh(new THREE.PlaneGeometry(w*.9,ht*.9),lam('#777f88'),x-Math.sin(h)*.06,up+ht/2-.2,z-Math.cos(h)*.06,h);solid.push([x,z,.15])};
+ /* the spot beside a road, on the driver's side, s metres along from its start in the direction of travel */
+ const beside=(r,s,dir,off=.9)=>{const p=dir>0?r.p:r.p.slice().reverse();for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],L=Math.hypot(b.x-a.x,b.z-a.z);if(s<=L&&L){const ux=(b.x-a.x)/L,uz=(b.z-a.z)/L,o=S*(r.w/2+off);return{x:a.x+ux*s-uz*o,z:a.z+uz*s+ux*o,h:Math.atan2(ux,uz)}}s-=L}};
+ const length=r=>r.p.reduce((s,q,i)=>i?s+Math.hypot(q.x-r.p[i-1].x,q.z-r.p[i-1].z):0,0);
+ /* speed limits */
+ const limits=[];for(const r of streets){const m=String(r.t.maxspeed||'').match(/^\d+/);if(!m||r.t.junction=='roundabout'||length(r)<14)continue;const v=m[0];
+  for(const dir of r.one?[r.one]:[1,-1]){const q=beside(r,8,dir);if(!q||!clear(q.x,q.z)||limits.some(l=>l.v==v&&Math.cos(l.h-q.h)>0&&Math.hypot(l.x-q.x,l.z-q.z)<180))continue;limits.push({...q,v});
+   if(US||CA)sign(q.x,q.z,q.h,face('lim'+v+US,128,160,g=>{g.fillStyle='#fff';g.fillRect(0,0,128,160);g.strokeStyle='#111';g.lineWidth=6;g.strokeRect(5,5,118,150);if(US){words(g,'SPEED',64,28,26,'#111');words(g,'LIMIT',64,56,26,'#111')}else words(g,'MAXIMUM',64,34,24,'#111',108);words(g,v,64,112,66,'#111',104)}),.8,1);
+   else sign(q.x,q.z,q.h,face('lim'+v,128,128,g=>{disc(g,'#d0202a',63);disc(g,'#fff',49);words(g,v,64,68,54,'#111',80)}),.9,.9)}}
+ /* one-way streets: an arrow where you turn in, no entry where the traffic comes out */
+ const oneArrow=US||CA?face('oneway',192,72,g=>{g.fillStyle='#111';g.fillRect(0,0,192,72);g.fillStyle='#fff';g.beginPath();g.moveTo(8,36);g.lineTo(46,8);g.lineTo(46,22);g.lineTo(184,22);g.lineTo(184,50);g.lineTo(46,50);g.lineTo(46,64);g.fill();words(g,'ONE WAY',110,37,22,'#111')}):face('onewayUp',128,128,g=>{disc(g,'#1550a8',63);g.fillStyle='#fff';g.beginPath();g.moveTo(64,14);g.lineTo(100,58);g.lineTo(76,58);g.lineTo(76,112);g.lineTo(52,112);g.lineTo(52,58);g.lineTo(28,58);g.fill()});
+ const noEntry=face('noentry',128,128,g=>{disc(g,'#fff',64);disc(g,'#d0202a',58);g.fillStyle='#fff';g.fillRect(24,52,80,24)});
+ const ends=q=>streets.filter(o=>near(q,o.p).d<2);
+ for(const r of streets){if(!r.one||r.t.junction=='roundabout'||/motorway|_link|service|track/.test(r.t.highway||'')||length(r)<16)continue;
+  const p=r.one>0?r.p:r.p.slice().reverse(),first=p[0],last=p[p.length-1];
+  const cross=q=>ends(q).some(o=>o!==r&&!(o.t.name&&o.t.name==r.t.name));
+  if(cross(first)){const q=beside(r,7,r.one);if(q&&clear(q.x,q.z)&&free(q.x,q.z,5))sign(q.x,q.z,q.h,oneArrow,US||CA?1.4:.9,US||CA?.52:.9)}
+  if(cross(last))for(const side of[1,-1]){const n=p.length-1,a=p[n-1],dx=last.x-a.x,dz=last.z-a.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,back=Math.min(8,L),o=side*(r.w/2+.8),x=last.x-ux*back-uz*o,z=last.z-uz*back+ux*o;
+   if(clear(x,z)&&free(x,z,2))sign(x,z,Math.atan2(-ux,-uz),noEntry,.85,.85,2.2)}}
+ /* give way, where the map marks it (roundabouts already have theirs) */
+ const yieldFace=face('yield',128,128,g=>{const tri=(c,k)=>{g.fillStyle=c;g.beginPath();g.moveTo(64-62*k,64-50*k);g.lineTo(64+62*k,64-50*k);g.lineTo(64,64+60*k);g.fill()};tri('#d0202a',1);tri('#fff',.58)});
+ const corners=Object.values(nodes).filter(n=>ends(n).length>1);
+ const road=q=>{let best={d:1e9};for(const r of streets){const n=near(q,r.p);if(n.d<best.d)best={...n,r}}return best};
+ for(const e of extras){const t=e.t,q=e.p[0];if(e.p.length>1&&!t.amenity)continue;
+  if(t.highway=='give_way'){const n=road(q);if(n.d>4||n.r.t.junction=='roundabout'||roads.some(r=>r.t.junction=='roundabout'&&near(q,r.p).d<12))continue;
+   let c,cd=1e9;for(const k of corners){const D=Math.hypot(k.x-q.x,k.z-q.z);if(D<cd){cd=D;c=k}}let v=n.r.one||(c&&(c.x-q.x)*n.ux+(c.z-q.z)*n.uz<0?-1:1);
+   const ux=n.ux*v,uz=n.uz*v,o=S*(n.r.w/2+.9),x=n.x-uz*o,z=n.z+ux*o;if(clear(x,z))sign(x,z,Math.atan2(ux,uz),yieldFace,1,1)}
+  else if(t.highway=='bus_stop'){const n=road(q);if(n.d>14)continue;const side=(q.x-n.x)*-n.uz+(q.z-n.z)*n.ux>0?1:-1,v=side*S,ux=n.ux*v,uz=n.uz*v,at=o=>[n.x-n.uz*side*(n.r.w/2+o),n.z+n.ux*side*(n.r.w/2+o)],h=Math.atan2(ux,uz);
+   const[x,z]=at(.7);if(!clear(x,z,.2)||!free(x,z,6))continue;sign(x,z,h,face('bus',128,128,g=>{g.fillStyle='#1550a8';g.fillRect(0,0,128,128);words(g,'BUS',64,46,48,'#fff');words(g,'STOP',64,90,36,'#fff')}),.7,.7,2.3);
+   const[sx,sz]=at(2.6),cx=sx+ux*2.5,cz=sz+uz*2.5;if(clear(cx,cz,1)){box('#39424c',1.5,.12,3,cx,2.4,cz,h);box('#9fc3d8',.06,2,3,cx-n.uz*side*.7,1.2,cz+n.ux*side*.7,h);box('#6b4a32',.45,.1,2.2,cx-n.uz*side*.35,.55,cz+n.ux*side*.35,h);for(const k of[-1.45,1.45])box('#39424c',.1,2.4,.1,cx+ux*k+n.uz*side*.65,1.2,cz+uz*k-n.ux*side*.65,h);solid.push([cx-n.uz*side*.7,cz+n.ux*side*.7,.6])}}
+  else if(t.barrier=='toll_booth'){const n=road(q);if(n.d>6)continue;const h=Math.atan2(n.ux,n.uz),w=n.r.w,at=o=>[n.x-n.uz*o,n.z+n.ux*o];if(!free(n.x,n.z,12))continue;
+   for(const k of[-1,1]){const[x,z]=at(k*(w/2+1.2));box('#d9d4c7',1.5,2.6,2.6,x,1.3,z,h);box('#3d5a73',1.55,.8,2.2,x,1.75,z,h);box('#f2bd1d',.3,1,.3,x+n.ux*2,.5,z+n.uz*2,h);solid.push([x,z,1]);box('#8b929c',.3,5.4,.3,x,2.7,z,h)}
+   box('#2f6b4a',w+2.8,.7,1.6,n.x,5.6,n.z,h);for(const dir of n.r.one?[n.r.one]:[1,-1])mesh(new THREE.PlaneGeometry(3,.75),face('toll',256,64,g=>{g.fillStyle='#fff';g.fillRect(0,0,256,64);words(g,'TOLL',128,34,44,'#111')}),n.x-n.ux*dir*.85,5.6,n.z-n.uz*dir*.85,h+(dir>0?Math.PI:0))}
+  else if(t.amenity=='fuel'){let x=0,z=0;for(const v of e.p){x+=v.x/e.p.length;z+=v.z/e.p.length}let n=road({x,z});if(n.d>60||pumps.some(q=>Math.hypot(q[0]-x,q[1]-z)<25))continue;pumps.push([x,z]);
+   const want=n.r.w/2+7;if(n.d<want){const dx=x-n.x,dz=z-n.z,L=Math.hypot(dx,dz)||1;x=n.x+(L>.5?dx/L:-n.uz)*want;z=n.z+(L>.5?dz/L:n.ux)*want}if(!clear(x,z,4))continue;
+   const h=Math.atan2(n.ux,n.uz),at=(a,b)=>[x+n.ux*a-n.uz*b,z+n.uz*a+n.ux*b];mesh(new THREE.BoxGeometry(8,.04,12),lam('#6d7076'),x,.045,z,h);box('#e8e6df',7,.45,10,x,4.6,z,h);box('#c4302b',7.1,.2,10.1,x,4.45,z,h);
+   for(const a of[-4,4])for(const b of[-2.6,2.6]){const[px,pz]=at(a,b);box('#b8bcc2',.25,4.4,.25,px,2.2,pz,h);solid.push([px,pz,.25])}
+   for(const a of[-2,2]){const[px,pz]=at(a,0);box('#d9d4c7',.5,.2,1.6,px,.1,pz,h);box('#c4302b',.45,1.3,.7,px,.85,pz,h);box('#20242a',.47,.35,.5,px,1.25,pz,h);solid.push([px,pz,.5])}
+   const[px,pz]=at(-7,(n.x-x)*-n.uz+(n.z-z)*n.ux>0?3:-3);if(clear(px,pz))sign(px,pz,h,face('fuel',128,128,g=>{g.fillStyle='#c4302b';g.fillRect(0,0,128,128);words(g,'⛽',64,48,56,'#fff');words(g,'FUEL',64,100,34,'#fff')}),1.3,1.3,3.5)}
+  else if(t.amenity=='parking'&&e.p.length>3&&!/underground|multi-storey|rooftop|street_side|lane/.test(t.parking||'')){const p=e.p;
+   const g=new THREE.ShapeGeometry(new THREE.Shape(p.map(v=>new THREE.Vector2(v.x,-v.z))));g.rotateX(-Math.PI/2);mesh(g,lam('#5a5e65'),0,.035,0);
+   const within=(x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].z>z)!=(p[j].z>z)&&x<(p[j].x-p[i].x)*(z-p[i].z)/(p[j].z-p[i].z)+p[i].x)c=!c;return c};
+   /* bays lined up with the longest side */
+   let ax=1,az=0,bl=0;for(let i=1;i<p.length;i++){const dx=p[i].x-p[i-1].x,dz=p[i].z-p[i-1].z,L=Math.hypot(dx,dz);if(L>bl){bl=L;ax=dx/L;az=dz/L}}
+   const o=p[0],h=Math.atan2(ax,az);let count=0;
+   for(let v=-60;v<=60;v+=11)for(let u=-60;u<=60;u+=2.7){const x=o.x+ax*u-az*v,z=o.z+az*u+ax*v;if(count<160&&within(x,z)&&within(x-az*4.8,z+ax*4.8)&&clear(x,z,1.5)&&clear(x-az*4.8,z+ax*4.8,1.5)){count++;box('#e9ebe6',4.8,.02,.12,x-az*2.4,.06,z+ax*2.4,h)}}
+   let x=0,z=0;for(const v of p){x+=v.x/p.length;z+=v.z/p.length}const n=road({x,z});if(n.r){let best=p[0],bd=1e9;for(const v of p){const m=road(v);if(m.d<bd&&clear(v.x,v.z)){bd=m.d;best=v}}if(clear(best.x,best.z)&&free(best.x,best.z,8))sign(best.x,best.z,Math.atan2(n.ux,n.uz),face('park',128,128,g=>{g.fillStyle='#1550a8';g.fillRect(0,0,128,128);words(g,'P',64,70,100,'#fff')}),.9,.9)}}}
+ /* bike lanes painted along the kerb */
+ for(const r of streets){const b=r.t.bike;if(!b)continue;for(const side of[-1,1]){if(!b.includes(side<0?'l':'r'))continue;for(let i=0;i<r.p.length-1;i++){const a=r.p[i],c=r.p[i+1],dx=c.x-a.x,dz=c.z-a.z,L=Math.hypot(dx,dz);if(!L)continue;const o=side*(r.w/2-.95),x=(a.x+c.x)/2-dz/L*o,z=(a.z+c.z)/2+dx/L*o,h=Math.atan2(dx,dz);
+   box('#3f8f5a',1.2,.012,L,x,.1,z,h);box('#e9ebe6',.1,.016,L,x+dz/L*side*.65,.102,z-dx/L*side*.65,h)}}}
+ /* trees, poles and parked cars make way */
+ const Mx=new THREE.Matrix4(),v=new THREE.Vector3(),none=new THREE.Matrix4().makeScale(0,0,0),lots=extras.filter(e=>e.t.amenity=='parking'||e.t.amenity=='fuel');
+ for(const o of world.children.slice(0,before))if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,Mx);v.setFromMatrixPosition(Mx);if(v.y>.25&&(placed.some(q=>Math.hypot(q[0]-v.x,q[1]-v.z)<2.5)||lots.some(e=>e.p.length>3?near(v,e.p).d<2:Math.hypot(e.p[0].x-v.x,e.p[0].z-v.z)<8)))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}
+};
+}
+</script>
+<script>
+{const base=build;
+build=d=>{
+ if(typeof d.lht!='boolean'){
+  const codes=d.elements.map(e=>e.type=='area'&&e.tags&&e.tags['ISO3166-1']).filter(Boolean);
+  if(codes.length)d.lht=codes.some(c=>LEFT.has(c));
+  else{/* no country in the data (older saved map): use the nearest built-in city */
+   const left=/^(Australia|India|Indonesia|Ireland|Jamaica|Japan|Kenya|New Zealand|Singapore|South Africa|Thailand|United Kingdom)$/;let best=150,side=false;
+   for(const c of window.wdCities||[]){const km=Math.hypot(c[2]-d.center[0],(c[3]-d.center[1])*Math.cos(d.center[0]*Math.PI/180))*111;if(km<best){best=km;side=left.test(c[1])}}
+   d.lht=side}
+ }
+ lht=d.lht;base(d)};
+}
 </script>
 </body></html>
