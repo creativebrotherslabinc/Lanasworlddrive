@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v35'; // change the version here only
+<script>const GAME_VERSION='v36'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -1409,6 +1409,59 @@ build=d=>{base(d);
 </script>
 <script>
 {
+/* detailed parked cars and fuller trees. The old simple shapes stay (unseen) so collisions still work */
+const base=build,O=new THREE.Object3D(),Y=.35;
+const join=list=>{const P=[],N=[],U=[],C=[];for(const g0 of list){const g=g0.index?g0.toNonIndexed():g0;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);if(g.attributes.uv)U.push(...g.attributes.uv.array);if(g.attributes.color)C.push(...g.attributes.color.array)}
+ const o=new THREE.BufferGeometry(),set=(n,a,s)=>a.length&&o.setAttribute(n,new THREE.Float32BufferAttribute(a,s));set('position',P,3);set('normal',N,3);set('uv',U,2);set('color',C,3);return o};
+const side=(pts,w,b=.07)=>{const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(...p))),{depth:w-2*b,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:3});g.rotateY(-Math.PI/2);g.translate(w/2-b,0,0);return g};
+const cube=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
+const wheel=(r,w,x,z)=>new THREE.CylinderGeometry(r,r,w,18).rotateZ(Math.PI/2).translate(x,.34,z);
+const both=f=>[-1,1].flatMap(sx=>[-1.35,1.35].map(z=>f(sx,z)));
+/* side outlines: [length, height] */
+const body=[[-2.1,.45],[-1.8,.32],[1.8,.32],[2.12,.48],[2.08,.78],[1.75,.9],[.9,.98],[-1.9,1],[-2.12,.82]];
+const STYLES=[{glass:[[-1.3,.96],[1,.96],[.35,1.45],[-.7,1.46]],top:[[-.78,1.43],[.42,1.43],[.28,1.51],[-.65,1.52]]},
+ {glass:[[-2,.96],[1,.96],[.35,1.5],[-1.7,1.5]],top:[[-1.76,1.47],[.42,1.47],[.26,1.56],[-1.65,1.56]]},
+ {glass:[[-2.05,.96],[1.05,.96],[.5,1.68],[-1.9,1.68]],top:[[-1.95,1.64],[.56,1.64],[.42,1.76],[-1.84,1.76]]}];
+const phong=(color,shininess,specular='#888888')=>new THREE.MeshPhongMaterial({color,shininess,specular});
+const PAINT=['#f4f5f7','#15171b','#9aa1a9','#8e1d22','#1d3f74','#5d6269','#2e5945','#c9b58f'];
+const parts=STYLES.map(s=>[
+ [join([side(body,1.82,.12),side(s.top,1.56),cube(.22,.13,.14,-.98,1.05,.82),cube(.22,.13,.14,.98,1.05,.82)]),phong('#ffffff',90),true],
+ [side(s.glass,1.62),phong('#1b2a38',140,'#cfe4ff')],
+ [join([...both((sx,z)=>wheel(.34,.26,sx*.8,z)),cube(1.7,.18,3.6,0,.36,0),cube(1.1,.22,.05,0,.56,2.12)]),phong('#141518',8,'#222222')],
+ [join(both((sx,z)=>wheel(.2,.04,sx*.94,z))),phong('#c9ced6',120,'#ffffff')],
+ [join([cube(.42,.12,.08,-.56,.72,2.09),cube(.42,.12,.08,.56,.72,2.09)]),new THREE.MeshBasicMaterial({color:'#f3f6ff'})],
+ [join([cube(.4,.14,.08,-.6,.82,-2.11),cube(.4,.14,.08,.6,.82,-2.11)]),new THREE.MeshBasicMaterial({color:'#c4161c'})]
+].map(([g,m,paint])=>[g.translate(0,-Y,0),m,paint]));
+const place=(g,m,list,paint)=>{if(!list.length)return;const o=new THREE.InstancedMesh(g.clone(),m.clone(),list.length),c=new THREE.Color();
+ list.forEach((t,i)=>{O.position.set(t.x,t.y,t.z);O.rotation.set(0,t.h,0);O.scale.setScalar(t.s||1);O.updateMatrix();o.setMatrixAt(i,O.matrix);if(paint)o.setColorAt(i,c.set(PAINT[t.c%PAINT.length]))});
+ o.frustumCulled=false;o.userData.deco=true;world.add(o)};
+/* a sprig of leaves; a crown is many of these */
+const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+for(let i=0;i<420;i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*235,x=256+Math.cos(a)*d,y=256+Math.sin(a)*d;
+ g.fillStyle=`hsl(${80+Math.random()*38},${42+Math.random()*24}%,${24+Math.random()*26}%)`;g.beginPath();g.ellipse(x,y,21,10,Math.random()*3.14,0,6.283);g.fill()}
+const sprig=new THREE.CanvasTexture(c);sprig.anisotropy=R.capabilities.getMaxAnisotropy();
+const crown=()=>join(Array.from({length:70},(_,i)=>{const y=1-2*(i+.5)/70,r=Math.sqrt(1-y*y),a=i*2.4,k=.6+Math.random()*.4;
+ const q=new THREE.PlaneGeometry(1.5,1.5).rotateX((Math.random()-.5)*1.6).rotateY(Math.random()*6.283).translate(Math.cos(a)*r*2*k,y*1.8*k,Math.sin(a)*r*2*k);
+ const v=.62+.4*(y+1)/2+Math.random()*.1;q.setAttribute('color',new THREE.Float32BufferAttribute(Array(12).fill(v),3));return q}));
+const crowns=[crown(),crown(),crown()],leafM=new THREE.MeshBasicMaterial({map:sprig,alphaTest:.5,side:2,vertexColors:true});
+const limbs=join([0,1,2,3,4].map(i=>new THREE.CylinderGeometry(.03,.08,2,6).translate(0,1,0).rotateZ(.65).rotateY(i*1.26).translate(0,3.2-Y,0)));
+const bark=new THREE.MeshLambertMaterial({color:'#5d4634'});
+build=d=>{base(d);
+ const cars=[],trees=[],M=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3(),e=new THREE.Euler();
+ for(const o of world.children){if(!o.isInstancedMesh)continue;const k=o.geometry.parameters||{},car_box=k.width==1.8&&k.depth==4.2,trunk=k.radiusTop==.11&&k.height==4;
+  if(k.width==1.6&&k.depth==2.2)o.material.visible=false;
+  if(k.width==4.2&&o.material.alphaTest==.5)o.visible=false;
+  if(!car_box&&!trunk)continue;if(car_box)o.material.visible=false;
+  for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(p,q,s);e.setFromQuaternion(q,'YXZ');const n=Math.abs(Math.round(p.x*7+p.z*13));
+   if(car_box)cars.push({x:p.x,y:Y,z:p.z,h:e.y,c:n,t:n%STYLES.length});else trees.push({x:p.x,z:p.z,h:n%628/100,s:.85+n%30/100,t:n%3})}}
+ parts.forEach((set,t)=>{const list=cars.filter(v=>v.t==t);for(const[g,m,paint]of set)place(g,m,list,paint)});
+ crowns.forEach((g,t)=>place(g,leafM,trees.filter(v=>v.t==t).map(v=>({...v,y:5*v.s}))));
+ place(limbs,bark,trees.map(v=>({x:v.x,y:Y,z:v.z,h:v.h})));
+};
+}
+</script>
+<script>
+{
 const base=build;
 /* English uses the names OpenStreetMap holds; the original is kept so it can be switched back */
 build=d=>{const en=$('snames').value=='en';
@@ -1758,7 +1811,7 @@ setInterval(weatherTick,400);
 <script>
 /* decoration that is not map data: trees, parked cars, people, beach umbrellas */
 function isScenery(o){if(!o.isInstancedMesh)return false;const t=o.geometry.type,p=o.geometry.parameters||{};
- return t=='IcosahedronGeometry'||t=='ConeGeometry'||o.material.alphaTest==.5||t=='SphereGeometry'&&p.radius==.18||t=='CylinderGeometry'&&[.04,.11,.15,.18,.22].includes(p.radiusTop)||t=='BoxGeometry'&&(p.depth==4.2||p.depth==2.2)||t=='PlaneGeometry'&&p.width==4.6}
+ return o.userData.deco||t=='IcosahedronGeometry'||t=='ConeGeometry'||o.material.alphaTest==.5||t=='SphereGeometry'&&p.radius==.18||t=='CylinderGeometry'&&[.04,.11,.15,.18,.22].includes(p.radiusTop)||t=='BoxGeometry'&&(p.depth==4.2||p.depth==2.2)||t=='PlaneGeometry'&&p.width==4.6}
 function sceneryTick(){if(!world)return;const on=$('scenery').value=='1';let changed=false;
  for(const o of world.children){if(!isScenery(o))continue;
   if(!on&&o.visible){o.visible=false;o.userData.byScenery=true;changed=true}
