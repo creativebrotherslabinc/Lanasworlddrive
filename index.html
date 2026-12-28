@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v73'; // change the version here only
+<script>const GAME_VERSION='v74'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -2161,7 +2161,7 @@ function draw(){const top=q.scrollTop;q.textContent='';const bar=el('div','',q);
    b.onclick=()=>{s.nextElementSibling.children[n].click();draw();b.blur()}});}
  const m=el('button','Main menu',el('div','',q));m.style.marginTop='12px';m.onclick=()=>{shut();home()};q.scrollTop=top}
 function shut(){q.hidden=true;o.setAttribute('aria-expanded','false')}
-o.textContent='\u2630';o.setAttribute('aria-label','Quick menu');
+window.wdHome=()=>{shut();home()};o.textContent='\u2630';o.setAttribute('aria-label','Quick menu');
 o.onclick=()=>{if(q.hidden){q.hidden=false;o.setAttribute('aria-expanded','true');draw()}else shut();o.blur()};}
 </script>
 <script>
@@ -2998,10 +2998,10 @@ build=d=>{
 </script>
 <style>#pz{position:fixed;right:64px;top:10px;z-index:2;width:40px;height:40px;padding:0;background:#0e1420e6}#pz i{display:block;width:4px;height:14px;margin:auto;border-left:4px solid #fff;border-right:4px solid #fff;padding-left:0}body:not(.playing) #pz{display:none}
 #pzs{position:fixed;inset:0;z-index:50;display:none;place-content:center;gap:12px;background:#0e1420b3}body.paused #pzs{display:grid}</style>
-<button id="pz" aria-label="Pause" title="Pause"><i></i></button><div id="pzs"><h1>Paused</h1><button id="pzr">Resume</button><button id="pzm">Menu</button></div>
+<button id="pz" aria-label="Pause" title="Pause"><i></i></button><div id="pzs"><h1>Paused</h1><button id="pzr">Resume</button><button id="pzm">Menu</button><button id="pzh" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>Main menu</button></div>
 <script>
 {const setPause=v=>{window.paused=v;document.body.classList.toggle('paused',v);for(const k in K)K[k]=0;for(const a of wdAudio)v?a.suspend():a.resume()};
-$('pz').onclick=()=>setPause(true);$('pzr').onclick=()=>setPause(false);$('pzm').onclick=()=>{setPause(false);$('open').click()};
+$('pz').onclick=()=>setPause(true);$('pzr').onclick=()=>setPause(false);$('pzm').onclick=()=>{setPause(false);$('open').click()};$('pzh').onclick=()=>{setPause(false);wdHome()};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(window.paused){e.stopImmediatePropagation();if(k=='p'||k=='escape')setPause(false)}else if(k=='p'&&playing())setPause(true)},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing())setPause(true)});
 /* hide unselected cars/people before a new piece of map is ever drawn */
