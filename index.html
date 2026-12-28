@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v61'; // change the version here only
+<script>const GAME_VERSION='v62'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -3002,5 +3002,13 @@ R.render=(s,c)=>{if(s===scene&&world&&(world!==seen||world.children.length!==cou
 /* keep the same daylight and weather after you leave and come back */
 const fresh=resolveWx;let held,key;
 resolveWx=(...a)=>{const k=['season','weather','time'].map(i=>$(i).value).join();if(k!==key){key=k;held=null}if(held)return held;const w=fresh(...a);if(playing())held=w;return w}}
+</script>
+<script>
+/* Solid barriers off: only buildings stop the car */
+{const all=hits;hits=(x,z,h)=>{if($('barriers').value!='0')return all(x,z,h);if(!world)return 0;
+ const fx=Math.sin(h),fz=Math.cos(h),hl=spec.len/2+.25,hw=spec.wid/2+.2,na=Math.ceil(hl*2/1.1);let n=0;
+ for(let i=0;i<=na;i++){const a=-hl+2*hl*i/na;for(const b of[-hw,0,hw]){const px=x+fx*a+fz*b,pz=z+fz*a-fx*b;
+  if(inside(px,pz)){const r=nearest({x:px,z:pz});if(!(r.r&&r.r.t.tunnel&&r.d<r.r.w/2))n++}}}
+ return n}}
 </script>
 </body></html>
