@@ -50,7 +50,7 @@ body.swap #pad{flex-direction:row-reverse}body.swap #pad button.pedal{margin:0 1
 #ahead{position:fixed;right:10px;top:220px;z-index:2;background:#0e1420e6}body:not(.playing) #ahead{display:none}
 body:not(.ready){background:#0e1420}body:not(.ready)>*{visibility:hidden!important}body:not(.ready)::before{content:"Loading Lana's World Drive…";position:fixed;inset:0;display:grid;place-items:center;font-size:20px;color:#d9b77a}
 </style><style>#vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 42%,#0000 55%,#000a 100%),linear-gradient(115deg,#0000 30%,#ffffff0b 40%,#0000 50%)}.playing.inside #vig{display:block}.inside #wheel{opacity:.12}</style></head><body>
-<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive</h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt">Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="0">Clear</option><option value="1">Rain</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
+<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap">v1</small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt">Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="0">Clear</option><option value="1">Rain</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
 <div class="p" id="info"><div id="street">Loading</div><div id="msg">Fetching OpenStreetMap data…</div></div>
 <canvas id="map" width="300" height="300" aria-label="Tap to set a destination"></canvas>
 <div class="p" id="spd"><b id="v">0</b><span id="un">km/h</span> <span id="lim"></span></div>
@@ -62,6 +62,20 @@ body:not(.ready){background:#0e1420}body:not(.ready)>*{visibility:hidden!importa
 <div id="att">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* fast map downloads: saved copies first, then both servers at once, 14 s limit */
+const ready_=new Promise(r=>document.readyState=='loading'?addEventListener('DOMContentLoaded',r):r());
+const net_=window.fetch.bind(window),SERVERS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+window.fetch=async(u,o)=>{if(!SERVERS.includes(u))return net_(u,o);
+ const key='https://map.cache/?'+encodeURIComponent(o.body);let store,old;
+ try{store=await caches.open('wd-map');old=await store.match(key)}catch{}
+ if(old&&Date.now()-old.headers.get('x-at')<12096e5){await ready_;return old}
+ const stop=SERVERS.map(()=>new AbortController()),timer=setTimeout(()=>stop.forEach(c=>c.abort()),14000);
+ try{const{text,i}=await Promise.any(SERVERS.map(async(url,i)=>{const r=await net_(url,{...o,signal:stop[i].signal});if(!r.ok)throw Error(r.status);const text=await r.text(),d=JSON.parse(text);if(d.remark&&!d.elements.length)throw Error('server busy');return{text,i}}));
+  stop.forEach((c,k)=>k!=i&&c.abort());
+  if(store)store.put(key,new Response(text,{headers:{'x-at':Date.now()}})).then(()=>store.keys()).then(k=>k.slice(0,-60).forEach(q=>store.delete(q))).catch(()=>{});
+  await ready_;return new Response(text)
+ }catch(e){if(old){await ready_;return old}throw Error('map servers did not answer')}finally{clearTimeout(timer)}};
+let grow=false;
 const $=i=>document.getElementById(i),R=new THREE.WebGLRenderer({antialias:true});
 R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,3));document.body.prepend(R.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#8cc7ee');scene.fog=new THREE.Fog('#8cc7ee',150,600);
@@ -85,11 +99,11 @@ const WIDTH={motorway:12,trunk:12,primary:12,secondary:10,tertiary:9,residential
 
 async function load(lat,lon){
  $('msg').textContent='Fetching OpenStreetMap data…';
- const q=`[out:json][timeout:25];(way[highway](around:${R0},${lat},${lon});way[building](around:${R0},${lat},${lon}););out body geom;`;
+ const q=`[out:json][timeout:25];(way[highway](around:180,${lat},${lon});way[building](around:180,${lat},${lon}););out body geom qt;`;
  let why=[];
  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter']){
   try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw r.status;
-   const d=await r.json();d.center=[lat,lon];return lat==want[0]&&lon==want[1]?build(d):0}catch(e){why.push(new URL(u).host+': '+(e.message||'error '+e));console.warn(u,e)}
+   const d=await r.json();d.center=[lat,lon];if(lat!=want[0]||lon!=want[1])return 0;build(d);grow=true;return}catch(e){why.push(new URL(u).host+': '+(e.message||'error '+e));console.warn(u,e)}
  }
  $('street').textContent='Map not loaded';$('msg').textContent='You are on an empty test pad. A file preview blocks downloads, so open the game from a web address. Details: '+why.join('; ').slice(0,140);
 }
@@ -99,7 +113,7 @@ function sprite(t,x,y,z){const c=document.createElement('canvas');c.width=512;c.
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(24,3,1);s.position.set(x,y,z);world.add(s);labels.push(s)}
 function build(d){
  raw=d;pad_.visible=false;const[lat,lon]=d.center;origin=d.center;
- if(world)scene.remove(world);world=new THREE.Group();scene.add(world);roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;
+ if(world){scene.remove(world);world.traverse(o=>{o.geometry&&o.geometry.dispose();if(o.material&&o.material.transparent&&o.material.map)o.material.map.dispose()})}world=new THREE.Group();scene.add(world);roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;
  const kx=111320*Math.cos(lat*Math.PI/180);const P=g=>({x:-(g.lon-lon)*kx,z:(g.lat-lat)*110540});
  /* x is west, z is north: keeps left and right correct in the 3D view */
  const tris=[],lines=[];const tri=(a,...p)=>p.forEach(q=>a.push(q[0],q[1],q[2]));
@@ -903,16 +917,19 @@ const D=['N','NE','E','SE','S','SW','W','NW'];
 setInterval(()=>{const i=Math.round((((-car_.h*180/Math.PI)%360+360)%360)/45)%8;$('comp').textContent=`${D[(i+7)%8]}    ▸ ${D[i]} ◂    ${D[(i+1)%8]}`},200);
 const here=()=>[origin[0]+car_.z/110540,origin[1]-car_.x/(111320*Math.cos(origin[0]*Math.PI/180))];
 let busy=false;
-setInterval(async()=>{if(busy||!playing()||!origin||Math.hypot(car_.x,car_.z)<R0*.45)return;busy=true;
- const from=origin,[lat,lon]=here(),q=`[out:json][timeout:25];(way[highway](around:${R0},${lat},${lon});way[building](around:${R0},${lat},${lon}););out body geom;`;
+setInterval(async()=>{if(busy||!origin||!grow&&!playing())return;
+ const k_=Math.cos(origin[0]*Math.PI/180)*111320,lead=grow?0:150,[y0,x0]=here(),snap=v=>+(Math.round(v/.001)*.001).toFixed(3);
+ const tLat=snap(y0+Math.cos(car_.h)*lead/110540),tLon=snap(x0-Math.sin(car_.h)*lead/k_);
+ if(!grow&&Math.hypot((tLat-origin[0])*110540,(tLon-origin[1])*k_)<180)return;busy=true;
+ const from=origin,lat=tLat,lon=tLon,q=`[out:json][timeout:25];(way[highway](around:${R0},${lat},${lon});way[building](around:${R0},${lat},${lon}););out body geom;`;
  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'])try{
   const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!res.ok)continue;
   const d=await res.json();if(origin!==from)break;
   const[cLat,cLon]=here(),{h,v}=car_,gear=document.querySelector('#gears [aria-pressed=true]')?.dataset.g;
-  d.center=[lat,lon];build(d);
+  d.center=[lat,lon];grow=false;build(d);
   const x=-(cLon-lon)*111320*Math.cos(lat*Math.PI/180),z=(cLat-lat)*110540;
   car_={x,z,h,v:0};setTimeout(()=>{if(gear)setGear(gear);car_.v=v});break}catch(e){console.warn(e)}
- setTimeout(()=>busy=false,5000)},1000);
+ setTimeout(()=>busy=false,3000)},700);
 }
 </script>
 <script>
