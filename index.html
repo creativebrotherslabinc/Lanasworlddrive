@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v39'; // change the version here only
+<script>const GAME_VERSION='v41'; // change the version here only
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500;600&display=swap" rel="stylesheet"><style>
@@ -79,7 +79,7 @@ const timer=setInterval(()=>{
 const go=()=>{if(ok)el.remove();else if(failed){failed=false;t0=Date.now();tries=0;document.getElementById('street').textContent='Loading';say('Loading the map');document.getElementById('go').click()}};el.onclick=go;el.onkeydown=e=>{if(e.key=='Enter'||e.key==' ')go()};el.focus()}
 </script>
 
-<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap"></small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Scenery</h2><select id="scenery" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Dashboard</h2><select id="dash" hidden><option value="corner">Top corner</option><option value="gauge">Round gauge</option><option value="pill">Slim pill</option><option value="minimal">Minimal</option><option value="classic">Classic</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="bar">Speed bar</option></select><h2>Cab dashboard</h2><select id="idash" hidden><option value="std">Standard</option><option value="sport">Sport red</option><option value="neon">Neon blue</option><option value="digital">Digital</option><option value="race">Race lights</option><option value="retro">Retro needles</option><option value="bars">Big bars</option></select><h2>Button size</h2><select id="btns" hidden><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select><h2>Coin hunt</h2><select id="coins" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
+<button id="open">Menu</button><button id="cam" hidden></button><div id="menu"><h1>Lana's World Drive <small style="font-size:11px;font-weight:400;opacity:.6;letter-spacing:0;white-space:nowrap"></small></h1><h2>Destination</h2><select id="city" hidden><option value="43.6487,-79.3960">Toronto</option><option value="51.5134,-0.1365">London</option><option value="48.8738,2.2950">Paris</option><option value="35.6595,139.7005">Tokyo</option></select><div class="chips" style="margin-top:8px"><input id="ll" placeholder="Latitude, longitude" size="18"><button id="go">Load area</button></div><h2>Street names</h2><select id="snames" hidden><option value="local">Original</option><option value="en">English</option></select><h2>Steering</h2><select id="steer" hidden><option value="wheel">Steering wheel</option><option value="tilt" selected>Tilt phone</option></select><h2>Controls layout</h2><select id="side" hidden><option value="l">Wheel on left</option><option value="r">Wheel on right</option></select><h2>Sound</h2><select id="sound" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Headlights</h2><select id="lights" hidden><option value="0">Off</option><option value="1">Low</option><option value="2">High</option></select><h2>Wipers</h2><select id="wipe" hidden><option value="0">Off</option><option value="1">Slow</option><option value="2">Fast</option></select><h2>Weather</h2><select id="weather" hidden><option value="live">Live</option><option value="0">Clear</option><option value="cloud">Cloudy</option><option value="1">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select><h2>Weather affects driving</h2><select id="grip" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Scenery</h2><select id="scenery" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Season</h2><select id="season" hidden><option value="live">Live</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select><h2>Vehicle</h2><select id="kind" hidden><option value="0">Mivra M01</option><option value="1">Drovik C02</option><option value="2">Seyra H03</option><option value="3">Elyra S04</option><option value="4">Merin S05</option><option value="5">Braska L06</option><option value="6">Elvara R07</option><option value="7">Korven G08</option><option value="8">Talen O09</option><option value="9">Karnel X10</option><option value="10">Veyrik X11</option><option value="11">Nuvik H12</option><option value="12">Tavren R13</option><option value="13">Durnel U14</option><option value="14">Sorin U15</option><option value="15">Veyra U16</option><option value="16">Oris T17</option><option value="17">Tavik U18</option><option value="18">Calven P19</option><option value="19">Aural P20</option><option value="20">Ovela V21</option><option value="21">Kavro V22</option><option value="22">Tervel B23</option><option value="23">Rasken B24</option><option value="24">Vessa B25</option><option value="25">Reldan S26</option><option value="26">Zorai U27</option><option value="27">Sovena V28</option><option value="28">Ceris T29</option><option value="29">Meldan T30</option><option value="30">Neris V31</option></select><div id="stats"></div><h2>Paint</h2><select id="paint" hidden><option value="#1459d9">Sapphire</option><option value="#a3122a">Ruby</option><option value="#e9e9e6">Pearl</option><option value="#15171c">Obsidian</option><option value="#0f5c46">Emerald</option></select><h2>Camera</h2><select id="view" hidden><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Hood</option></select><h2>Time of day</h2><select id="time" hidden><option value="live">Live</option><option value="0">Day</option><option value="1">Dusk</option><option value="2">Night</option></select><h2>Dashboard</h2><select id="dash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Inside layout</h2><select id="idash" hidden><option value="digital">Digital</option><option value="analog">Analog classic</option><option value="sport">Analog sport</option><option value="half">Half dial</option><option value="ring">Neon ring</option><option value="lcd">Retro LCD</option><option value="drum">Rolling digits</option><option value="bar">Speed bar</option><option value="blocks">Power blocks</option><option value="pill">Slim pill</option><option value="tape">Speed tape</option><option value="minimal">Big numbers</option></select><h2>Button size</h2><select id="btns" hidden><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select><h2>Coin hunt</h2><select id="coins" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Speed units</h2><select id="unit" hidden><option value="3.6">km/h</option><option value="2.237">mph</option></select><h2>Building labels</h2><select id="lab" hidden><option value="0">Off</option><option value="1">Real names</option><option value="2">Fictional names</option></select><h2>Landmark signs</h2><select id="marks" hidden><option value="1">On</option><option value="0">Off</option></select><h2>Saved maps</h2><div class="chips"><label class="f">Open a map<input id="file" type="file" accept=".json" hidden></label><button id="save">Save this map</button></div><button id="start">Start driving</button></div>
 <div class="p" id="info"><div id="street">Loading</div><div id="msg">Fetching OpenStreetMap data…</div></div>
 <canvas id="map" width="300" height="300" aria-label="Tap to set a destination"></canvas>
 <div class="p" id="spd"><b id="v">0</b><span id="un">km/h</span> <span id="lim"></span></div>
@@ -481,7 +481,7 @@ try{if(!localStorage.getItem('wd-tilt-default')){delete saved.steer;localStorage
 var WX={w:'0',t:0,s:'summer',cover:false};
 try{if(!localStorage.getItem('wd-live')){delete saved.weather;delete saved.time;localStorage.setItem('wd-live','1')}}catch{}
 function apply(){
- document.body.dataset.dash=$('dash').value;document.body.dataset.cam=$('view').value;document.body.dataset.btns=$('btns').value;
+ document.body.dataset.dash=$('dash').value;document.body.dataset.idash=$('idash').value;document.body.dataset.cam=$('view').value;document.body.dataset.btns=$('btns').value;
  document.body.classList.toggle('tilt',$('steer').value=='tilt');document.body.classList.toggle('swap',$('side').value=='r');spec=model(+$('kind').value);rebuild(spec,$('paint').value);
  view=+$('view').value;$('un').textContent=$('unit').selectedOptions[0].text;
  const[sky,h,d]=[['#8cc7ee',.85,.6],['#d98e73',.6,.4],['#101a30',.35,.1]][WX.t];
@@ -490,7 +490,7 @@ function apply(){
  for(const i of IDS)[...$(i).nextElementSibling.children].forEach((b,n)=>b.setAttribute('aria-pressed',n==$(i).selectedIndex));
  try{localStorage.setItem('wd-set',JSON.stringify(Object.fromEntries(IDS.map(i=>[i,$(i).value]))))}catch{}
 }
-for(const i of IDS){const s=$(i),box_=document.createElement('div');box_.className='chips';s.after(box_);if(saved[i])s.value=saved[i];
+for(const i of IDS){const s=$(i),box_=document.createElement('div');box_.className='chips';s.after(box_);if(saved[i])s.value=saved[i];if(s.selectedIndex<0)s.selectedIndex=0;
  [...s.options].forEach(o=>{const b=document.createElement('button');b.textContent=i=='paint'?'':o.text;if(i=='paint'){b.style.background=o.value;b.title=o.text;b.ariaLabel=o.text}
   b.onclick=()=>{s.value=o.value;apply();if(i=='steer')enableTilt();if(i=='lab')showLabels();if(i=='snames')renameStreets();if(i=='city'){$('ll').value='';$('go').click()}};box_.append(b)})}
 const playing=()=>document.body.classList.contains('playing');
@@ -609,17 +609,11 @@ function buildCab(){
 }
 function drawScreens(){
  const u=+$('unit').value,sp=Math.round(Math.abs(car_.v)*u),un=$('unit').selectedOptions[0].text;
- const look=$('idash').value,[bg,ac,ink]={std:['#04070e',spec.col,'#fff'],sport:['#170406','#ff3b30','#fff'],neon:['#020b1f','#33e1ff','#bff4ff'],digital:['#000','#52e07a','#d8ffe4'],race:['#0b0b0d','#ffd23f','#fff'],retro:['#2a1c0e','#ffa62b','#ffe9c4'],bars:['#0d1b2a','#4ff0ff','#fff']}[look];
+ const look='std',[bg,ac,ink]={std:['#04070e',spec.col,'#fff'],sport:['#170406','#ff3b30','#fff'],neon:['#020b1f','#33e1ff','#bff4ff'],digital:['#000','#52e07a','#d8ffe4']}[look];
  let g=clu.g;const T=(t,x,y,z,c=ink,al='center')=>{g.fillStyle=c;g.textAlign=al;g.font=z+'px Jost,sans-serif';g.fillText(t,x,y)};
  g.fillStyle=bg;g.fillRect(0,0,512,192);
  const dial=(x,f,label)=>{g.lineWidth=12;for(const[end,c]of[[1,'#ffffff22'],[Math.max(.01,Math.min(1,f)),ac]]){g.strokeStyle=c;g.beginPath();g.arc(x,104,66,2.36,2.36+4.71*end);g.stroke()}T(label,x,150,18,'#aab3c5')};
- const top=u>3?spec.top*3.6:spec.top*2.24,cl=f=>Math.max(0,Math.min(1,f));
- const needle=(x,f,label)=>{g.lineWidth=3;g.strokeStyle=ink;for(let i=0;i<=8;i++){const a=2.36+4.71*i/8;g.beginPath();g.moveTo(x+58*Math.cos(a),104+58*Math.sin(a));g.lineTo(x+70*Math.cos(a),104+70*Math.sin(a));g.stroke()}const a=2.36+4.71*cl(f);g.lineWidth=6;g.strokeStyle=ac;g.beginPath();g.moveTo(x,104);g.lineTo(x+56*Math.cos(a),104+56*Math.sin(a));g.stroke();T(label,x,178,18,'#c9ad82')};
- const bar=(x,f,v,label)=>{T(v,x+80,110,72);g.fillStyle='#ffffff22';g.fillRect(x,124,160,18);g.fillStyle=ac;g.fillRect(x,124,160*cl(f),18);T(label,x+80,170,20,'#aab3c5')};
- if(look=='race'){for(let i=0;i<15;i++){g.fillStyle=i<rpm/8000*15?(i<8?'#3ddc84':i<12?'#ffd23f':'#ff3b30'):'#ffffff1c';g.fillRect(34+i*30,54,24,22)}T(sp,96,150,70);T(un,96,178,20,'#aab3c5');T((rpm/1000).toFixed(1),416,150,70,ac);T('rpm x1000',416,178,20,'#aab3c5')}
- else if(look=='retro'){needle(96,sp/top,sp+' '+un);needle(416,rpm/8000,'rpm x1000')}
- else if(look=='bars'){bar(16,sp/top,sp,un);bar(336,rpm/8000,(rpm/1000).toFixed(1),'rpm x1000')}
- else if(look=='digital'){T(sp,96,122,88,ac);T(un,96,154,20,'#aab3c5');T((rpm/1000).toFixed(1),416,118,60,ac);T('rpm x1000',416,154,20,'#aab3c5')}else{dial(96,sp/top,un);T(sp,96,118,46);dial(416,rpm/8000,'rpm');T((rpm/1000).toFixed(1),416,118,38)}
+ if(look=='digital'){T(sp,96,122,88,ac);T(un,96,154,20,'#aab3c5');T((rpm/1000).toFixed(1),416,118,60,ac);T('rpm x1000',416,154,20,'#aab3c5')}else{dial(96,sp/(u>3?spec.top*3.6:spec.top*2.24),un);T(sp,96,118,46);dial(416,rpm/8000,'rpm');T((rpm/1000).toFixed(1),416,118,38)}
  T('Fuel '+Math.round(fuel*100)+'%',256,140,20,fuel<.15?'#ff5a47':'#aab3c5');T('Odo '+(odo*(u>3?1:.621)).toFixed(1),256,168,18,'#aab3c5');
  if(blink){if(sig==-1||sig==2)T('◀',200,45,40,'#52e07a');if(sig==1||sig==2)T('▶',312,45,40,'#52e07a')}
  if(+$('lights').value)T(+$('lights').value>1?'High beam':'Lights on',256,22,18,'#7ec8e3');clu.t.needsUpdate=true;
@@ -1189,7 +1183,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const back=page.querySelector('.back');back.remove();
 const grid=document.createElement('div');grid.className='sgrid';const items=[];
-for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['season','Season'],['wipe','Wipers'],['grip','Affects driving']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed'],['dash','Dashboard'],['idash','Dashboard'],['btns','Button size'],['coins','Coin hunt']]],['View',[['view','Camera'],['lab','Building names'],['snames','Street names'],['marks','Landmarks'],['scenery','Trees, cars, people']]],['Sound',[['sound','All sound']]]]){
+for(const[title,list]of[['Weather',[['weather','Weather'],['time','Time'],['season','Season'],['wipe','Wipers'],['grip','Affects driving']]],['Car',[['paint','Paint'],['lights','Headlights']]],['Controls',[['steer','Steering'],['side','Layout'],['unit','Speed'],['dash','Screen layout'],['idash','Screen layout'],['btns','Button size'],['coins','Coin hunt']]],['View',[['view','Camera'],['lab','Building names'],['snames','Street names'],['marks','Landmarks'],['scenery','Trees, cars, people']]],['Sound',[['sound','All sound']]]]){
  const box=document.createElement('div');box.className='sbox';box.innerHTML=`<h3>${title}</h3>`;grid.append(box);
  for(const[id,label]of list){const s=$(id),b=document.createElement('button');b.className='gold';b.dataset.k=id;
   const show=()=>b.textContent=label+': '+s.options[s.selectedIndex].text;
@@ -2060,10 +2054,7 @@ body[data-dash=minimal]:not(.inside) #spd{background:none!important;border:0!imp
 body[data-dash=minimal]:not(.inside) :is(#comp,#wxl){display:none!important}
 body[data-dash=pill]:not(.inside) #spd{right:8px!important;bottom:196px!important;display:flex;align-items:baseline;gap:5px;padding:4px 14px;border-radius:30px!important}
 body[data-dash=pill] #spd b{font-size:26px}
-body:is([data-dash=ring],[data-dash=lcd],[data-dash=bar]):not(.inside) #spd{box-sizing:border-box}
-body[data-dash=ring]:not(.inside) #spd{width:96px;height:96px;padding-top:18px;border-radius:50%!important;border:4px solid #ff4fd8!important;box-shadow:0 0 14px #ff4fd8,inset 0 0 14px #ff4fd8;color:#ffd6f5}
-body[data-dash=lcd]:not(.inside) #spd{min-width:104px;padding:6px 10px;border-radius:6px!important;border:4px solid #3a3f35!important;background:#a9c08a!important;color:#1d2a14;font-family:ui-monospace,monospace;text-align:right}
-body[data-dash=bar]:not(.inside) #spd{width:150px;padding:6px 10px 16px;border-radius:10px!important;background:linear-gradient(90deg,#3ddc84,#ffd23f,#ff5a47) 10px calc(100% - 7px)/calc((100% - 20px)*var(--p,0)) 6px no-repeat,#0e1420e6!important}
+body.inside:is([data-idash=flip],[data-idash=top],[data-idash=center]) #spd{display:block!important;min-width:64px}
 /* button sizes */
 body:is([data-btns=s],[data-btns=m]) #pad{padding:6px 8px calc(30px + env(safe-area-inset-bottom))}
 body:is([data-btns=s],[data-btns=m]) #gears{bottom:calc(30px + env(safe-area-inset-bottom));padding:0;gap:3px}
@@ -2113,7 +2104,7 @@ setInterval(()=>{const on=$('coins').value=='1',h=$('coinhud'),now=performance.n
 <div id="qm" hidden></div>
 <script>
 {const q=document.getElementById('qm'),o=document.getElementById('open'),home=o.onclick;
-const TABS={View:[['dash','Dashboard'],['idash','Dashboard'],['view','Camera'],['time','Time of day'],['weather','Weather']],
+const TABS={View:[['dash','Screen layout'],['idash','Screen layout'],['view','Camera'],['time','Time of day'],['weather','Weather']],
 Controls:[['steer','Steering'],['side','Controls layout'],['btns','Button size']],
 Settings:[['sound','Sound'],['lights','Headlights'],['wipe','Wipers'],['unit','Speed units'],['lab','Building labels'],['snames','Street names']]};
 let tab='View';
@@ -2151,16 +2142,18 @@ function layout(){if(!document.body.classList.contains('playing'))return;const W
  const q=$q('#qm');if(box(q)){q.style.width='min(220px,55vw)';const b=q.getBoundingClientRect(),low=used.filter(u=>u.right>b.left&&u.left<b.right&&u.top>H/3).map(u=>u.top);
   q.style.maxHeight=Math.max(110,Math.min(H,...low)-b.top-GAP)+'px';take(q)}
  const top=['corner','gauge','minimal'].includes(document.body.dataset.dash)&&!document.body.classList.contains('inside');
- const place=(s,fromBottom)=>{const e=$q(s);if(!e)return;e.style.removeProperty('visibility');if(!box(e))return;put(e,0,0);
+ const place=(s,fromBottom,prefer)=>{const e=$q(s);if(!e)return;e.style.removeProperty('visibility');if(!box(e))return;put(e,0,0);
   const r=e.getBoundingClientRect(),w=Math.ceil(r.width),h=Math.ceil(r.height);
-  const xs=fromBottom?[W-w-EDGE,EDGE,...used.map(u=>u.left-w-GAP)]:[EDGE,(W-w)/2,...used.map(u=>u.right+GAP)];
+  const xs=prefer?[prefer(w),EDGE,W-w-EDGE]:fromBottom?[W-w-EDGE,EDGE,...used.map(u=>u.left-w-GAP)]:[EDGE,(W-w)/2,...used.map(u=>u.right+GAP)];
   for(let i=0;i<H;i+=4){const py=fromBottom?H-h-i:EDGE+i;for(const x of xs)if(free(x,py,w,h)){put(e,x,py);take(e);return}}
   e.style.setProperty('visibility','hidden','important')};
  const info=$q('#info');if(info){const right=Math.min(W,...used.filter(u=>u.top<90&&u.left>W/3).map(u=>u.left));info.style.setProperty('max-width',Math.max(130,right-EDGE-GAP-(top?104:0))+'px','important')}
- if(top)place('#spd');
+ const inCab=document.body.classList.contains('inside'),mode=document.body.dataset[inCab?'idash':'dash'],left=()=>EDGE,right=w=>W-w-EDGE;
  place('#info');
- if(!top)place('#spd',true);
- ['#map','#coinhud','#comp','#wxl','#mis'].forEach(s=>place(s));}
+ const P=HUD[mode]||HUD.digital,put_=(sel,spot)=>place(sel,spot[0]=='b',spot[1]=='l'?left:spot[1]=='r'?right:w=>(W-w)/2);
+ put_('#spd',P[1]);put_('#map',P[2]);
+ let rest=['#coinhud','#comp','#wxl','#mis'];
+ rest.forEach(s=>place(s));}
 setInterval(layout,200);addEventListener('resize',layout);addEventListener('click',()=>setTimeout(layout,0));}
 document.head.insertAdjacentHTML('beforeend','<style>body:has(#qm:not([hidden])) :is(#eye,#cal,#fill,#ahead){visibility:hidden!important}</style>');
 </script>
@@ -2194,4 +2187,43 @@ html body.playing.inside #map#map{display:block!important;width:140px!important;
 body[data-cam="1"] #pgSet [data-k=dash],body:not([data-cam="1"]) #pgSet [data-k=idash]{display:none!important}
 </style>
 <style>#gears{display:none!important}#pad #reverse{height:92px;border-color:#8fd0ff}#pad button.pedal{width:56px;margin-left:6px}body.swap #pad button.pedal{margin:0 6px 0 0}#wheel{width:150px;height:150px}</style>
+<script>
+/* view styles: look + position of the speed, odometer and map, chosen per view */
+const HUD={ /* name, speed spot, map spot, width, height */
+digital:['Digital','br','bl',120,92],analog:['Analog classic','bl','br',132,132],sport:['Analog sport','br','bl',132,132],
+half:['Half dial','bc','tl',160,100],ring:['Neon ring','tl','br',116,116],lcd:['Retro LCD','tr','bl',132,78],
+drum:['Rolling digits','bc','tr',150,82],bar:['Speed bar','tc','bl',170,66],blocks:['Power blocks','bl','tr',150,84],
+pill:['Slim pill','tc','br',170,40],tape:['Speed tape','br','tl',76,140],minimal:['Big numbers','tr','tl',120,84]};
+function hudDraw(g,key,W,H,v,unit,km,lim){
+ const max=unit=='km/h'?200:125,f=Math.max(0,Math.min(1,v/max)),dist=km.toFixed(1)+(unit=='km/h'?' km':' mi');
+ const T=(t,x,y,s,c='#fff',font='system-ui,sans-serif',al='center')=>{g.fillStyle=c;g.textAlign=al;g.font='700 '+s+'px '+font;g.fillText(t,x,y)};
+ const box=(c,r=14)=>{g.fillStyle=c;g.beginPath();g.roundRect(0,0,W,H,r);g.fill()};
+ const arc=(x,y,r,a,b,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,a,b);g.stroke()};
+ const line=(x1,y1,x2,y2,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+ const needle=(x,y,r,start,sweep,face,tick,col)=>{for(let i=0;i<=10;i++){const a=start+sweep*i/10,c=Math.cos(a),s=Math.sin(a);line(x+c*(r-8),y+s*(r-8),x+c*r,y+s*r,tick,2);if(i%2==0)T(max/10*i,x+c*(r-18),y+s*(r-18)+3,9,tick)}
+  const a=start+sweep*f;line(x,y,x+Math.cos(a)*(r-10),y+Math.sin(a)*(r-10),col,4);g.fillStyle=col;g.beginPath();g.arc(x,y,6,0,7);g.fill()};
+ const X=W/2;g.clearRect(0,0,W,H);
+ if(key=='digital'){box('#0e1420e6');T(v,X,46,46);T(unit,X,62,13,'#aab3c5');T(dist,X,82,13,'#d9b77a')}
+ else if(key=='analog'){g.fillStyle='#f5f1e8';g.beginPath();g.arc(X,X,X-2,0,7);g.fill();arc(X,X,X-3,0,7,'#8a7650',4);needle(X,X,X-8,2.36,4.71,0,'#222','#c0271c');T(unit,X,X-18,11,'#555');g.fillStyle='#222';g.fillRect(X-30,H-34,60,16);T(dist,X,H-22,10)}
+ else if(key=='sport'){g.fillStyle='#14080a';g.beginPath();g.arc(X,X,X-2,0,7);g.fill();arc(X,X,X-4,2.36,7.07,'#ffffff22',5);arc(X,X,X-4,5.9,7.07,'#ff3b30',5);needle(X,X,X-9,2.36,4.71,0,'#fff','#ff3b30');T(v,X,H-30,22);T(dist,X,H-14,9,'#aab3c5')}
+ else if(key=='half'){box('#0e1420e6');arc(X,72,62,Math.PI,2*Math.PI,'#ffffff30',8);arc(X,72,62,Math.PI,Math.PI*(1+f),'#4ff0ff',8);needle(X,72,54,Math.PI,Math.PI,0,'#aab3c5','#ffd23f');T(v+' '+unit,X,88,14);T(dist,X,98,9,'#aab3c5')}
+ else if(key=='ring'){g.fillStyle='#12061ae6';g.beginPath();g.arc(X,X,X-2,0,7);g.fill();g.shadowColor='#ff4fd8';g.shadowBlur=10;arc(X,X,X-9,1.57,1.57+6.28*Math.max(.02,f),'#ff4fd8',7);g.shadowBlur=0;T(v,X,X+8,36);T(unit,X,X+24,11,'#ffd6f5');T(dist,X,X+40,9,'#ffd6f5')}
+ else if(key=='lcd'){box('#3a3f35',8);g.fillStyle='#a9c08a';g.fillRect(5,5,W-10,H-10);const m='ui-monospace,monospace';T(v,W-42,45,38,'#1d2a14',m,'right');T(unit,W-10,45,10,'#1d2a14',m,'right');T('ODO '+dist,X,66,11,'#1d2a14',m)}
+ else if(key=='drum'){box('#1b1612e6');const cell=(ch,x,y,w,h,bg,c)=>{g.fillStyle=bg;g.fillRect(x,y,w-2,h);T(ch,x+w/2-1,y+h*.76,h*.7,c,'ui-monospace,monospace')};
+  [...String(v).padStart(3,'0')].forEach((c,i)=>cell(c,33+i*28,6,28,36,'#f5f1e8','#111'));T(unit,X,54,10,'#aab3c5');
+  [...String(Math.floor(km*10)).padStart(7,'0').slice(-7)].forEach((c,i)=>cell(c,19+i*16,60,16,18,i==6?'#c0271c':'#000','#fff'))}
+ else if(key=='bar'){box('#0e1420e6',10);T(v,10,34,32,'#fff',undefined,'left');T(unit,W-10,22,12,'#aab3c5',undefined,'right');T(dist,W-10,37,11,'#d9b77a',undefined,'right');g.fillStyle='#ffffff25';g.fillRect(10,46,W-20,10);g.fillStyle=f<.5?'#3ddc84':f<.75?'#ffd23f':'#ff5a47';g.fillRect(10,46,(W-20)*f,10)}
+ else if(key=='blocks'){box('#0b0b0de6',8);for(let i=0;i<12;i++){const h=8+i*3;g.fillStyle=i<f*12?(i<7?'#3ddc84':i<10?'#ffd23f':'#ff3b30'):'#ffffff1c';g.fillRect(8+i*11.3,46-h,9,h)}T(v+' '+unit,X,65,18);T(dist,X,78,10,'#aab3c5')}
+ else if(key=='pill'){box('#0e1420e6',20);T(v,16,28,24,'#fff',undefined,'left');T(unit,62,27,11,'#aab3c5',undefined,'left');T(dist,W-14,26,12,'#d9b77a',undefined,'right')}
+ else if(key=='tape'){box('#061a12e6',10);g.save();g.beginPath();g.rect(0,4,W,H-24);g.clip();const mid=62;for(let n=Math.floor(v/10)*10-60;n<=v+60;n+=10){if(n<0)continue;const y=mid+(v-n)*1.8;line(4,y,14,y,'#52e07a',2);T(n,34,y+4,11,'#52e07a')}g.restore();g.fillStyle='#000';g.fillRect(16,46,W-20,32);T(v,48,71,24);T(dist,X,H-6,9,'#aab3c5')}
+ else{g.shadowColor='#000';g.shadowBlur=6;T(v,X,52,56);T(unit+' · '+dist,X,72,11);g.shadowBlur=0}
+ if(lim){const x=W-13,y=13;g.fillStyle='#fff';g.beginPath();g.arc(x,y,11,0,7);g.fill();arc(x,y,11,0,7,'#d22',3);T(lim,x,y+4,10,'#000')}
+}
+
+{const c=document.createElement('canvas');c.id='hud';$('spd').append(c);const g=c.getContext('2d');
+setInterval(()=>{const k=$(document.body.classList.contains('inside')?'idash':'dash').value,[,,,W,H]=HUD[k]||HUD.digital,p=devicePixelRatio||1;
+ if(c.width!=Math.round(W*p)||c.height!=Math.round(H*p)){c.width=W*p;c.height=H*p;c.style.width=W+'px';c.style.height=H+'px'}
+ g.setTransform(p,0,0,p,0,0);const u=+$('unit').value;hudDraw(g,k,W,H,+$('v').textContent||0,$('un').textContent,odo*(u>3?1:.621),$('spd').dataset.lim)},100)}
+document.head.insertAdjacentHTML('beforeend','<style>body.playing #spd#spd{display:block!important;background:none!important;border:0!important;padding:0!important;width:auto!important;height:auto!important;min-width:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important}#spd#spd>:not(#hud),#spd#spd::after{display:none!important}#hud{display:block}</style>');
+</script>
 </body></html>
