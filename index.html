@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v74'; // change the version here only
+<script>const GAME_VERSION='v75'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -663,19 +663,38 @@ const setSig=v=>{sig=sig==v?0:v;clock=0;turned=false};
 const cycle=i=>{const s=$(i);s.selectedIndex=(s.selectedIndex+1)%s.length;apply()};
 $('bL').onclick=()=>setSig(-1);$('bR').onclick=()=>setSig(1);$('bZ').onclick=()=>setSig(2);$('bhn').onclick=horn;$('blt').onclick=()=>cycle('lights');$('bwp').onclick=()=>cycle('wipe');
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.repeat)return;({h:horn,q:()=>setSig(-1),e:()=>setSig(1),z:()=>setSig(2),l:()=>cycle('lights'),v:()=>cycle('wipe')})[e.key.toLowerCase()]?.()});
-const lamp=(x,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,.12),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,.75,z);m.visible=false;car.add(m);return m};
+const lampDot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#ffff');r.addColorStop(.35,'#fffc');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+/* car lamp: a rounded oval lens with a soft glow around it */
+const lampLens=new THREE.SphereGeometry(.5,16,10);lampLens.scale(.3,.14,.08);
+const lamp=(x,z,c)=>{const m=new THREE.Mesh(lampLens,new THREE.MeshBasicMaterial({color:c}));m.position.set(x,.75,z);m.visible=false;car.add(m);
+  const g=new THREE.Sprite(new THREE.SpriteMaterial({map:lampDot,color:c,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));g.scale.set(.6,.42,1);g.position.z=Math.sign(z)*.07;m.add(g);return m};
 /* car faces +z, so its left side is +x */
 const amber=[[1,-1],[-1,1]].map(([x,side])=>({side,m:[lamp(x*.9,2.18,'#ffb020'),lamp(x*.9,-2.18,'#ffb020')]}));
 const brakes=[lamp(.65,-2.21,'#ff1500'),lamp(-.65,-2.21,'#ff1500')],rev=[lamp(.35,-2.21,'#fff'),lamp(-.35,-2.21,'#fff')];
 const bc=document.createElement('canvas');bc.width=bc.height=64;const bx=bc.getContext('2d'),gr=bx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff6d0');gr.addColorStop(1,'#000');bx.fillStyle=gr;bx.fillRect(0,0,64,64);
 const beam=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bc),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));beam.rotation.x=-Math.PI/2;car.add(beam);
 const rain=new THREE.Group();scene.add(rain);
-const pts=(n,v)=>{const a=[];for(let i=0;i<n;i++){const x=Math.random()*40-20,y=Math.random()*15,z=Math.random()*40-20;for(let j=0;j<v;j++)a.push(x,y-j*.6,z)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));return g};
+const pts=(n,v)=>{const a=[];for(let i=0;i<n;i++){let x,z;do{x=Math.random()*40-20;z=Math.random()*40-20}while(Math.hypot(x,z)<2.6);const y=Math.random()*15;for(let j=0;j<v;j++)a.push(x,y-j*.6,z)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));return g};
 const drop=new THREE.LineSegments(pts(1200,2),new THREE.LineBasicMaterial({color:'#dbeaff',transparent:true,opacity:.55})),flake=new THREE.Points(pts(1500,1),new THREE.PointsMaterial({color:'#ffffff',size:.14}));
-drop.frustumCulled=flake.frustumCulled=false;rain.add(drop,flake);
+drop.frustumCulled=flake.frustumCulled=false;
+/* round, soft snowflakes instead of squares */
+{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#ffff');r.addColorStop(.5,'#fffd');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,32,32);
+Object.assign(flake.material,{map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,size:.17,opacity:.9});}rain.add(drop,flake);
 function fall(dt,snow){const o=snow?flake:drop,q=o.geometry.attributes.position,a=q.array,t=performance.now()/1000,v=snow?1:2;drop.visible=!snow;flake.visible=snow;
  for(let i=0;i<q.count;i+=v){let y=a[i*3+1]-(snow?1.8:18)*dt;if(y<0)y+=15;for(let j=0;j<v;j++)a[(i+j)*3+1]=y-j*.6;
   if(snow){let x=a[i*3]+Math.sin(t*1.5+i)*.6*dt;a[i*3]=x}}q.needsUpdate=true}
+/* light cones: two tiny meshes, only at night in rain or fog with headlights on */
+function cones(L){
+  const on=L>0&&WX.t==2&&(WX.w=='1'||WX.w=='fog');
+  if(!cones.g){if(!on)return;
+    const g=new THREE.CylinderGeometry(.08,1.3,9,10,1,true);g.rotateX(-Math.PI/2);g.translate(0,0,4.5);
+    const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const k=p.getZ(i)<1?1:0;c.push(k,k*.95,k*.8)}
+    g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+    const m=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+    cones.g=new THREE.Group();for(const k of[-1,1]){const o=new THREE.Mesh(g,m);o.userData.k=k;o.rotation.x=.06;cones.g.add(o)}car.add(cones.g)}
+  if(cones.g.parent!==car)car.add(cones.g);
+  cones.g.visible=on;if(on)for(const o of cones.g.children){o.position.set(o.userData.k*spec.wid*.32,.7,spec.len/2);o.scale.z=L>1?1.3:1}
+}
 function extras(dt,steer){
  if(sig==1||sig==-1){if(steer*sig>.4)turned=true;else if(turned&&Math.abs(steer)<.1)sig=0}
  clock+=dt;const b=sig!=0&&clock%.7<.35;if(b!=blink&&sig)beep(b?1500:1100,.04,.08,'square');blink=b;
@@ -684,21 +703,26 @@ function extras(dt,steer){
  for(const m of[...amber[0].m,...amber[1].m,...brakes,...rev]){const p=m.position;p.z=Math.sign(p.z)*(spec.len/2+.05);p.x=Math.sign(p.x)*spec.wid*(brakes.includes(m)?.34:rev.includes(m)?.18:.46)}
  beacons.forEach((m,i)=>m.visible=!+$('lights').value||Math.floor(performance.now()/180)%2==i);
  const L=+$('lights').value,w=+$('wipe').value,wet=WX.w=='1',snowing=WX.w=='snow';
- beam.visible=L>0;beam.scale.set(7,L*11,1);beam.position.set(0,.2,spec.len/2+L*5.5);
+ beam.visible=L>0;beam.scale.set(7,L*11,1);beam.position.set(0,.2,spec.len/2+L*5.5);cones(L);
  $('bL').className=b&&(sig==-1||sig==2)?'blink':'';$('bR').className=b&&(sig==1||sig==2)?'blink':'';$('bZ').className=sig==2?'on':'';
  $('blt').className=L?'on':'';$('blt').textContent=['Lights','Low','High'][L];$('bwp').className=w?'on':'';$('bwp').textContent=['Wipers','Slow','Fast'][w];
  const old=Math.floor(phase/Math.PI);if(w)phase+=dt*(w==1?3:6);else if(phase%(2*Math.PI)>.1)phase+=dt*3;else phase=0;if(w&&Math.floor(phase/Math.PI)!=old)swish();
  rain.visible=wet||snowing;rain.position.set(car_.x,0,car_.z);if(wet||snowing)fall(dt,snowing);
- if(wet&&playing()&&drops.length<220&&Math.random()<dt*60)drops.push([Math.random()*innerWidth,Math.random()*innerHeight*.4]);if(!wet)drops=[];
+ if(wet&&playing()&&drops.length<220&&Math.random()<dt*60)drops.push([Math.random()*innerWidth,Math.random()*innerHeight*(innerHeight>innerWidth?.6:.4)]);if(!wet)drops=[];
  if(ac){const t=ac.currentTime,o=on();eng.frequency.setTargetAtTime(30+rpm/45,t,.05);engG.gain.setTargetAtTime(o&&fuel>0?(K.w||K.r?.09:.05):0,t,.1);rainG.gain.setTargetAtTime(o&&wet?.025:0,t,.2)}
 }
 function glass(y0,W){
+  const tall=innerHeight>innerWidth;d.save();
+  if(tall){const big=spec.wipers=='truck',tx=big?.95:.74,ty=big?.62:.35,tz=big?.9:.45;cab.updateMatrixWorld();C.updateMatrixWorld();
+    const P=(x,y,z)=>{const v=cab.localToWorld(new THREE.Vector3(x,y,z)).project(C);return[(v.x+1)*W/2,(1-v.y)*innerHeight/2]};
+    y0=Math.min(P(0,-.42,.77)[1],P(.38,-.298,.765)[1]);
+    d.beginPath();d.moveTo(...P(-tx,ty,tz));d.lineTo(...P(tx,ty,tz));d.lineTo(P(.97,-.43,1.08)[0],y0);d.lineTo(P(-.97,-.43,1.08)[0],y0);d.closePath();d.clip()}
  const len=spec.wipers=='truck'?y0*.82:spec.wipers=='single'?Math.min(W*.6,y0*.8):Math.min(W*.46,y0*.7),a=-Math.PI+.12+(1-Math.cos(phase))*1.05;
  for(const px of spec.wipers=='single'?[W*.5]:[W*.28,W*.72]){
   drops=drops.filter(p=>{const dx=p[0]-px,dy=p[1]-y0;return !(phase&&Math.hypot(dx,dy)<len&&Math.abs(Math.atan2(dy,dx)-a)<.22)});
   d.strokeStyle='#080a10';d.lineWidth=5;d.beginPath();d.moveTo(px,y0);d.lineTo(px+Math.cos(a)*len,y0+Math.sin(a)*len);d.stroke()}
- d.save();d.beginPath();d.moveTo(W*.05,0);d.lineTo(W*.95,0);d.lineTo(W*.82,y0);d.lineTo(W*.18,y0);d.clip();
- d.fillStyle='#e4f1ff99';for(const p of drops){d.beginPath();d.arc(p[0],p[1],3,0,7);d.fill()}d.restore()
+ d.save();if(!tall){d.beginPath();d.moveTo(W*.05,0);d.lineTo(W*.95,0);d.lineTo(W*.82,y0);d.lineTo(W*.18,y0);d.clip()}
+ d.fillStyle='#e4f1ff99';for(const p of drops){d.beginPath();d.arc(p[0],p[1],3,0,7);d.fill()}d.restore();d.restore()
 }
 let last=performance.now(),tick=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(window.paused)return;const c=car_;if(!playing())for(const k in K)K[k]=0;
@@ -1835,6 +1859,30 @@ setInterval(weatherTick,400);
 </script>
 <script>
 /* decoration that is not map data: trees, parked cars, people, beach umbrellas */
+/* sky: gradient, drifting clouds, stars at night */
+{const N=256,px=new Uint8Array(N*N*4),f=new Float32Array(N*N);
+for(let c=4,a=.5;c<=64;c*=2,a/=2){const g=[...Array(c*c)].map(Math.random);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x*c/N,v=y*c/N,i=u|0,j=v|0,s=u-i,t=v-j,at=(p,q)=>g[(q%c)*c+p%c];
+ f[y*N+x]+=a*((at(i,j)*(1-s)+at(i+1,j)*s)*(1-t)+(at(i,j+1)*(1-s)+at(i+1,j+1)*s)*t)}}
+f.forEach((v,i)=>px.set([v*255,v*255,v*255,255],i*4));
+const tex=new THREE.DataTexture(px,N,N,THREE.RGBAFormat);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.magFilter=tex.minFilter=THREE.LinearFilter;tex.needsUpdate=true;
+const U={map:{value:tex},hor:{value:new THREE.Color()},top:{value:new THREE.Color()},cloud:{value:new THREE.Color()},cover:{value:0},night:{value:0},time:{value:0}};
+const dome=new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,depthWrite:false,fog:false,
+ vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=gl_Position.w*.99999;}',
+ fragmentShader:`uniform sampler2D map;uniform vec3 hor,top,cloud;uniform float cover,night,time;varying vec3 p;
+ void main(){vec3 d=normalize(p);float h=max(d.y,0.);vec3 c=mix(hor,top,pow(h,.55));
+ vec3 g=floor(d*220.);float r=fract(sin(dot(g,vec3(12.99,78.23,37.72)))*43758.55);c+=night*step(.997,r)*smoothstep(.05,.3,h)*(1.-cover);
+ float n=texture2D(map,d.xz/(h+.25)*.28+time*vec2(.004,.0015)).r;
+ c=mix(c,cloud,smoothstep(.62-cover*.35,.82-cover*.25,n)*smoothstep(.02,.18,h));gl_FragColor=vec4(c,1.);}`}));
+dome.frustumCulled=false;dome.renderOrder=-1;
+/* colour grade: one flat see-through layer over the 3D view, updated only when time or weather changes */
+const grade=document.createElement('div');grade.id='grade';grade.style.cssText='position:fixed;inset:0;pointer-events:none';R.domElement.after(grade);let graded='';
+document.head.insertAdjacentHTML('beforeend','<style>body:not(.playing) #grade{display:none}</style>');
+dome.onBeforeRender=()=>{const t=WX.t,w=WX.w,bg=scene.background;
+ if(graded!==t+w){graded=t+w;grade.style.background=t==2?'rgba(40,80,190,.10)':t==1?'rgba(255,120,50,.10)':w=='0'?'rgba(255,190,100,.05)':'rgba(100,130,170,.07)'}U.hor.value.copy(bg);
+ U.top.value.copy(bg).multiply(new THREE.Color(w!='0'?'#b8bcc4':['#6f9fe0','#77699c','#59607e'][t]));
+ U.cloud.value.set(w=='0'?['#ffffff','#f3b9a0','#3a4764'][t]:['#d3d9df','#a2949a','#252d3b'][t]);
+ U.cover.value=w=='0'?0:1;U.night.value=t==2&&w=='0'?1:0;U.time.value=performance.now()/1000%10000};
+scene.add(dome)}
 function isScenery(o){if(!o.isInstancedMesh)return false;const t=o.geometry.type,p=o.geometry.parameters||{};
  return o.userData.deco||t=='IcosahedronGeometry'||t=='ConeGeometry'||o.material.alphaTest==.5||t=='SphereGeometry'&&p.radius==.18||t=='CylinderGeometry'&&[.04,.11,.15,.18,.22].includes(p.radiusTop)||t=='BoxGeometry'&&(p.depth==4.2||p.depth==2.2)||t=='PlaneGeometry'&&p.width==4.6}
 const isTraffic=o=>o.userData.car||o.userData.person||o.geometry.type=='BoxGeometry'&&[4.2,2.2].includes((o.geometry.parameters||{}).depth);
