@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v81'; // change the version here only
+<script>const GAME_VERSION='v82'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -2445,7 +2445,9 @@ function paint(){const W=cv.clientWidth,H=cv.clientHeight,p=Math.min(2,devicePix
 const shut=()=>{big.hidden=true;clearInterval(timer)};
 const open=()=>{stop();ox=oz=0;z=Math.max(.8,Math.min(innerWidth,innerHeight)/320);big.hidden=false;paint();clearInterval(timer);timer=setInterval(()=>document.body.classList.contains('playing')?paint():shut(),400)};
 const mini=$('map'),route_=mini.onpointerdown,free=()=>window.wdMode.get()=='free';
-mini.onpointerdown=e=>{if(!free())route_(e)};mini.onclick=()=>{if(free())open()};
+/* every view and every mode: a tap on the mini-map opens the big map */
+mini.onpointerdown=null;mini.onclick=open;
+document.head.insertAdjacentHTML('beforeend','<style>html body.playing #map#map{z-index:3!important;pointer-events:auto!important}</style>');
 const zoom=f=>{z=Math.max(.35,Math.min(5,z*f));paint()};
 $('bx').onclick=shut;$('bin').onclick=()=>zoom(1.4);$('bout').onclick=()=>zoom(1/1.4);
 $('bpin').onclick=()=>{shut();stop();$('mCity').click()};
