@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v83'; // change the version here only
+<script>const GAME_VERSION='v87'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -1925,14 +1925,14 @@ setInterval(sceneryTick,200);
 {const MODES={free:['Free drive'],pizza:['🍕 Pizza delivery',['Deliver the pizza']],amb:['🚑 Ambulance',['Reach the patient','Get to the hospital']],
  taxi:['🚕 Taxi',['Pick up your rider','Drop off your rider']],parcel:['📦 Parcel run',['Parcel 1 of 3','Parcel 2 of 3','Parcel 3 of 3']],tour:['📸 Landmark tour',['Visit sight 1 of 3','Visit sight 2 of 3','Visit sight 3 of 3']]};
 let job=null,mode='free',busy=false,token=0,last=performance.now(),lastV=0;
-document.head.insertAdjacentHTML('beforeend','<style>#modes{margin:10px 0}#mis{position:fixed;left:10px;top:140px;z-index:2;max-width:58vw;display:none}.playing #mis.on{display:block}#arw{display:inline-block;font-size:26px}#mis button{padding:4px 10px;margin-top:4px}</style>');
-document.body.insertAdjacentHTML('beforeend','<div class="p" id="mis"><div id="mt"></div><span id="arw">⬆</span> <b id="md"></b><br><button id="mx">End mission</button></div>');
+document.head.insertAdjacentHTML('beforeend','<style>#modes{margin:10px 0}#mis{position:fixed;left:10px;top:140px;z-index:2;max-width:58vw;display:none}.playing #mis.on{display:block}#arw{display:inline-block;font-size:26px}#mis button{padding:4px 10px;margin-top:4px}#mt{white-space:pre-line}</style>');
+document.body.insertAdjacentHTML('beforeend','<div class="p" id="mis"><div id="mt"></div><span id="arw">⬆</span> <b id="md"></b><br><button id="mh" hidden>Hint (half points)</button> <button id="mx">End mission</button></div>');
 const press=()=>window.wdShow&&window.wdShow();
 const beacon=new THREE.Mesh(new THREE.CylinderGeometry(2,2,40,16,1,true),new THREE.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.45,side:2,depthWrite:false,fog:false}));beacon.visible=false;scene.add(beacon);
 const metres=(a,b)=>Math.hypot((a[0]-b[0])*110540,(a[1]-b[1])*111320*Math.cos(a[0]*Math.PI/180));
 const say=t=>$('mt').textContent=t,show=()=>$('mis').classList.add('on');
 /* a flag on the maps where the mission wants you; off the map it waits at the edge, on the side to head for */
-window.wdTarget=()=>{if(!job||!job.to||!origin)return null;const t=job.to.at;return{x:-(t[1]-origin[1])*111320*Math.cos(origin[0]*Math.PI/180),z:(t[0]-origin[0])*110540}};
+window.wdTarget=()=>{if(!job||!job.to||!origin||secret(job)&&!job.hint)return null;const t=job.to.at;return{x:-(t[1]-origin[1])*111320*Math.cos(origin[0]*Math.PI/180),z:(t[0]-origin[0])*110540}};
 window.wdFlag=(g,x,y,k)=>{g.save();g.translate(x,y);g.scale(k,k);g.lineJoin=g.lineCap='round';
  g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(0,0);g.lineTo(0,-30);g.stroke();
  g.fillStyle='#e5232b';g.lineWidth=3;g.beginPath();g.moveTo(0,-30);g.lineTo(22,-23);g.lineTo(0,-15);g.closePath();g.stroke();g.fill();
@@ -1955,31 +1955,86 @@ async function places(from,r,test){const tiles=await tilesAround(from[0],from[1]
 async function onRoad(p){const els=await roadData(p.at[0],p.at[1],150);let best,d=1e9;
  for(const e of els)if(/^(primary|secondary|tertiary|residential|unclassified|living_street|service)$/.test(e.tags.highway||''))for(const g of e.geometry){const n=metres(p.at,[g.lat,g.lon]);if(n<d){d=n;best=[g.lat,g.lon]}}
  if(!best)throw'That place has no road beside it.';return{...p,at:best}}
+/* ambulance: the player gets only an address and has to know, or work out, where to go */
+const ROAD=/^(primary|secondary|tertiary|residential|unclassified|living_street)$/;
+async function patient(from,tries=4){const els=await roadData(from[0],from[1],800);
+ const pts=els.filter(e=>ROAD.test(e.tags.highway||'')&&!e.tags.tunnel&&e.tags.name).flatMap(e=>e.geometry.map(g=>({at:[g.lat,g.lon],road:e.tags.name})));
+ const near=(a,list)=>list.reduce((b,p)=>{const d=metres(a,p.at);return d<b.d?{...p,d}:b},{d:1e9});
+ const good=pts.filter(p=>{const d=metres(from,p.at);return d>300&&d<800}).sort(()=>Math.random()-.5);
+ if(!good.length)throw'No named street to send you to here. Try another place.';
+ for(const c of good.slice(0,tries)){try{const r=await fetch(`https://photon.komoot.io/reverse?lat=${c.at[0]}&lon=${c.at[1]}&limit=10&radius=0.1`,{signal:AbortSignal.timeout(6000)}),d=await r.json();
+   for(const f of d.features){const q=f.properties;if(!q.housenumber||!q.street)continue;const at=[f.geometry.coordinates[1],f.geometry.coordinates[0]],p=near(at,pts.filter(p=>p.road==q.street));
+    if(p.d<60&&metres(from,p.at)>150)return{at:p.at,name:q.housenumber+' '+q.street}}}catch{break}}
+ const c=good[0],x=near(c.at,pts.filter(p=>p.road!=c.road));
+ return{at:c.at,name:c.road+(x.d<150?', near '+x.road:''),road:c.road,cross:x.d<150?x.road:''}}
+/* every hospital round the patient; the search widens until the closest one is certain */
+async function hospitals(at){for(const r of[3000,6000,10000]){const list=(await places(at,r,t=>t.subclass=='hospital'||t.class=='hospital')).filter(h=>h.d<=r);if(list.length)return list}
+ throw'No hospital is mapped within 10 km of here. Try another place.'}
+/* taxi: the passenger only names a well-known place; the player has to know where it is */
+const FAMOUS=/^(museum|attraction|monument|castle|theatre|cinema|townhall|library|university|stadium|zoo|park|cathedral|place_of_worship|railway|station|mall|marketplace)$/;
+async function famous(from,seen){for(const r of[1500,3000,6000]){
+  const list=(await places(from,r,t=>FAMOUS.test(t.subclass)||FAMOUS.test(t.class))).filter(p=>p.d>300&&p.d<=r&&!seen.includes(p.name));
+  if(list.length>2||r==6000&&list.length){const p=list[Math.floor(Math.random()*list.length)];seen.push(p.name);
+    try{return{...await onRoad(p),poi:p.at}}catch{return{...p,poi:p.at}}}}
+ throw'No well-known places are mapped near here. Try another place.'}
+/* parcels: three addresses at once, and the player picks the order */
+const length=(from,list)=>list.reduce((s,p,i)=>s+metres(i?list[i-1].at:from,p.at),0);
+const orders=l=>l.length<2?[l]:l.flatMap((p,i)=>orders(l.filter((_,k)=>k!=i)).map(o=>[p,...o]));
+async function round(j,from){const list=[];for(let i=0;i<9&&list.length<3;i++){const p=await patient(from);if(list.every(q=>q.name!=p.name&&metres(q.at,p.at)>120))list.push(p)}
+ if(list.length<3)throw'Not enough different addresses here. Try another place.';
+ j.todo=list;j.best=Math.min(...orders(list).map(o=>length(from,o)));j.path=0;j.at=from}
+const nearest_to=(a,list)=>list.reduce((b,p)=>metres(a,p.at)<metres(a,b.at)?p:b);
+/* pizza: the caller does not know the address and can only describe where they are */
+const SEEN=/^(school|pharmacy|bank|cafe|restaurant|fast_food|supermarket|bakery|fuel|park|cinema|library|museum|place_of_worship|post|police|fire_station|hotel|cinema|theatre|townhall)$/;
+const WAYS=['north','north-east','east','south-east','south','south-west','west','north-west'];
+async function caller(from){let corner;
+ for(let i=0;i<5;i++){const p=await patient(from,0);
+  const by=(await places(p.at,300,t=>SEEN.test(t.subclass)||SEEN.test(t.class))).find(q=>q.d>30&&q.d<=300);
+  if(by){const way=WAYS[(Math.round(Math.atan2((p.at[1]-by.at[1])*Math.cos(p.at[0]*Math.PI/180),p.at[0]-by.at[0])/(Math.PI/4))+8)%8];
+   return{at:p.at,name:`I’m on ${p.road}, about ${Math.round(by.d/10)*10} m ${way} of ${by.name}.`}}
+  if(p.cross)corner={at:p.at,name:`I’m on ${p.road}, near the corner with ${p.cross}.`}}
+ if(corner)return corner;throw'Nothing near here to describe. Try another place.'}
+/* in these legs nothing is shown unless the player asks for a hint */
+const secret=j=>j.mode=='amb'||j.mode=='pizza'||j.mode=='parcel'||j.mode=='taxi'&&j.stage==1;
+window.wdSecret=()=>!!job&&!job.hint&&secret(job);
 async function target(j){const from=here();
- if(j.mode=='amb'&&j.stage==1){const h=(await places(from,2000,t=>t.subclass=='hospital'||t.class=='hospital'))[0];if(h)return onRoad(h);return{...await spot(from,250,600),name:'transfer point (no hospital on the map nearby)'}}
+ if(j.mode=='pizza')return caller(from);
+ if(j.mode=='parcel'){if(!j.todo)await round(j,from);return nearest_to(from,j.todo)}
+ if(j.mode=='taxi'&&j.stage==1)return famous(from,j.seen);
+ if(j.mode=='amb'){if(j.stage==0){const p=await patient(from);j.hosp=await hospitals(p.at);j.patient=p;return p}
+  const h=j.hosp[0];try{return{...await onRoad(h),poi:h.at}}catch{return{...h,poi:h.at}}}
  if(j.mode=='tour'){const list=(await places(from,900,t=>/^(museum|attraction|monument|castle|gallery|library|theatre|townhall)$/.test(t.subclass||t.class))).filter(p=>p.d>80&&!j.seen.includes(p.name));
   if(!list.length)throw'No more sights near here.';const p=list[Math.floor(Math.random()*Math.min(5,list.length))];j.seen.push(p.name);return onRoad(p)}
  return spot(from,200,500)}
-async function next(){const j=job,mine=token;busy=true;beacon.visible=false;j.to=null;say('Finding your destination…');$('md').textContent='';
- try{const t=await target(j);if(mine!=token)return;j.to=t;const d=metres(here(),t.at);j.left=j.limit=Math.round(d*1.4/9+20);
-  say(MODES[j.mode][1][j.stage]+(t.name?': '+t.name:'')+' · stop at the beam')}
+async function next(){const j=job,mine=token;busy=true;beacon.visible=false;j.to=null;j.hint=false;$('mh').hidden=true;$('arw').hidden=secret(j);say('Finding your destination…');$('md').textContent='';
+ try{const t=await target(j);if(mine!=token)return;j.to=t;const d=metres(here(),t.at);j.left=j.limit=Math.round(d*1.4/9+(secret(j)?90:20));if(secret(j))$('mh').hidden=false;
+  say(j.mode=='pizza'?'🍕 “'+t.name+'”':j.mode=='parcel'?'Deliver in any order:\n'+j.todo.map(p=>'📦 '+p.name).join('\n'):j.mode=='taxi'&&j.stage==1?'“Take me to '+t.name+', please.”':j.mode!='amb'?MODES[j.mode][1][j.stage]+(t.name?': '+t.name:'')+' · stop at the beam':j.stage==0?'Patient at '+t.name+'. Find the address and stop there.':'Patient on board. Take them to the hospital nearest to '+j.patient.name+'.')}
  catch(e){if(mine!=token)return;say(typeof e=='string'?e:'The map did not answer. Press End mission and try again.')}busy=false}
 function begin(){stop();if(mode=='free'||!origin)return;job={mode,stage:0,score:0,bumps:0,seen:[],start:here()};show();next()}
 $('start').addEventListener('click',()=>{if(!job)begin()});
-function arrive(){const j=job,late=j.left<0;j.score+=late?50:100+Math.round(j.left)*10;
+function arrive(wrong){const j=job,late=j.left<0;let got=late?50:100+Math.round(j.left)*10;if(j.hint)got/=2;if(wrong)got/=2;j.score+=Math.round(got);
+ let note=j.mode=='amb'&&j.stage==1?(wrong?`That was ${wrong}. The nearest was ${j.hosp[0].name}. `:`Right, ${j.hosp[0].name} was the nearest. `):'';
  if(++j.stage<MODES[j.mode][1].length){next();return}
+ if(j.mode=='parcel'){if(j.path<=j.best+1){j.score+=300;note='Best order, +300! '}else note=`Your order was ${Math.round(j.path-j.best)} m longer than the best one. `}
  if(j.mode=='amb'||j.mode=='taxi')j.score+=Math.max(0,200-j.bumps*50);
  let best=0;try{best=+localStorage.getItem('wd-best-'+j.mode)||0;localStorage.setItem('wd-best-'+j.mode,Math.max(best,j.score))}catch{}
- const done=`Done! ${j.score} points${j.score>best?' · new best':' · best '+best}. Next job soon…`;beacon.visible=false;j.to=null;say(done);$('md').textContent='';const mine=token;setTimeout(()=>{if(mine==token)begin()},6000)}
+ const done=`${note}Done! ${j.score} points${j.score>best?' · new best':' · best '+best}. Next job soon…`;beacon.visible=false;j.to=null;say(done);$('md').textContent='';$('mh').hidden=true;const mine=token;setTimeout(()=>{if(mine==token)begin()},secret(j)?10000:6000)}
 setInterval(()=>{const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;if(window.paused)return;const v=car_.v;
- if(job&&origin&&metres(job.start,here())>8000){begin()}
+ if(job&&origin&&metres(job.start,here())>(job.mode=='tour'?8000:15000)){begin()}
  if(!job||!job.to||busy||!playing()||!origin){lastV=v;return}
  if(Math.abs(lastV)>5&&Math.abs(v)<1&&!K.s&&!K[' '])job.bumps++;lastV=v;
- job.left-=dt;const me=here(),t=job.to.at,d=metres(me,t),kx=111320*Math.cos(origin[0]*Math.PI/180);
- const x=-(t[1]-origin[1])*kx,z=(t[0]-origin[0])*110540;beacon.position.set(x,20,z);beacon.visible=true;
+ job.left-=dt;const me=here();if(job.mode=='parcel')job.to=nearest_to(me,job.todo);const t=job.to.at,d=metres(me,t),kx=111320*Math.cos(origin[0]*Math.PI/180);
+ const x=-(t[1]-origin[1])*kx,z=(t[0]-origin[0])*110540;const open=!secret(job)||job.hint;beacon.position.set(x,20,z);beacon.visible=open;
  $('arw').style.transform=`rotate(${car_.h-Math.atan2(x-car_.x,z-car_.z)}rad)`;
- $('md').textContent=`${Math.round(d)} m · ${job.left<0?'late':Math.ceil(job.left)+' s'} · ${job.score} pts`;
- if(d<15&&Math.abs(v)<3)arrive()},100);
+ $('md').textContent=`${open?Math.round(d)+' m · ':''}${job.left<0?'late':Math.ceil(job.left)+' s'} · ${job.score} pts`;
+ if(Math.abs(v)>=3)return;
+ if(job.mode=='parcel'){const hit=job.todo.find(p=>metres(me,p.at)<25);if(hit){job.todo=job.todo.filter(p=>p!=hit);job.path+=metres(job.at,hit.at);job.at=hit.at;arrive()}}
+ else if(job.mode=='taxi'&&job.stage==1){if(d<25||metres(me,job.to.poi)<80)arrive()}
+ else if(job.mode!='amb'){if(d<(job.mode=='pizza'?25:15))arrive()}
+ else if(job.stage==0){if(d<25)arrive()}
+ else{const best=job.hosp[0],at=job.hosp.find(h=>metres(me,h.at)<100);
+  if(d<25||metres(me,best.at)<100||at&&at.d<best.d+150)arrive();else if(at)arrive(at.name)}},100);
+$('mh').onclick=()=>{if(job&&job.to){job.hint=true;$('mh').hidden=true;$('arw').hidden=false}};
 /* the mode is chosen on the main menu */
 window.wdMode={list:MODES,get:()=>mode,set:k=>{if(k==mode)return;stop();mode=k;press();try{localStorage.setItem('wd-mode',k)}catch{}}};
 try{const m=localStorage.getItem('wd-mode');if(MODES[m])mode=m}catch{}
@@ -2448,7 +2503,7 @@ function paint(){const W=cv.clientWidth,H=cv.clientHeight,p=Math.min(2,devicePix
  const label=(t,x,y,size,c)=>{g.font='600 '+size+'px system-ui';const w=g.measureText(t).width;
   if(x<w/2||x>W-w/2||y<size||y>H-size||used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2+6&&Math.abs(u[1]-y)<size+4))return;used.push([x,y,w]);
   g.lineWidth=4;g.strokeStyle='#111';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
- if($('marks').value=='1')for(const m of marks){const x=X(m),y=Y(m);label('★ '+m.name,x,y,13,'#ffd76a')}
+ if($('marks').value=='1'&&!(window.wdSecret&&wdSecret()))for(const m of marks){const x=X(m),y=Y(m);label('★ '+m.name,x,y,13,'#ffd76a')}
  const names=new Set();for(const r of roads){const n=r.t.name;if(!n||names.has(n))continue;const q=r.p.flatMap((a,i)=>i?[{x:(a.x+r.p[i-1].x)/2,z:(a.z+r.p[i-1].z)/2},a]:[a]).find(q=>{const x=X(q),y=Y(q);return x>60&&x<W-60&&y>30&&y<H-30});if(q){names.add(n);label(n,X(q),Y(q),14,'#fff')}}
  const q=window.wdTarget&&wdTarget();if(q)wdFlag(g,Math.max(24,Math.min(W-36,X(q))),Math.max(105,Math.min(H-125,Y(q))),1.4);
  g.save();g.translate(X(car_),Y(car_));g.rotate(-car_.h);g.fillStyle='#e5232b';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(0,-18);g.lineTo(12,13);g.lineTo(0,6);g.lineTo(-12,13);g.closePath();g.fill();g.stroke();g.restore()}
