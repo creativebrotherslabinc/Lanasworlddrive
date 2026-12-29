@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v76'; // change the version here only
+<script>const GAME_VERSION='v77'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -110,7 +110,7 @@ function kindOf(b,area){const t=b.t,k=t.building,lv=parseFloat(t['building:level
  if(area<=260)return'house';
  return area>1200?'industrial':'apartments'}
 const bTex=(draw,w=128,h=128)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,(col,x,y,W,H)=>{g.fillStyle=col;g.fillRect(x,y,W,H)});const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
-let bMats;
+let bMats,bCache=new Map();
 function buildingMats(){if(bMats)return bMats;
  const m=map=>new THREE.MeshLambertMaterial({map,vertexColors:true,side:2});
  const win=(R,x,y,w,h)=>{R('#f4f4f4',x-4,y-4,w+8,h+8);R('#34495e',x,y,w,h);R('#f4f4f4',x+w/2-1,y,3,h);R('#f4f4f4',x,y+h/2,w,3)};
@@ -139,7 +139,14 @@ function makeBuildings(){
  const slab=(e,s0,s1,y0,y1,d,colr)=>{const A=at_(e,s0,0),B=at_(e,s1,0),C=at_(e,s1,d),D=at_(e,s0,d);
   quad('plain',colr,D,C,y0,y1,0,1,0,1);quad('plain',colr,A,D,y0,y1,0,1,0,1);quad('plain',colr,C,B,y0,y1,0,1,0,1);flat_(colr,A,B,C,D,y1,y1);flat_(colr,A,B,C,D,y0,y0)};
  const pane=(e,s0,s1,y0,y1,d)=>quad('pane','#ffffff',at_(e,s0,d),at_(e,s1,d),y0,y1,0,1,0,1);
+ /* reuse buildings already generated: only new ones are built, far ones are forgotten */
+ const kept=new Map(),lat0=origin?origin[0]:0,lon0=origin?origin[1]:0,kx=111320*Math.cos(lat0*Math.PI/180);
  for(const b of blds){
+  const o0=b.p[0],key=b.id+'|'+b.p.length+'|'+(lat0+o0.z/110540).toFixed(4)+'|'+(lon0-o0.x/kx).toFixed(4),hit=bCache.get(key);
+  if(hit){b.kind=hit.kind;b.h=hit.h;const mx=o0.x-hit.x,mz=o0.z-hit.z;
+   for(const[n,q]of hit.parts){const o=bins[n]||(bins[n]={p:[],u:[],c:[]});for(let i=0;i<q.p.length;i+=3)o.p.push(q.p[i]+mx,q.p[i+1],q.p[i+2]+mz);for(const v of q.u)o.u.push(v);for(const v of q.c)o.c.push(v)}
+   kept.set(key,hit);continue}
+  const before={};for(const n in bins)before[n]=[bins[n].p.length,bins[n].u.length,bins[n].c.length];
   let p=b.p.slice();const f=p[0],l=p[p.length-1];if(Math.hypot(f.x-l.x,f.z-l.z)<.05)p.pop();if(p.length<3)continue;
   let A=0;p.forEach((a,i)=>{const c=p[(i+1)%p.length];A+=a.x*c.z-c.x*a.z});A/=2;if(A<0)p.reverse();const area=Math.abs(A);
   const t=b.t,k=b.kind=kindOf(b,area),id=b.id;
@@ -211,7 +218,10 @@ function makeBuildings(){
   if(k=='house'&&pitched&&area>60&&id%3)block(c.x+ux*best.du*.25,wall+rise*.4,c.z+uz*best.du*.25,.6,rise*.6+.7,.6,'#8a4a3a');
   if(!pitched&&area>200&&k!='garage'&&inside(c.x,c.z))block(c.x,wall,c.z,3,1.4,2.4,'#b4b8bc');
   if(k=='church'){block(c.x,wall,c.z,2.4,rise+3,2.4,'#d8d2c6');block(c.x,wall+rise+3,c.z,.2,2,.2,'#4a4f57');b.h=wall+rise+5}
+  const parts=[];for(const n in bins){const o=bins[n],[i,j,k]=before[n]||[0,0,0];if(o.p.length>i)parts.push([n,{p:o.p.slice(i),u:o.u.slice(j),c:o.c.slice(k)}])}
+  kept.set(key,{parts,x:o0.x,z:o0.z,kind:b.kind,h:b.h});
  }
+ bCache=kept;
  for(const[key,o]of Object.entries(bins)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.computeVertexNormals();world.add(new THREE.Mesh(g,M[key]))}
 }
 </script><script>
