@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v78'; // change the version here only
+<script>const GAME_VERSION='v79'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -127,22 +127,9 @@ function buildingMats(){if(bMats)return bMats;
   plain:m(null),
   door:m(bTex((g,R)=>{R('#f4f4f4',0,0,128,128);R('#6b3f28',12,8,104,120);R('#8a5636',26,22,76,40);R('#8a5636',26,74,76,40);R('#e7c46a',94,66,12,10)})),
   gdoor:m(bTex((g,R)=>{R('#eee',0,0,128,128);for(let y=4;y<128;y+=24)R('#999',0,y,128,4)}))}}
-function showDetail(){if(world)for(const o of world.children){const l=o.userData.lod;if(l)o.visible=Math.hypot(l[0]-car_.x,l[1]-car_.z)<180}}
-setInterval(showDetail,300);
-/* make the buildings for a new area a few at a time, so the game keeps moving */
-async function warm(d){const[lat,lon]=d.center,kx=111320*Math.cos(lat*Math.PI/180),P=g=>({x:-(g.lon-lon)*kx,z:(g.lat-lat)*110540}),R_=[],B=[];
-  for(const e of d.elements){const t=e.tags||{};if(!e.geometry)continue;const p=e.geometry.map(P);
-    if(t.highway&&DRIVE.test(t.highway)&&t.area!=='yes')R_.push({p,t,id:e.id,w:parseFloat(t.width)||(t.lanes?t.lanes*3.3:WIDTH[t.highway.replace('_link','')]),one:['yes','1','true'].includes(t.oneway)||t.junction==='roundabout'||t.highway==='motorway'?1:t.oneway==='-1'?-1:0});
-    else if(t.building&&p.length>3)B.push({p,t,id:e.id,name:t.name||t.brand,h:6})}
-  for(let i=0;i<B.length;){const was=[roads,blds,origin],start=performance.now();roads=R_;blds=B;origin=d.center;
-    try{do{makeBuildings(B.slice(i,i+=2))}while(i<B.length&&performance.now()-start<8)}finally{[roads,blds,origin]=was}
-    await new Promise(r=>setTimeout(r))}}
-function makeBuildings(only){
+function makeBuildings(){
  const M=buildingMats(),bins={},col=new THREE.Color();
- let tag='';const groups={},bin=n=>{const S=n.indexOf('#')>0&&!n.endsWith('#')?groups:bins;return S[n]||(S[n]={p:[],u:[],c:[]})};
-  /* small details go in their own 80 m groups, which are hidden when far from the car */
-  const fine=draw=>{tag=here_;draw();tag=''};let here_='';
-  const tri=(key,hex,pts,uvs)=>{const o=bin(key+tag);col.set(hex);pts.forEach((q,i)=>{o.p.push(...q);o.u.push(...uvs[i]);o.c.push(col.r,col.g,col.b)})};
+ const tri=(key,hex,pts,uvs)=>{const o=bins[key]||(bins[key]={p:[],u:[],c:[]});col.set(hex);pts.forEach((q,i)=>{o.p.push(...q);o.u.push(...uvs[i]);o.c.push(col.r,col.g,col.b)})};
  const quad=(key,hex,a,b,y0,y1,u0,u1,v0,v1)=>{const A=[a.x,y0,a.z],B=[b.x,y0,b.z],C=[b.x,y1,b.z],D=[a.x,y1,a.z];tri(key,hex,[A,B,C,A,C,D],[[u0,v0],[u1,v0],[u1,v1],[u0,v0],[u1,v1],[u0,v1]])};
  const PAL={house:['#f2e3c6','#b8cfe0','#c9d8b6','#e9b8a0','#f4f1ea','#c2755c','#d9c3a0'],garage:['#d6d0c4','#bfc4c8'],apartments:['#c98a6e','#e0cdae','#b9bfc6','#a9705c'],shop:['#e6d3b1','#c46f58','#9db8c4','#d9d4ca'],office:['#ffffff','#cfe0ee','#e3d9c8'],industrial:['#c3c9ce','#b9b1a3','#a9bac2'],church:['#ffffff','#e6dccb'],civic:['#c8745a','#e6d9bd']};
  const ROOFS=['#8c3b2e','#4a4f57','#6a4a37','#35566b','#5d6b46'];
@@ -154,13 +141,12 @@ function makeBuildings(only){
  const pane=(e,s0,s1,y0,y1,d)=>quad('pane','#ffffff',at_(e,s0,d),at_(e,s1,d),y0,y1,0,1,0,1);
  /* reuse buildings already generated: only new ones are built, far ones are forgotten */
  const kept=new Map(),lat0=origin?origin[0]:0,lon0=origin?origin[1]:0,kx=111320*Math.cos(lat0*Math.PI/180);
- for(const b of only||blds){
-  const o0=b.p[0],cell='#'+Math.floor(o0.x/80)+','+Math.floor(o0.z/80),name=n=>n.endsWith('#')?n.slice(0,-1)+cell:n,key=b.id+'|'+b.p.length+'|'+(lat0+o0.z/110540).toFixed(4)+'|'+(lon0-o0.x/kx).toFixed(4),hit=bCache.get(key);
+ for(const b of blds){
+  const o0=b.p[0],key=b.id+'|'+b.p.length+'|'+(lat0+o0.z/110540).toFixed(4)+'|'+(lon0-o0.x/kx).toFixed(4),hit=bCache.get(key);
   if(hit){b.kind=hit.kind;b.h=hit.h;const mx=o0.x-hit.x,mz=o0.z-hit.z;
-   for(const[n,q]of hit.parts){const o=bin(name(n));for(let i=0;i<q.p.length;i+=3)o.p.push(q.p[i]+mx,q.p[i+1],q.p[i+2]+mz);for(const v of q.u)o.u.push(v);for(const v of q.c)o.c.push(v)}
-   (only?bCache:kept).set(key,hit);continue}
-  here_=cell;const fk='plain'+cell,fo=groups[fk],fb=fo?[fo.p.length,fo.u.length,fo.c.length]:[0,0,0];
-   const before={};for(const n in bins)before[n]=[bins[n].p.length,bins[n].u.length,bins[n].c.length];
+   for(const[n,q]of hit.parts){const o=bins[n]||(bins[n]={p:[],u:[],c:[]});for(let i=0;i<q.p.length;i+=3)o.p.push(q.p[i]+mx,q.p[i+1],q.p[i+2]+mz);for(const v of q.u)o.u.push(v);for(const v of q.c)o.c.push(v)}
+   kept.set(key,hit);continue}
+  const before={};for(const n in bins)before[n]=[bins[n].p.length,bins[n].u.length,bins[n].c.length];
   let p=b.p.slice();const f=p[0],l=p[p.length-1];if(Math.hypot(f.x-l.x,f.z-l.z)<.05)p.pop();if(p.length<3)continue;
   let A=0;p.forEach((a,i)=>{const c=p[(i+1)%p.length];A+=a.x*c.z-c.x*a.z});A/=2;if(A<0)p.reverse();const area=Math.abs(A);
   const t=b.t,k=b.kind=kindOf(b,area),id=b.id;
@@ -207,11 +193,11 @@ function makeBuildings(only){
    if(k=='house'){const n=Math.max(1,Math.floor(L/2.8)),step=L/n;
     for(let f=0;f<floors;f++)for(let j=0;j<n;j++){const s=(j+.5)*step,y=f*floorH+.95,w=Math.min(1.15,step-1);if(w<.6||y+1.35>wall)continue;
      if(f==0&&e===door&&Math.abs(s-(L>4?L*.22:L/2))<1.4)continue;
-     pane(e,s-w/2,s+w/2,y,y+1.3,.07);fine(()=>{slab(e,s-w/2-.1,s+w/2+.1,y-.12,y,.17,trim_);slab(e,s-w/2-.08,s+w/2+.08,y+1.3,y+1.42,.12,trim_)});
-     if(id%2&&step-w>1.1)fine(()=>{for(const o of[-w/2-.32,w/2+.04])slab(e,s+o,s+o+.28,y,y+1.3,.09,shut)})}}
+     pane(e,s-w/2,s+w/2,y,y+1.3,.07);slab(e,s-w/2-.1,s+w/2+.1,y-.12,y,.17,trim_);slab(e,s-w/2-.08,s+w/2+.08,y+1.3,y+1.42,.12,trim_);
+     if(id%2&&step-w>1.1)for(const o of[-w/2-.32,w/2+.04])slab(e,s+o,s+o+.28,y,y+1.3,.09,shut)}}
    if((k=='apartments'||k=='civic')&&L>=3){const n=Math.max(1,Math.round(L/3));
     for(let f=1;f<floors;f++){const y=f*floorH;slab(e,0,L,y-.06,y+.06,.1,'#d9d2c3');
-     if(k=='apartments'&&id%2)for(let j=f%2;j<n;j+=2){const s=(j+.5)*L/n;slab(e,s-1,s+1,y+.06,y+.18,.9,'#bdb8ae');fine(()=>{slab(e,s-1,s+1,y+1.02,y+1.1,.92,'#2b2f36');for(let r=-1;r<=1.01;r+=.4)slab(e,s+r-.02,s+r+.02,y+.18,y+1.02,.9,'#2b2f36')})}}}
+     if(k=='apartments'&&id%2)for(let j=f%2;j<n;j+=2){const s=(j+.5)*L/n;slab(e,s-1,s+1,y+.06,y+.18,.9,'#bdb8ae');slab(e,s-1,s+1,y+1.02,y+1.1,.92,'#2b2f36');for(let r=-1;r<=1.01;r+=.4)slab(e,s+r-.02,s+r+.02,y+.18,y+1.02,.9,'#2b2f36')}}}
    if(k=='office')for(let f=1;f<floors;f++)slab(e,0,L,f*floorH-.08,f*floorH+.08,.12,'#dfe3e8');
    if(k=='shop'&&L>=3){const colr=['#b5382e','#2f5d50','#27466b','#c98a1e'][id%4],A=at_(e,.2,0),B=at_(e,L-.2,0),C=at_(e,L-.2,1.1),D=at_(e,.2,1.1);
     flat_(colr,A,B,C,D,3.05,2.6);quad('plain',colr,D,C,2.38,2.6,0,1,0,1);
@@ -220,7 +206,7 @@ function makeBuildings(only){
    slab(e,a,z,0,.22,1.3,'#a9a296');slab(e,a+.3,z-.3,0,.11,1.65,'#a9a296');
    if(wall>2.7){flat_(roofHex,at_(e,a,0),at_(e,z,0),at_(e,z,1.45),at_(e,a,1.45),2.95,2.55);slab(e,a+.06,a+.18,.22,2.6,1.3,trim_);slab(e,z-.18,z-.06,.22,2.6,1.3,trim_)}
    /* clipped shrubs along the front */
-   for(let q=.5;q<e.L-.4;q+=1.1)if(q<a-.3||q>z+.3){const c_=at_(e,q,.6);if(nearest(c_).d>5)fine(()=>slab(e,q-.4,q+.4,0,.55+(q%2)*.15,.75,(q|0)%2?'#4f7f3c':'#5e8f46'))}}
+   for(let q=.5;q<e.L-.4;q+=1.1)if(q<a-.3||q>z+.3){const c_=at_(e,q,.6);if(nearest(c_).d>5)slab(e,q-.4,q+.4,0,.55+(q%2)*.15,.75,(q|0)%2?'#4f7f3c':'#5e8f46')}}
   if(k=='garage'&&door){const e=door;if(nearest(at_(e,e.L/2,3)).d>4)flat_('#8e8b85',at_(e,.2,0),at_(e,e.L-.2,0),at_(e,e.L-.2,3),at_(e,.2,3),.04,.04)}
   /* roof surface, following the exact outline */
   const halves=pitched?[1,-1].map(s=>{const out=[];p.forEach((a,i)=>{const c=p[(i+1)%p.length],x=across(a)*s,y=across(c)*s;if(x>=0)out.push(a);if(x*y<0){const f_=x/(x-y);out.push({x:a.x+(c.x-a.x)*f_,z:a.z+(c.z-a.z)*f_})}});return out}):[p];
@@ -232,14 +218,11 @@ function makeBuildings(only){
   if(k=='house'&&pitched&&area>60&&id%3)block(c.x+ux*best.du*.25,wall+rise*.4,c.z+uz*best.du*.25,.6,rise*.6+.7,.6,'#8a4a3a');
   if(!pitched&&area>200&&k!='garage'&&inside(c.x,c.z))block(c.x,wall,c.z,3,1.4,2.4,'#b4b8bc');
   if(k=='church'){block(c.x,wall,c.z,2.4,rise+3,2.4,'#d8d2c6');block(c.x,wall+rise+3,c.z,.2,2,.2,'#4a4f57');b.h=wall+rise+5}
-  const parts=[];const keep=(n,o,[i,j,k])=>{if(o&&o.p.length>i)parts.push([n,{p:o.p.slice(i),u:o.u.slice(j),c:o.c.slice(k)}])};for(const n in bins)keep(n,bins[n],before[n]||[0,0,0]);keep('plain#',groups[fk],fb);
-  (only?bCache:kept).set(key,{parts,x:o0.x,z:o0.z,kind:b.kind,h:b.h});
+  const parts=[];for(const n in bins){const o=bins[n],[i,j,k]=before[n]||[0,0,0];if(o.p.length>i)parts.push([n,{p:o.p.slice(i),u:o.u.slice(j),c:o.c.slice(k)}])}
+  kept.set(key,{parts,x:o0.x,z:o0.z,kind:b.kind,h:b.h});
  }
- if(only)return;
  bCache=kept;
- for(const[key,o]of Object.entries(bins).concat(Object.entries(groups))){if(!o.p.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.computeVertexNormals();const[mat_,at]=key.split('#'),mesh=new THREE.Mesh(g,M[mat_]);
-   if(at){const[i,j]=at.split(',').map(Number);mesh.userData.lod=[i*80+40,j*80+40]}world.add(mesh)}
-  showDetail()
+ for(const[key,o]of Object.entries(bins)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.computeVertexNormals();world.add(new THREE.Mesh(g,M[key]))}
 }
 </script><script>
 /* fast map downloads: saved copies first, then both servers at once, 14 s limit */
@@ -343,7 +326,7 @@ async function load(lat,lon){
  let why=[];
  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter']){
   try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw r.status;
-   const d=await r.json();d.center=[lat,lon];if(lat!=want[0]||lon!=want[1])return 0;await warm(d).catch(console.warn);if(lat!=want[0]||lon!=want[1])return 0;build(d);grow=true;return}catch(e){why.push(new URL(u).host+': '+(e.message||'error '+e));console.warn(u,e)}
+   const d=await r.json();d.center=[lat,lon];if(lat!=want[0]||lon!=want[1])return 0;build(d);grow=true;return}catch(e){why.push(new URL(u).host+': '+(e.message||'error '+e));console.warn(u,e)}
  }
  if(lat!=want[0]||lon!=want[1])return;
  if(!origin&&tries++<3){$('msg').textContent='The map servers are slow. Trying again…';setTimeout(()=>{if(lat==want[0]&&lon==want[1]&&!origin)load(lat,lon)},4000);return}
@@ -1352,7 +1335,6 @@ setInterval(async()=>{if(Math.abs(car_.v)>=1.5||K.w||K.s||K.r)moving=Date.now();
  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'])try{
   const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!res.ok)continue;
   const d=await res.json();if(origin!==from)break;
-  d.center=[lat,lon];await warm(d).catch(console.warn);if(origin!==from)break;
   const[cLat,cLon]=here(),{h,v}=car_,gear=document.querySelector('#gears [aria-pressed=true]')?.dataset.g;
   d.center=[lat,lon];d.r=R0;d.lht=lht;grow=false;build(d);
   const x=-(cLon-lon)*111320*Math.cos(lat*Math.PI/180),z=(cLat-lat)*110540;
