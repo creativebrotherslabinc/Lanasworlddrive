@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v88'; // change the version here only
+<script>const GAME_VERSION='v89'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -740,15 +740,26 @@ function extras(dt,steer){
  if(ac){const t=ac.currentTime,o=on();eng.frequency.setTargetAtTime(30+rpm/45,t,.05);engG.gain.setTargetAtTime(o&&fuel>0?(K.w||K.r?.09:.05):0,t,.1);rainG.gain.setTargetAtTime(o&&wet?.025:0,t,.2)}
 }
 function glass(y0,W){
-  const tall=innerHeight>innerWidth;d.save();
-  if(tall){const big=spec.wipers=='truck',tx=big?.95:.74,ty=big?.62:.35,tz=big?.9:.45;cab.updateMatrixWorld();C.updateMatrixWorld();
-    const P=(x,y,z)=>{const v=cab.localToWorld(new THREE.Vector3(x,y,z)).project(C);return[(v.x+1)*W/2,(1-v.y)*innerHeight/2]};
-    y0=Math.min(P(0,-.42,.77)[1],P(.38,-.298,.765)[1]);
-    d.beginPath();d.moveTo(...P(-tx,ty,tz));d.lineTo(...P(tx,ty,tz));d.lineTo(P(.97,-.43,1.08)[0],y0);d.lineTo(P(-.97,-.43,1.08)[0],y0);d.closePath();d.clip()}
- const len=spec.wipers=='truck'?y0*.82:spec.wipers=='single'?Math.min(W*.6,y0*.8):Math.min(W*.46,y0*.7),a=-Math.PI+.12+(1-Math.cos(phase))*1.05;
- for(const px of spec.wipers=='single'?[W*.5]:[W*.28,W*.72]){
-  drops=drops.filter(p=>{const dx=p[0]-px,dy=p[1]-y0;return !(phase&&Math.hypot(dx,dy)<len&&Math.abs(Math.atan2(dy,dx)-a)<.22)});
-  d.strokeStyle='#080a10';d.lineWidth=5;d.beginPath();d.moveTo(px,y0);d.lineTo(px+Math.cos(a)*len,y0+Math.sin(a)*len);d.stroke()}
+ const tall=innerHeight>innerWidth;d.save();
+ /* pin the wipers to the base of the 3D windscreen, in portrait and landscape */
+ cab.updateMatrixWorld();C.updateMatrixWorld();
+ const P=(x,y,z)=>{const v=cab.localToWorld(new THREE.Vector3(x,y,z)).project(C);return[(v.x+1)*W/2,(1-v.y)*innerHeight/2]};
+ y0=Math.min(P(0,-.42,.77)[1],P(.38,-.298,.765)[1]);
+ const xs=[P(-.9,-.43,1.08)[0],P(.9,-.43,1.08)[0]].sort((m,n)=>m-n),x0=Math.max(W*.03,xs[0]),gw=Math.min(W*.97,xs[1])-x0;
+ const one=spec.wipers=='single',len=Math.min(gw*(one?.46:.42),y0*.75),turn=(1-Math.cos(phase))/2,a=-.04-turn*1.7,w=Math.max(3,Math.min(6,len*.014));
+ const pivots=one?[x0+gw/2]:[x0+gw*.1,x0+gw*.52];
+ for(const px of pivots){
+  /* a single wiper sweeps from left to right; a pair parks flat and lifts together */
+  const t=one?-Math.PI+.04+turn*3.05:a,c=Math.cos(t),n=Math.sin(t),at=(r,off=0)=>[px+c*r-n*off,y0+n*r+c*off];
+  drops=drops.filter(p=>{const dx=p[0]-px,dy=p[1]-y0;return !(phase&&Math.hypot(dx,dy)<len&&Math.abs(Math.atan2(dy,dx)-t)<.22)});
+  const line=(from,to,width,col)=>{d.strokeStyle=col;d.lineWidth=width;d.beginPath();d.moveTo(...from);d.lineTo(...to);d.stroke()};
+  d.lineCap='round';
+  line(at(0),at(len*.62,-w*1.6),w,'#1b1f27');/* arm */
+  line(at(len*.24),at(len),w*1.5,'#07090d');/* rubber blade */
+  line(at(len*.27,-w*.45),at(len*.97,-w*.45),1,'#7d8695');/* shine on the blade frame */
+  line(at(len*.62,-w*1.6),at(len*.62),w*1.3,'#1b1f27');/* clip joining arm and blade */
+  d.fillStyle='#12151c';d.beginPath();d.arc(px,y0,w*1.7,0,7);d.fill();/* pivot cap */
+ }
  d.save();if(!tall){d.beginPath();d.moveTo(W*.05,0);d.lineTo(W*.95,0);d.lineTo(W*.82,y0);d.lineTo(W*.18,y0);d.clip()}
  d.fillStyle='#e4f1ff99';for(const p of drops){d.beginPath();d.arc(p[0],p[1],3,0,7);d.fill()}d.restore();d.restore()
 }
