@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v89'; // change the version here only
+<script>const GAME_VERSION='v90'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -233,9 +233,22 @@ function pbf(b,a=0,end=b.length){const out=[];let i=a;const num=()=>{let v=0,m=1
 /* roads, buildings and ground come from OpenFreeMap vector tiles */
 const Z=14,N=2**Z,tileX=o=>(o+180)/360*N,tileY=a=>(1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*N;
 let tileUrl=null;const vt=new Map();
+/* tiles are downloaded and decoded in a Web Worker; the page does it itself only if the worker cannot run */
+const bg={w:null,off:false,id:0,jobs:new Map(),done:0,ms:0,fallback:0};
+async function getTile(url,x,y){const r=await net_(url,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw r.status;return decode(new Uint8Array(await r.arrayBuffer()),x,y)}
+function stopWorker(){bg.off=true;if(bg.w)bg.w.terminate();bg.w=null;for(const j of bg.jobs.values())j.local();bg.jobs.clear()}
+function loadTile(url,x,y){
+ const local=()=>{bg.fallback++;return getTile(url,x,y)};
+ if(bg.off||!window.Worker)return local();
+ try{if(!bg.w){const src=`const net_=fetch.bind(self);${pbf}\n${decode}\n${getTile}\nonmessage=async e=>{const{id,url,x,y}=e.data,t=performance.now();try{const data=await getTile(url,x,y);postMessage({id,data,ms:performance.now()-t})}catch(err){postMessage({id,err:String(err)})}}`;
+   const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));bg.w=new Worker(u);
+   bg.w.onmessage=e=>{const m=e.data,j=bg.jobs.get(m.id);if(!j)return;bg.jobs.delete(m.id);clearTimeout(j.timer);if(m.err)j.no(m.err);else{bg.done++;bg.ms=m.ms;j.ok(m.data)}};
+   bg.w.onerror=stopWorker}}
+ catch{bg.off=true;return local()}
+ return new Promise((ok,no)=>{const id=++bg.id,job={ok,no,local:()=>{clearTimeout(job.timer);local().then(ok,no)},timer:setTimeout(()=>{bg.jobs.delete(id);no('timeout')},25000)};bg.jobs.set(id,job);bg.w.postMessage({id,url,x,y})})}
 async function tile(x,y){const k=x+'/'+y;if(vt.has(k))return vt.get(k);
  const p=(async()=>{tileUrl=tileUrl||net_('https://tiles.openfreemap.org/planet',{signal:AbortSignal.timeout(15000)}).then(r=>r.json()).then(j=>j.tiles[0]).catch(e=>{tileUrl=null;throw e});
-  const r=await net_((await tileUrl).replace('{z}',Z).replace('{x}',x).replace('{y}',y),{signal:AbortSignal.timeout(20000)});if(!r.ok)throw r.status;return decode(new Uint8Array(await r.arrayBuffer()),x,y)})();
+  return loadTile((await tileUrl).replace('{z}',Z).replace('{x}',x).replace('{y}',y),x,y)})();
  vt.set(k,p);p.catch(()=>vt.delete(k));if(vt.size>40)vt.delete(vt.keys().next().value);return p}
 function decode(b,tx,ty){const td=new TextDecoder(),str=f=>td.decode(b.subarray(f[1],f[2])),layers={};
  const packed=f=>{const r=[];let i=f[1];while(i<f[2]){let v=0,m=1,c;do{c=b[i++];v+=(c&127)*m;m*=128}while(c>127);r.push(v)}return r},z=v=>v%2?-(v+1)/2:v/2;
@@ -3241,4 +3254,11 @@ let last=performance.now(),t=0;
 </script>
 <script>R.domElement.after($('cockpit'));</script>
 <style>body.playing #att,body.playing #att a{pointer-events:none!important}body.playing #att{font-size:9px!important;line-height:1.3!important;opacity:.75}body.playing #att a{color:inherit!important;text-decoration:none!important}</style>
+<script>
+{const base=build,box=document.createElement('div');box.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:60;background:#000c;color:#fff;font:12px system-ui;padding:6px 10px;border-radius:8px;white-space:nowrap';box.hidden=true;box.onclick=()=>box.hidden=true;document.body.append(box);
+let n=0,hide;build=d=>{const t=performance.now();base(d);const ms=performance.now()-t,run=++n;
+ let prev=t,worst=0;const watch=now=>{worst=Math.max(worst,now-prev);prev=Math.max(prev,now);if(now-t<ms+2000)return requestAnimationFrame(watch);if(run!=n)return;
+  box.textContent=`Update ${run}: rebuild ${Math.round(ms)} ms · longest stall ${Math.round(worst)} ms · worker ${bg.off?'OFF':bg.done+' tiles'}`;box.hidden=false;clearTimeout(hide);hide=setTimeout(()=>box.hidden=true,9000)};
+ requestAnimationFrame(watch)}}
+</script>
 </body></html>
