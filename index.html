@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v79'; // change the version here only
+<script>const GAME_VERSION='v80'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -1325,7 +1325,7 @@ drawMap=()=>{g.clearRect(0,0,300,300);const X=p=>150-(p.x-car_.x)*S,Y=p=>150-(p.
 document.body.insertAdjacentHTML('beforeend','<div id="comp"></div>');
 const D=['N','NE','E','SE','S','SW','W','NW'];
 setInterval(()=>{const i=Math.round((((-car_.h*180/Math.PI)%360+360)%360)/45)%8;$('comp').textContent=`${D[(i+7)%8]}    ▸ ${D[i]} ◂    ${D[(i+1)%8]}`},200);
-const here=()=>[origin[0]+car_.z/110540,origin[1]-car_.x/(111320*Math.cos(origin[0]*Math.PI/180))];
+window.here=()=>[origin[0]+car_.z/110540,origin[1]-car_.x/(111320*Math.cos(origin[0]*Math.PI/180))];
 let busy=false,moving=Date.now();
 setInterval(async()=>{if(Math.abs(car_.v)>=1.5||K.w||K.s||K.r)moving=Date.now();if(window.paused||busy||!origin||!grow&&!playing())return;
  const k_=Math.cos(origin[0]*Math.PI/180)*111320,lead=grow?0:200,[y0,x0]=here(),snap=v=>+(Math.round(v/.001)*.001).toFixed(3);
