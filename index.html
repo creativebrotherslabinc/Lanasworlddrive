@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v80'; // change the version here only
+<script>const GAME_VERSION='v81'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -404,7 +404,7 @@ function findRoute(to){
  const near=q=>ids.reduce((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)<Math.hypot(b.x-q.x,b.z-q.z)?a:b);
  const s=near(car_),t=near(to),dist={[s.id]:0},prev={},open=new Set([s.id]);
  while(open.size){let u;for(const i of open)if(u===undefined||dist[i]<dist[u])u=i;open.delete(u);if(u==t.id)break;
-  for(const[v,L]of nodes[u].to)if(dist[u]+L<(dist[v]??1e12)){dist[v]=dist[u]+L;prev[v]=u;open.add(+v)}}
+  for(const[v,L]of nodes[u].to)if(dist[u]+L<(dist[v]??1e12)){dist[v]=dist[u]+L;prev[v]=u;open.add(v)}}
  if(routeLine)world.remove(routeLine);route=[];
  if(dist[t.id]===undefined){$('msg').textContent='No legal route there in this map area.';return}
  for(let u=t.id;u!==undefined;u=prev[u])route.unshift(nodes[u]);
