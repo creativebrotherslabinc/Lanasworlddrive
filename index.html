@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v91'; // change the version here only
+<script>const GAME_VERSION='v93'; // change the version here only
 window.wdAudio=[];for(const n of['AudioContext','webkitAudioContext']){const A=window[n];if(A)window[n]=class extends A{constructor(...a){super(...a);wdAudio.push(this)}}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lana's World Drive</title><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -233,22 +233,9 @@ function pbf(b,a=0,end=b.length){const out=[];let i=a;const num=()=>{let v=0,m=1
 /* roads, buildings and ground come from OpenFreeMap vector tiles */
 const Z=14,N=2**Z,tileX=o=>(o+180)/360*N,tileY=a=>(1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*N;
 let tileUrl=null;const vt=new Map();
-/* tiles are downloaded and decoded in a Web Worker; the page does it itself only if the worker cannot run */
-const bg={w:null,off:false,id:0,jobs:new Map(),done:0,ms:0,fallback:0};
-async function getTile(url,x,y){const r=await net_(url,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw r.status;return decode(new Uint8Array(await r.arrayBuffer()),x,y)}
-function stopWorker(){bg.off=true;if(bg.w)bg.w.terminate();bg.w=null;for(const j of bg.jobs.values())j.local();bg.jobs.clear()}
-function loadTile(url,x,y){
- const local=()=>{bg.fallback++;return getTile(url,x,y)};
- if(bg.off||!window.Worker)return local();
- try{if(!bg.w){const src=`const net_=fetch.bind(self);${pbf}\n${decode}\n${getTile}\nonmessage=async e=>{const{id,url,x,y}=e.data,t=performance.now();try{const data=await getTile(url,x,y);postMessage({id,data,ms:performance.now()-t})}catch(err){postMessage({id,err:String(err)})}}`;
-   const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));bg.w=new Worker(u);
-   bg.w.onmessage=e=>{const m=e.data,j=bg.jobs.get(m.id);if(!j)return;bg.jobs.delete(m.id);clearTimeout(j.timer);if(m.err)j.no(m.err);else{bg.done++;bg.ms=m.ms;j.ok(m.data)}};
-   bg.w.onerror=stopWorker}}
- catch{bg.off=true;return local()}
- return new Promise((ok,no)=>{const id=++bg.id,job={ok,no,local:()=>{clearTimeout(job.timer);local().then(ok,no)},timer:setTimeout(()=>{bg.jobs.delete(id);no('timeout')},25000)};bg.jobs.set(id,job);bg.w.postMessage({id,url,x,y})})}
 async function tile(x,y){const k=x+'/'+y;if(vt.has(k))return vt.get(k);
  const p=(async()=>{tileUrl=tileUrl||net_('https://tiles.openfreemap.org/planet',{signal:AbortSignal.timeout(15000)}).then(r=>r.json()).then(j=>j.tiles[0]).catch(e=>{tileUrl=null;throw e});
-  return loadTile((await tileUrl).replace('{z}',Z).replace('{x}',x).replace('{y}',y),x,y)})();
+  const r=await net_((await tileUrl).replace('{z}',Z).replace('{x}',x).replace('{y}',y),{signal:AbortSignal.timeout(20000)});if(!r.ok)throw r.status;return decode(new Uint8Array(await r.arrayBuffer()),x,y)})();
  vt.set(k,p);p.catch(()=>vt.delete(k));if(vt.size>40)vt.delete(vt.keys().next().value);return p}
 function decode(b,tx,ty){const td=new TextDecoder(),str=f=>td.decode(b.subarray(f[1],f[2])),layers={};
  const packed=f=>{const r=[];let i=f[1];while(i<f[2]){let v=0,m=1,c;do{c=b[i++];v+=(c&127)*m;m*=128}while(c>127);r.push(v)}return r},z=v=>v%2?-(v+1)/2:v/2;
@@ -1069,9 +1056,7 @@ R.render=(sc,cm)=>{if(sc!==scene||!on_)return render(sc,cm);
  cm.position.set(car.position.x+Math.sin(ang)*d,spec.top_*.6+d*.18,car.position.z+Math.cos(ang)*d);cm.lookAt(car.position.x,spec.top_*.45,car.position.z);
  cm.setViewOffset(W,H,wide?170:0,H/2-(hb+fb)/2,W,H);cm.updateProjectionMatrix();render(sc,cm);sc.background=keep};
 }
-</script><script>const wdSteps=[];let wdSeen;function wdT(name){const f=build;if(f===wdSeen)return;const i=wdSteps.push({name,all:0})-1;build=wdSeen=d=>{const t=performance.now();f(d);wdSteps[i].all=performance.now()-t}}
-wdT('roads and buildings')</script>
-<script>
+</script><script>
 {
 /* workbook details that the base shapes were missing */
 const base=rebuild;
@@ -1118,7 +1103,12 @@ const fill=(p,rows)=>{const t=p.querySelector('input').value.trim().toLowerCase(
 const G={hatch:'Hatchbacks',sedan:'Sedans',coupe:'Sports cars',open:'Sports cars',super:'Sports cars',suv:'SUVs',fast:'SUVs',pickup:'Pickups',van:'Vans',bus:'Buses',artic:'Buses',box:'Trucks and touring',semi:'Trucks and touring',rv:'Trucks and touring'},order=[...new Set(Object.values(G))];
 const carRows=()=>CAT.map(([name,maker,cls,seats,len,type],i)=>[G[type],`${maker} ${name}`,`${cls}, ${seats}, ${len} m`,`${maker} ${name} ${cls} ${G[type]}`,()=>{$('openG').click();$('gl').children[i].click()},i==+$('kind').value]).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
 const CITIES=`Abu Dhabi,UAE,24.466,54.366;Accra,Ghana,5.556,-0.197;Amsterdam,Netherlands,52.373,4.893;Athens,Greece,37.976,23.735;Bangkok,Thailand,13.746,100.534;Beijing,China,39.915,116.404;Berlin,Germany,52.517,13.389;Bogotá,Colombia,4.598,-74.076;Brasília,Brazil,-15.794,-47.882;Brussels,Belgium,50.847,4.352;Buenos Aires,Argentina,-34.604,-58.382;Cairo,Egypt,30.044,31.236;Canberra,Australia,-35.281,149.128;Cape Town,South Africa,-33.925,18.424;Chicago,United States,41.882,-87.628;Copenhagen,Denmark,55.676,12.568;Delhi,India,28.631,77.217;Dubai,UAE,25.197,55.274;Dublin,Ireland,53.347,-6.259;Hong Kong,China,22.281,114.158;Istanbul,Turkey,41.037,28.985;Jakarta,Indonesia,-6.195,106.823;Kingston,Jamaica,17.997,-76.794;Lagos,Nigeria,6.454,3.395;Lima,Peru,-12.047,-77.031;Lisbon,Portugal,38.711,-9.139;London,United Kingdom,51.513,-0.137;Los Angeles,United States,34.05,-118.25;Madrid,Spain,40.417,-3.703;Manila,Philippines,14.599,120.984;Mexico City,Mexico,19.433,-99.133;Montreal,Canada,45.503,-73.568;Nairobi,Kenya,-1.284,36.823;New York,United States,40.758,-73.986;Oslo,Norway,59.914,10.746;Ottawa,Canada,45.421,-75.697;Paris,France,48.874,2.295;Reykjavík,Iceland,64.147,-21.933;Rio de Janeiro,Brazil,-22.971,-43.182;Rome,Italy,41.896,12.482;San Francisco,United States,37.788,-122.408;Santiago,Chile,-33.438,-70.65;Seoul,South Korea,37.566,126.978;Singapore,Singapore,1.29,103.852;Stockholm,Sweden,59.33,18.069;Sydney,Australia,-33.87,151.209;Tokyo,Japan,35.66,139.701;Toronto,Canada,43.649,-79.396;Vancouver,Canada,49.283,-123.121;Vienna,Austria,48.209,16.372;Wellington,New Zealand,-41.287,174.776`.split(';').map(r=>r.split(','));window.wdCities=CITIES;
-const go=(name,ll)=>{if(window.wdConfirm&&window.wdConfirm(name,()=>go(name,ll),()=>{pin=null}))return;if(world)scene.remove(world);world=null;roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;origin=null;grow=false;tries=0;pad_.visible=true;car_={x:0,z:0,h:car_.h,v:0};$('street').textContent='Loading '+name;$('ll').value=ll;$('go').click();town=name;try{localStorage.setItem('wd-town',JSON.stringify([name,ll]))}catch{}names();city.classList.remove('on')};
+const go=(name,ll)=>{if(window.wdConfirm&&window.wdConfirm(name,()=>go(name,ll),()=>{pin=null}))return;
+ /* a new place restarts the game, so the old city is out of memory before the new one loads */
+ try{const last=localStorage.getItem('wd-town'),p=JSON.parse(localStorage.getItem('wd-pending'));
+  localStorage.setItem('wd-pending',JSON.stringify({prev:p?p.prev:last,tried:false}));
+  localStorage.setItem('wd-town',JSON.stringify([name,ll]));location.reload();return}catch{}
+ if(world)scene.remove(world);world=null;roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;origin=null;grow=false;tries=0;pad_.visible=true;car_={x:0,z:0,h:car_.h,v:0};$('street').textContent='Loading '+name;$('ll').value=ll;$('go').click();town=name;try{localStorage.setItem('wd-town',JSON.stringify([name,ll]))}catch{}names();city.classList.remove('on')};
 window.pickCity=go;
 const cityRows=()=>CITIES.map(([c,k,a,b])=>[c[0],`${c}, ${k}`,'Streets around the city centre',`${c} ${k}`,()=>go(c,a+','+b),c==town]);
 cars.querySelector('input').oninput=()=>fill(cars,carRows());city.querySelector('input').oninput=()=>fill(city,cityRows());
@@ -1130,6 +1120,11 @@ $('mCar').onclick=()=>$('openG').click();
 $('mCity').onclick=()=>{city.querySelector('input').value='';fill(city,cityRows());city.classList.add('on')};
 $('mSet').onclick=()=>set.classList.add('on');
 $('gok').addEventListener('click',()=>{cars.classList.remove('on');names()});$('gok').textContent='Select this car';$('gno').textContent='‹ Back';
+/* if the new place never finished loading last time, go back to the last one that did */
+try{const p=JSON.parse(localStorage.getItem('wd-pending'));if(p){
+ if(p.tried){p.prev?localStorage.setItem('wd-town',p.prev):localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');setTimeout(()=>{$('msg').textContent='That place did not load, so you are back at your last one.'},3000)}
+ else{p.tried=true;localStorage.setItem('wd-pending',JSON.stringify(p));
+  let good=0;const check=setInterval(()=>{good=origin&&world&&!document.hidden?good+1:0;if(good>=8){localStorage.removeItem('wd-pending');clearInterval(check)}},1000)}}}catch{}
 try{const s=JSON.parse(localStorage.getItem('wd-town'));if(s){town=s[0];$('ll').value=s[1];$('go').onclick()}}catch{}
 names();
 /* more cities, and search for any place in Canada, the USA and Brazil */
@@ -1258,7 +1253,7 @@ input.oninput=()=>{searching=false;clearTimeout(wait);seq++;wait=setTimeout(show
 input.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')search()};
 $('mCity').addEventListener('click',()=>{chosen=null;seq++;out.textContent=''});
 }
-</script><script>wdT('workbook details that the ba')</script><script>
+</script><script>
 {
 const page=$('pgSet');
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -1367,7 +1362,7 @@ setInterval(async()=>{if(Math.abs(car_.v)>=1.5||K.w||K.s||K.r)moving=Date.now();
   car_={x,z,h,v:0};setTimeout(()=>{if(gear)setGear(gear);car_.v=v});break}catch(e){console.warn(e)}
  setTimeout(()=>busy=false,3000)},700);
 }
-</script><script>wdT('step 2')</script>
+</script>
 <script>
 {
 const base=build;
@@ -1400,7 +1395,7 @@ build=d=>{base(d);
  addFigures(keepSpots('people',who.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)).slice(0,160),d.center));
 };
 }
-</script><script>wdT('one 6 m wide floor of a faca')</script>
+</script>
 
 <script>
 {
@@ -1431,7 +1426,7 @@ build=d=>{base(d);
 const turnNames=()=>{for(const n of names){const h=Math.cos(n.h-car_.h)<0?n.h+Math.PI:n.h;n.mesh.position.set(n.x-Math.cos(h)*n.side,.17,n.z+Math.sin(h)*n.side);n.mesh.rotation.y=h-Math.PI/2}};
 setInterval(turnNames,500);
 }
-</script><script>wdT('a tree drawn leaf by leaf')</script>
+</script>
 <script>
 {
 const base=build,an=R.capabilities.getMaxAnisotropy(),cache={};
@@ -1491,7 +1486,7 @@ build=d=>{base(d);
  for(let k=0;k<5;k++)inst(new THREE.PlaneGeometry(4.2,4.2),lm,trees.map((v,i)=>[v.x,5.6,v.z,k*.628+i,size(i),size(i),size(i)]));
 };
 }
-</script><script>wdT('step 5')</script>
+</script>
 <script>
 {
 /* detailed parked cars and fuller trees. The old simple shapes stay (unseen) so collisions still work */
@@ -1544,7 +1539,7 @@ build=d=>{base(d);
  place(limbs,bark,trees.map(v=>({x:v.x,y:Y,z:v.z,h:v.h})));
 };
 }
-</script><script>wdT('detailed parked cars and ful')</script>
+</script>
 <script>
 {
 const base=build;
@@ -1558,7 +1553,7 @@ build=d=>{const en=$('snames').value=='en';
 /* redraw with the new names without moving the car */
 function renameStreets(){if(!raw)return;const{x,z,h,v}=car_,gear=document.querySelector('#gears [aria-pressed=true]')?.dataset.g;
  build(raw);car_={x,z,h,v:0};setTimeout(()=>{if(gear)setGear(gear);car_.v=v})}
-</script><script>wdT('English uses the names OpenS')</script>
+</script>
 <script>
 {
 /* parks, water, crosswalks, stop signs and traffic lights */
@@ -1583,7 +1578,7 @@ build=d=>{base(d);
  }
 };
 }
-</script><script>wdT('parks')</script>
+</script>
 <script>
 /* water, beaches, parks, forest and fields, read from the OpenStreetMap map tiles around you */
 /* class: 0 land, 1 water, 2 beach, 3 sand, 4 grass, 5 park, 6 forest, 7 scrub, 8 farmland, 9 golf */
@@ -1646,7 +1641,7 @@ async function loadLand(d){const[lat,lon]=d.center,mine=world,kx=111320*Math.cos
  drawMap=()=>{roadsMap();if(!land||!origin)return;
   const kx=111320*Math.cos(origin[0]*Math.PI/180),cx=-(land.lon-origin[1])*kx,cz=(land.lat-origin[0])*110540;
   g.save();g.globalCompositeOperation='destination-over';g.drawImage(land.canvas,150-(cx+HALF-car_.x)*S,150-(cz+HALF-car_.z)*S,2*HALF*S,2*HALF*S);g.restore()}}
-</script><script>wdT('water')</script>
+</script>
 <script>
 /* solid world: buildings, trees, poles, people and parked cars stop the car; the camera stays outside walls */
 let solids={w:null,n:0,g:{}};
@@ -1765,7 +1760,7 @@ function findDeadEnds(d,P){const at={},ends=[],limit=(d.r||180)-10,o=P({lat:d.ce
   for(const p of rails){g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](X(q),Y(q)));g.strokeStyle='#222';g.lineWidth=5;g.stroke();g.strokeStyle='#fff';g.lineWidth=2.5;g.setLineDash([5,5]);g.stroke();g.setLineDash([])}
   g.fillStyle='#8793a3';g.strokeStyle='#fff';g.lineWidth=2;for(const c of bulbs){g.beginPath();g.arc(X(c),Y(c),c.r*S+2,0,7);g.fill();g.stroke()}
   g.strokeStyle='#ff3b30';g.lineWidth=6;for(const e of deadEnds){if(e.bulb)continue;const k=e.w/2+3;g.beginPath();g.moveTo(X({x:e.x-e.uz*k}),Y({z:e.z+e.ux*k}));g.lineTo(X({x:e.x+e.uz*k}),Y({z:e.z-e.ux*k}));g.stroke()}g.restore()}}
-</script><script>wdT('dead ends')</script>
+</script>
 <script>
 /* optional landmark signs: plain names from OpenStreetMap, with simple generic shapes. No logos or artwork. */
 let marks=[],markGroup=null;
@@ -1833,7 +1828,7 @@ function near_(){if(!markGroup)return;markGroup.visible=$('marks').value=='1';fo
  const map_=drawMap,g=$('map').getContext('2d');
  drawMap=()=>{map_();if($('marks').value!='1')return;g.save();g.font='22px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#4a2e1c';g.fillStyle='#ffd76a';
   for(const m of marks){const x=150-(m.x-car_.x)*S,y=150-(m.z-car_.z)*S;g.strokeText('★',x,y);g.fillText('★',x,y)}g.restore()}}
-</script><script>wdT('optional landmark signs')</script>
+</script>
 <script>
 /* seasons and weather: live for the place you are driving, or chosen in Settings */
 let liveW=null,liveFor=null,liveBusy=false,liveNext=0;
@@ -2774,7 +2769,7 @@ function move(now){requestAnimationFrame(move);const dt=Math.min(.05,(now-last)/
   const far=Math.hypot(p.x-car_.x,p.z-car_.z);if(far>320||c.wait>90&&far>150){scene.remove(c.m);traffic.splice(i,1)}}}
 requestAnimationFrame(move);
 }
-</script><script>wdT('overpasses with ramps')</script>
+</script>
 <script>
 /* street life: traffic lights, stop signs, crosswalks and walking people */
 {
@@ -2866,7 +2861,7 @@ function lifeTick(now){requestAnimationFrame(lifeTick);const dt=Math.min(.05,(no
   lifePose(w)}}
 requestAnimationFrame(lifeTick);
 }
-</script><script>wdT('street life')</script>
+</script>
 <script>
 /* plain 3D stand-ins for landmarks that have no building outline: own shapes, sized from the map */
 {
@@ -2906,7 +2901,7 @@ build=d=>{base(d);
   solid.push([x,z,r])}
 };
 }
-</script><script>wdT('plain 3D stand-ins for landm')</script>
+</script>
 <script>
 /* roundabouts, where OpenStreetMap marks them: one-way ring, central island, yield lines and signs */
 {
@@ -2965,7 +2960,7 @@ function entries(group,c){const S=lht?-1:1,ring=group.flatMap(r=>r.p),done=[];
 const hitsBase=hits;
 hits=(x,z,h)=>{let n=hitsBase(x,z,h);if(Math.abs(carY)<1){const fx=Math.sin(h),fz=Math.cos(h),l=spec.len/2,w=spec.wid/2;for(const a of[-l,0,l])for(const b of[-w,w])if(islands.some(p=>inPoly(x+fx*a+fz*b,z+fz*a-fx*b,p)))n++}return n};
 }
-</script><script>wdT('roundabouts')</script>
+</script>
 <script>
 /* highway exits and merges: extra lane, painted wedge and overhead exit signs */
 var keepOut=[];
@@ -3022,7 +3017,7 @@ build=d=>{base(d);keepOut=[];
  for(const[c,list]of Object.entries(boxes)){const m=new THREE.InstancedMesh(cube,new THREE.MeshLambertMaterial({color:c}),list.length);list.forEach(([x,y,z,h,w,ht,l],i)=>{O.position.set(x,y,z);O.rotation.set(0,h,0);O.scale.set(w,ht,l);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;world.add(m)}
 };
 }
-</script><script>wdT('highway exits and merges')</script>
+</script>
 <script>
 /* medians between the two directions of divided roads, and guardrails on fast edges and sharp bends */
 {
@@ -3074,7 +3069,7 @@ build=d=>{base(d);
  for(const o of world.children)if(o.isInstancedMesh&&!ours.has(o)){for(let i=0;i<o.count;i++){o.getMatrixAt(i,Mx);v.setFromMatrixPosition(Mx);if(v.y>.9&&done.has(Math.round(v.x/1.4)+':'+Math.round(v.z/1.4)))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}
 };
 }
-</script><script>wdT('medians between the two dire')</script>
+</script>
 <script>
 /* road signs and roadside places: speed limits, give way, one-way, no entry, parking, fuel, bus stops, bike lanes, tolls */
 {
@@ -3160,7 +3155,7 @@ build=d=>{
  for(const o of world.children.slice(0,before))if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,Mx);v.setFromMatrixPosition(Mx);if(v.y>.25&&(placed.some(q=>Math.hypot(q[0]-v.x,q[1]-v.z)<2.5)||lots.some(e=>e.p.length>3?near(v,e.p).d<2:Math.hypot(e.p[0].x-v.x,e.p[0].z-v.z)<8)))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}
 };
 }
-</script><script>wdT('road signs and roadside plac')</script>
+</script>
 <script>
 {const base=build;
 build=d=>{
@@ -3174,7 +3169,7 @@ build=d=>{
  }
  lht=d.lht;base(d)};
 }
-</script><script>wdT('step 19')</script>
+</script>
 <style>#pz{position:fixed;right:64px;top:10px;z-index:2;width:40px;height:40px;padding:0;background:#0e1420e6}#pz i{display:block;width:4px;height:14px;margin:auto;border-left:4px solid #fff;border-right:4px solid #fff;padding-left:0}body:not(.playing) #pz{display:none}
 #pzs{position:fixed;inset:0;z-index:50;display:none;place-content:center;gap:12px;background:#0e1420b3}body.paused #pzs{display:grid}</style>
 <button id="pz" aria-label="Pause" title="Pause"><i></i></button><div id="pzs"><h1>Paused</h1><button id="pzr">Resume</button><button id="pzm">Menu</button><button id="pzh" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>Main menu</button></div>
@@ -3256,11 +3251,4 @@ let last=performance.now(),t=0;
 </script>
 <script>R.domElement.after($('cockpit'));</script>
 <style>body.playing #att,body.playing #att a{pointer-events:none!important}body.playing #att{font-size:9px!important;line-height:1.3!important;opacity:.75}body.playing #att a{color:inherit!important;text-decoration:none!important}</style>
-<script>
-{const base=build,box=document.createElement('div');box.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:60;background:#000c;color:#fff;font:12px system-ui;padding:6px 10px;border-radius:8px;white-space:pre';box.hidden=true;box.onclick=()=>box.hidden=true;document.body.append(box);
-let n=0,hide;build=d=>{const t=performance.now();base(d);const ms=performance.now()-t,run=++n;
- let prev=t,worst=0;const watch=now=>{worst=Math.max(worst,now-prev);prev=Math.max(prev,now);if(now-t<ms+2000)return requestAnimationFrame(watch);if(run!=n)return;
-  box.textContent=`Update ${run}: rebuild ${Math.round(ms)} ms · longest stall ${Math.round(worst)} ms · worker ${bg.off?'OFF':bg.done+' tiles'}\nSlowest: ${wdSteps.map((x,i)=>[x.name,Math.round(x.all-(i?wdSteps[i-1].all:0))]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x.join(' ')+' ms').join('\n')}`;box.hidden=false;clearTimeout(hide);hide=setTimeout(()=>box.hidden=true,20000)};
- requestAnimationFrame(watch)}}
-</script>
 </body></html>
