@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v95';
+<script>const GAME_VERSION='v96';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -130,7 +130,7 @@ function buildingMats(){if(bMats)return bMats;
   plain:m(null),
   door:m(bTex((g,R)=>{R('#f4f4f4',0,0,128,128);R('#6b3f28',12,8,104,120);R('#8a5636',26,22,76,40);R('#8a5636',26,74,76,40);R('#e7c46a',94,66,12,10)})),
   gdoor:m(bTex((g,R)=>{R('#eee',0,0,128,128);for(let y=4;y<128;y+=24)R('#999',0,y,128,4)}))}}
-function makeBuildings(){
+function makeBuildings(warm){
  const M=buildingMats(),bins={},col=new THREE.Color();
  const tri=(key,hex,pts,uvs)=>{const o=bins[key]||(bins[key]={p:[],u:[],c:[]});col.set(hex);pts.forEach((q,i)=>{o.p.push(...q);o.u.push(...uvs[i]);o.c.push(col.r,col.g,col.b)})};
  const quad=(key,hex,a,b,y0,y1,u0,u1,v0,v1)=>{const A=[a.x,y0,a.z],B=[b.x,y0,b.z],C=[b.x,y1,b.z],D=[a.x,y1,a.z];tri(key,hex,[A,B,C,A,C,D],[[u0,v0],[u1,v0],[u1,v1],[u0,v0],[u1,v1],[u0,v1]])};
@@ -146,6 +146,7 @@ function makeBuildings(){
  const kept=new Map(),lat0=origin?origin[0]:0,lon0=origin?origin[1]:0,kx=111320*Math.cos(lat0*Math.PI/180);
  for(const b of blds){
   const o0=b.p[0],key=b.id+'|'+b.p.length+'|'+(lat0+o0.z/110540).toFixed(4)+'|'+(lon0-o0.x/kx).toFixed(4),hit=bCache.get(key);
+  if(hit&&warm)continue;
   if(hit){b.kind=hit.kind;b.h=hit.h;const mx=o0.x-hit.x,mz=o0.z-hit.z;
    for(const[n,q]of hit.parts){const o=bins[n]||(bins[n]={p:[],u:[],c:[]});for(let i=0;i<q.p.length;i+=3)o.p.push(q.p[i]+mx,q.p[i+1],q.p[i+2]+mz);for(const v of q.u)o.u.push(v);for(const v of q.c)o.c.push(v)}
    kept.set(key,hit);continue}
@@ -223,7 +224,9 @@ function makeBuildings(){
   if(k=='church'){block(c.x,wall,c.z,2.4,rise+3,2.4,'#d8d2c6');block(c.x,wall+rise+3,c.z,.2,2,.2,'#4a4f57');b.h=wall+rise+5}
   const parts=[];for(const n in bins){const o=bins[n],[i,j,k]=before[n]||[0,0,0];if(o.p.length>i)parts.push([n,{p:o.p.slice(i),u:o.u.slice(j),c:o.c.slice(k)}])}
   kept.set(key,{parts,x:o0.x,z:o0.z,kind:b.kind,h:b.h});
+  if(warm)bCache.set(key,kept.get(key));
  }
+ if(warm)return;
  bCache=kept;
  for(const[key,o]of Object.entries(bins)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.computeVertexNormals();world.add(new THREE.Mesh(g,M[key]))}
 }
@@ -342,6 +345,18 @@ function laneInfo(r){const t=r.t,n=Math.max(1,Math.min(8,parseInt(t.lanes)||(r.o
  const back=r.one?0:parseInt(t['lanes:backward'])||(t['lanes:forward']?n-parseInt(t['lanes:forward']):Math.floor(n/2));return{n,back,est:!t.lanes}}
 function sprite(t,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');g.font='bold 30px sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeText(t,256,42);g.fillStyle='#fff';g.fillText(t,256,42);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(24,3,1);s.position.set(x,y,z);world.add(s);labels.push(s)}
+/* shape the new buildings a few at a time between frames, so the rebuild that follows can reuse them */
+async function warmBuildings(d){
+ const[lat,lon]=d.center,kx=111320*Math.cos(lat*Math.PI/180),P=g=>({x:-(g.lon-lon)*kx,z:(g.lat-lat)*110540}),nr=[],nb=[];
+ for(const e of d.elements){const t=e.tags||{};if(!e.geometry)continue;
+  if(t.highway&&DRIVE.test(t.highway)&&t.area!=='yes')nr.push({p:e.geometry.map(P),w:parseFloat(t.width)||(t.lanes?t.lanes*3.3:WIDTH[t.highway.replace('_link','')]),t,one:0,id:e.id});
+  else if(t.building&&e.geometry.length>3)nb.push({p:e.geometry.map(P),h:parseFloat(t.height)||parseFloat(t['building:levels'])*3.2||(/house|detached|garage/.test(t.building)?6:9+e.id%4*3),est:!t.height&&!t['building:levels'],t,name:t.name||t.brand,id:e.id})}
+ for(let i=0;i<nb.length;){
+  /* borrow the globals for one short slice and hand them straight back */
+  const was=[roads,blds,origin],start=performance.now();
+  try{roads=nr;origin=d.center;do{blds=[nb[i++]];makeBuildings(true)}while(i<nb.length&&performance.now()-start<8)}
+  finally{[roads,blds,origin]=was}
+  await new Promise(r=>setTimeout(r,16))}}
 function build(d){
  raw=d;pad_.visible=false;const[lat,lon]=d.center;origin=d.center;
  let keep=null;if(world){const g=world.children.find(o=>o.userData.land);if(g){const[a,b]=g.userData.land,x=-(b-lon)*111320*Math.cos(lat*Math.PI/180),z=(a-lat)*110540;if(Math.hypot(x,z)<HALF){world.remove(g);g.position.set(x,-.03,z);keep=g}}scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.userData.ownMap){o.material.map.dispose();o.material.dispose()}o.geometry&&o.geometry.dispose();if(o.material&&o.material.transparent&&o.material.map)o.material.map.dispose()})}world=new THREE.Group();scene.add(world);if(keep)world.add(keep);roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;
@@ -1340,8 +1355,11 @@ setInterval(async()=>{if(Math.abs(car_.v)>=1.5||K.w||K.s||K.r)moving=Date.now();
  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'])try{
   const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!res.ok)continue;
   const d=await res.json();if(origin!==from)break;
+  d.center=[lat,lon];d.r=R0;d.lht=lht;
+  try{await warmBuildings(d)}catch(e){console.warn(e)}
+  if(origin!==from)break;
   const[cLat,cLon]=here(),{h,v}=car_,gear=document.querySelector('#gears [aria-pressed=true]')?.dataset.g;
-  d.center=[lat,lon];d.r=R0;d.lht=lht;grow=false;build(d);
+  grow=false;build(d);
   const x=-(cLon-lon)*111320*Math.cos(lat*Math.PI/180),z=(cLat-lat)*110540;
   car_={x,z,h,v:0};setTimeout(()=>{if(gear)setGear(gear);car_.v=v});break}catch(e){console.warn(e)}
  setTimeout(()=>busy=false,3000)},700);
