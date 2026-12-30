@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v100';
+<script>const GAME_VERSION='v102';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -1310,7 +1310,14 @@ window.keepSpots=(()=>{const mem={};return(name,list,center)=>{const[lat,lon]=ce
   if(Math.hypot(ox,oz)<600){const was=old.items.map(q=>({...q,x:-(q.lon-lon)*kx,z:(q.lat-lat)*110540}));out=was.filter(q=>Math.hypot(q.x,q.z)<450).concat(list.filter(q=>Math.hypot(q.x-ox,q.z-oz)>=300))}}
  out.forEach(q=>{if(q.lat===undefined){q.lat=lat+q.z/110540;q.lon=lon-q.x/kx;q.id=Math.abs(Math.round(q.lat*2e4)*31+Math.round(q.lon*2e4))}});
  mem[name]={center:[lat,lon],items:out.map(q=>({...q}))};return out}})();
-const clear=(x,z)=>{const n=nearest({x,z});return n.d>n.r.w/2+1.5&&!blds.some(b=>inside(x,z,b.p))};
+/* true if a spot is on, or within m metres of, ANY road (not only the nearest centre line) */
+window.onRoad=(()=>{const grids=new WeakMap(),C=40;return(x,z,m,list)=>{let G=grids.get(list);
+ if(!G){G=new Map();for(const r of list)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],h=r.w/2+4;
+   for(let X=Math.floor((Math.min(a.x,b.x)-h)/C);X<=Math.floor((Math.max(a.x,b.x)+h)/C);X++)for(let Z=Math.floor((Math.min(a.z,b.z)-h)/C);Z<=Math.floor((Math.max(a.z,b.z)+h)/C);Z++){const k=X+','+Z;if(!G.has(k))G.set(k,[]);G.get(k).push([a,b,r.w/2])}}
+  grids.set(list,G)}
+ for(const[a,b,half]of G.get(Math.floor(x/C)+','+Math.floor(z/C))||[]){const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));if(Math.hypot(x-a.x-t*dx,z-a.z-t*dz)<half+m)return true}
+ return false}})();
+const clear=(x,z)=>!onRoad(x,z,2.2,roads)&&!blds.some(b=>inside(x,z,b.p));
 build=d=>{base(d);
  world.children[0].material.color.set('#8f9488');
  const walk=[],dash=[],trunk=[],leaf=[],pole=[],lamp=[],body=[],top=[];let k=0;
@@ -1319,9 +1326,9 @@ build=d=>{base(d);
   const h=Math.atan2(dx,dz),ux=dx/L,uz=dz/L,at=(s,o)=>[a.x+ux*s-uz*o,a.z+uz*s+ux*o];
   walk.push([(a.x+b.x)/2,.01,(a.z+b.z)/2,h,r.w+6,L+2]);
   if(r.w>=9||r.one&&r.w>=6)for(let s=2;s<L-2;s+=9)for(const o of r.w>=9?[-r.w/4,r.w/4]:[0]){const[x,z]=at(s,o);dash.push([x,.13,z,h])}
-  for(let s=8;s<L-4;s+=26)for(const side of[-1,1]){k++;
-   const[x,z]=at(s,side*(r.w/2+2.9));if(clear(x,z)){if(k%5){trunk.push([x,1.2,z,0]);leaf.push([x,3.6,z,k])}else{pole.push([x,3,z,0]);lamp.push([x,6,z,h])}}
-   if(r.w>=9&&k%3==0){const[px,pz]=at(s+4,side*(r.w/2-.95));const n=nearest({x:px,z:pz});if(n.r===r){const ph=(r.one?r.one<0:side*(lht?-1:1)<0)?h+Math.PI:h;body.push([px,.7,pz,ph]);top.push([px,1.3,pz,ph])}}}
+  for(let s=8;s<L-4;s+=40)for(const side of[-1,1]){k++;
+   const[x,z]=at(s,side*(r.w/2+2.9));if(clear(x,z)){if(k%5==0){pole.push([x,3,z,0]);lamp.push([x,6,z,h])}}
+   if(r.w>=9&&k%8==0){const[px,pz]=at(s+4,side*(r.w/2-.95));const n=nearest({x:px,z:pz});if(n.r===r){const ph=(r.one?r.one<0:side*(lht?-1:1)<0)?h+Math.PI:h;body.push([px,.7,pz,ph]);top.push([px,1.3,pz,ph])}}}
  }
  const flat=new THREE.PlaneGeometry(1,1);flat.rotateX(-Math.PI/2);
  many(flat,'#c3beb4',walk);many(new THREE.BoxGeometry(.15,.02,3),'#f2f2f2',dash);
@@ -1399,7 +1406,7 @@ build=d=>{base(d);
  const leaves=c=>new THREE.MeshLambertMaterial({color:c});
  /* people standing on the sidewalks */
  const who=[];let n=0;for(const r of roads)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],c=r.p[i+1],L=Math.hypot(c.x-a.x,c.z-a.z);if(L<12||n++%2)continue;const o=(n%4<2?1:-1)*(r.w/2+1.2)/L,x=(a.x+c.x)/2-(c.z-a.z)*o,z=(a.z+c.z)/2+(c.x-a.x)*o;if(nearest({x,z}).d>r.w/2+.5)who.push({x,z})}
- addFigures(keepSpots('people',who.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)).slice(0,160),d.center));
+ addFigures(keepSpots('people',who.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)).slice(0,50),d.center));
 };
 }
 </script>
@@ -1635,11 +1642,13 @@ async function loadLand(d){const[lat,lon]=d.center,mine=world,kx=111320*Math.cos
  for(const o of world.children)if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);v.setFromMatrixPosition(M);if((v.y>.3||o.userData.person)&&wet_(v.x,v.z))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true}
  /* forest trees and beach umbrellas where the map shows them */
  const trees=[],shade=[];
- for(let x=-450;x<450;x+=10)for(let z=-450;z<450;z+=10){const a=x+Math.random()*5,b=z+Math.random()*5,k=landAt(a,b);
-  if(!(k==6||k==7&&Math.random()<.4||k==2&&Math.random()<.08))continue;
-  const near_=nearest({x:a,z:b});if(near_.r&&near_.d<near_.r.w/2+3||inside(a,b)||bulbs.some(c=>Math.hypot(a-c.x,b-c.z)<c.r+3))continue;(k==2?shade:trees).push([a,b,.7+Math.random()*.7])}
+ for(let x=-450;x<450;x+=20)for(let z=-450;z<450;z+=20){const a=x+Math.random()*5,b=z+Math.random()*5,k=landAt(a,b);
+  const green=(x,z)=>{const c=landAt(x,z);return c==5||c==6};
+  if(k==5||k==6){if(k==5&&Math.random()<.5||![[7,0],[-7,0],[0,7],[0,-7]].every(([p,q])=>green(a+p,b+q)))continue}
+  else if(!(k==2&&Math.random()<.08))continue;
+  const near_=nearest({x:a,z:b});if(near_.r&&near_.d<near_.r.w/2+3||onRoad(a,b,k==2?2.5:6,roads)||inside(a,b)||bulbs.some(c=>Math.hypot(a-c.x,b-c.z)<c.r+3))continue;(k==2?shade:trees).push([a,b,.7+Math.random()*.7])}
  const O=new THREE.Object3D(),put=(geo_,colour,list,y)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo_,new THREE.MeshLambertMaterial({color:colour}),list.length);
-  list.forEach(([a,b,s],i)=>{O.position.set(a,y*s,b);O.scale.set(s,s,s);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;world.add(m)};
+  list.forEach(([a,b,s],i)=>{O.position.set(a,y*s,b);O.scale.set(s,s,s);O.updateMatrix();m.setMatrixAt(i,O.matrix)});if(list===trees)m.userData.spots=list;m.frustumCulled=false;world.add(m)};
  put(new THREE.CylinderGeometry(.18,.28,2,6),'#5d4634',trees,1);put(new THREE.ConeGeometry(2,4.5,8),'#35622f',trees,4);
  put(new THREE.CylinderGeometry(.04,.04,2,5),'#e8e8e4',shade,1);put(new THREE.ConeGeometry(1.3,.55,10),'#e4573d',shade,2.1);
  if(window.wdTime)wdTime('water/parks',performance.now()-window.landT);
@@ -2756,7 +2765,7 @@ let last=performance.now();
 function move(now){requestAnimationFrame(move);const dt=Math.min(.05,(now-last)/1000);last=now;if(window.paused)return;
  const on=world&&playing()&&$('scenery')?.value!='0'&&$('traffic').value!='0';
  if(!on){traffic.forEach(c=>c.m.visible=false);return}
- window.cars_=traffic;if(traffic.length<22&&Math.random()<.2)spawn();
+ window.cars_=traffic;if(!window.wdBusy&&traffic.length<8&&Math.random()<.2)spawn();
  for(let i=traffic.length-1;i>=0;i--){const c=traffic[i],p=c.m.position,fx=Math.sin(c.m.rotation.y),fz=Math.cos(c.m.rotation.y);c.m.visible=true;
   const ahead=(x,z,y)=>{const dx=x-p.x,dz=z-p.z,f=dx*fx+dz*fz;return Math.abs(y-c.y)<2&&f>0&&f<6+c.v&&Math.abs(dx*fz-dz*fx)<1.9};
   const blocked=ahead(car_.x,car_.z,carY)||traffic.some(o=>o!==c&&ahead(o.m.position.x,o.m.position.z,o.y));
@@ -2850,7 +2859,7 @@ function lifeTick(now){requestAnimationFrame(lifeTick);const dt=Math.min(.05,(no
  const show=on();people.visible=show;if(life)life.visible=show;if(!show||!world||!playing())return;
  clock+=dt;
  for(const c of ctls)for(const l of c.lamps){const p=phase(c,l.g);l.m.color.set(l.i==(p==0?2:p==1?1:0)?l.col:'#333333')}
- if(walkers.length<24&&Math.random()<.25)lifeSpawn();
+ if(!window.wdBusy&&walkers.length<8&&Math.random()<.25)lifeSpawn();
  for(let i=walkers.length-1;i>=0;i--){const w=walkers[i];if(Math.hypot(w.x-car_.x,w.z-car_.z)>190){removeWalker(i);continue}
   if(w.walk){if(!w.going){w.wait-=dt;const k=w.walk.ctl,need=(w.walk.w+2.6)/w.v;
      const ok=k&&k.type=='traffic_signals'?redLeft(k,groupOf(k,w.walk.h))>need:!busyRoad(w.walk);if(w.wait<=0&&ok)w.going=true}}
@@ -3261,17 +3270,17 @@ let last=performance.now(),t=0;
 </script>
 <script>
 /* smooth test: add roads and buildings in 100 m squares ahead, drop them behind, no full rebuild */
-{const C=100,cells=new Map(),done=new Set();let at=null,layer=null,queue=[],last=null,fetching=false,worst=0;
+{const C=100,cells=new Map(),done=new Set();let at=null,layer=null,later=[],queue=[],last=null,fetching=false,worst=0;
  const btn=document.createElement('button');
  btn.style.cssText='position:fixed;right:8px;top:42%;z-index:50;background:#14202ecc;color:#fff;border:0;border-radius:10px;padding:8px 10px;font:13px system-ui';
  const label=()=>btn.textContent=window.wdSmooth?'Smooth test: On'+(worst?' · '+worst+' ms':''):'Smooth test: Off';
  label();document.body.append(btn);
- btn.onclick=()=>{window.wdSmooth=!window.wdSmooth;at=null;label();if(!window.wdSmooth){clear();grow=true}};
+ btn.onclick=()=>{window.wdSmooth=!window.wdSmooth;window.wdBusy=false;at=null;label();if(!window.wdSmooth){clear();grow=true}};
  const roadMat=new THREE.MeshBasicMaterial({color:'#4a4e55',side:2});
  const key=(x,z)=>Math.floor(x/C)+','+Math.floor(z/C),mid=k=>k.split(',').map(n=>(+n+.5)*C);
  function dropCell(k){const c=cells.get(k);layer.remove(c.g);c.g.traverse(o=>o.geometry&&o.geometry.dispose());cells.delete(k);done.delete(k);
   const gone=new Set([...c.roads,...c.blds]);roads=roads.filter(a=>!gone.has(a));blds=blds.filter(a=>!gone.has(a))}
- function clear(){if(layer){for(const k of[...cells.keys()])dropCell(k);scene.remove(layer)}layer=null;cells.clear();done.clear();queue=[];last=null}
+ function clear(){if(layer){for(const k of[...cells.keys()])dropCell(k);scene.remove(layer)}layer=null;cells.clear();done.clear();queue=[];later=[];window.wdBusy=false;last=null}
  function reset(){clear();at=world;layer=new THREE.Group();scene.add(layer);worst=0;
   const R=(raw&&raw.r||180)-70;for(let x=-R;x<=R;x+=C/2)for(let z=-R;z<=R;z+=C/2)if(Math.hypot(x,z)<R)done.add(key(x,z))}
  async function fetchAhead(x,z){fetching=true;const mine=at,[olat,olon]=origin,kx=111320*Math.cos(olat*Math.PI/180),R=350;
@@ -3290,21 +3299,35 @@ let last=performance.now(),t=0;
  const trunk=new THREE.CylinderGeometry(.18,.28,3.2,6),crown=new THREE.IcosahedronGeometry(2,1),signs=new Map();
  function nameMat(t){let m=signs.get(t);if(!m){const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.font='bold 40px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='#222';x.fillStyle='#fff';x.strokeText(t,256,32,500);x.fillText(t,256,32,500);
    m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false});signs.set(t,m)}return m}
- function dress(c,g){const ly=[],lw=[],names=new Map(),spots=[];
+ function dress(c,g){const ly=[],lw=[],names=new Map();
   const strip=(v,a,nx,nz,b,off,half,y)=>{const q=(p,s)=>[p.x+nx*(off+s),y,p.z+nz*(off+s)];v.push(...q(a,half),...q(a,-half),...q(b,half),...q(b,half),...q(a,-half),...q(b,-half))};
   for(const o of c.roads){const[a,b]=o.p,dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(!L||/foot|path|cycle|steps|pedestrian/.test(o.t.highway))continue;
    const nx=-dz/L,nz=dx/L,y=.08+o.w*.002;
    if(!o.one&&o.w>6)strip(ly,a,nx,nz,b,0,.12,y);
    if(o.w>5){strip(lw,a,nx,nz,b,o.w/2-.35,.1,y);strip(lw,a,nx,nz,b,.35-o.w/2,.1,y)}
    const n=o.t.name;if(n&&L>8&&!(names.get(n)?.L>=L))names.set(n,{a,b,L,y});
-   if(o.t.highway!='service')for(let d=6;d<L;d+=18)for(const s of[1,-1]){const off=s*(o.w/2+2.5),x=a.x+dx*d/L+nx*off,z=a.z+dz*d/L+nz*off,r=nearest({x,z});
-     if(!inside(x,z)&&!(r.r&&r.d<r.r.w/2+1.5))spots.push([x,z])}}
+  }
   for(const[v,m]of[[ly,yellow],[lw,white]])if(v.length){const geo_=new THREE.BufferGeometry();geo_.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.add(new THREE.Mesh(geo_,m))}
   for(const[n,{a,b,y}]of names){let ang=Math.atan2(a.z-b.z,b.x-a.x);if(Math.cos(ang-car_.h-Math.PI)<0)ang+=Math.PI;
    const geo_=new THREE.PlaneGeometry(24,3);geo_.rotateX(-Math.PI/2);const m=new THREE.Mesh(geo_,nameMat(n));m.position.set((a.x+b.x)/2,y+.04,(a.z+b.z)/2);m.rotation.y=ang;g.add(m)}
-  if(!spots.length)return;const bare=typeof WX!='undefined'&&WX.s=='winter';
-  for(const[geo_,mat_,h]of bare?[[trunk,bark,1.6]]:[[trunk,bark,1.6],[crown,leaf,4.4]]){const m=new THREE.InstancedMesh(geo_,mat_,spots.length),O=new THREE.Object3D();
-   spots.forEach(([x,z],i)=>{O.position.set(x,h,z);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;g.add(m)}}
+  }
+ /* a new square's roads may run under a park tree already planted */
+ const none=new THREE.Matrix4().makeScale(0,0,0);
+ function sweep(list){for(const m of world.children){const sp=m.userData.spots;if(!sp)continue;
+   sp.forEach(([x,z],i)=>{if(onRoad(x,z,6,list))m.setMatrixAt(i,none)});m.instanceMatrix.needsUpdate=true}}
+ /* signs are built together with the buildings: speed limit and street name, one per street in each square */
+ const post=new THREE.CylinderGeometry(.06,.08,2.6,6),steel=new THREE.MeshLambertMaterial({color:'#8b929c'}),boards=new Map();
+ const plateGeo=new THREE.PlaneGeometry(3,.7),roundGeo=new THREE.PlaneGeometry(.9,.9);
+ function board(key,w,h,paint){let m=boards.get(key);if(!m){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';paint(x);
+   m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true});boards.set(key,m)}return m}
+ function signpost(g,o,d,geo_,mat_){const[a,b]=o.p,L=Math.hypot(b.x-a.x,b.z-a.z),dir=o.one<0?-1:1,ux=(b.x-a.x)/L*dir,uz=(b.z-a.z)/L*dir,s=dir<0?L-d:d,
+   off=(lht?-1:1)*(o.w/2+1),x=a.x+(b.x-a.x)/L*s-uz*off,z=a.z+(b.z-a.z)/L*s+ux*off;
+  if(inside(x,z)||onRoad(x,z,.4,roads))return false;
+  const p=new THREE.Mesh(post,steel);p.position.set(x,1.3,z);const f=new THREE.Mesh(geo_,mat_);f.position.set(x,2.8,z);f.rotation.y=Math.atan2(-ux,-uz);g.add(p,f);return true}
+ function posts(c,g){const named=new Set(),limited=new Set();
+  for(const o of c.roads){const[a,b]=o.p,n=o.t.name,v=parseInt(o.t.maxspeed),L=Math.hypot(b.x-a.x,b.z-a.z);if(L<10||/foot|path|cycle|steps|pedestrian|service/.test(o.t.highway))continue;
+   if(v&&!limited.has(n||o.id)&&signpost(g,o,L*.35,roundGeo,board('v'+v,128,128,x=>{x.fillStyle='#d0202a';x.beginPath();x.arc(64,64,63,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(64,64,49,0,7);x.fill();x.fillStyle='#111';x.font='bold 52px sans-serif';x.fillText(v,64,68,80)})))limited.add(n||o.id);
+   if(n&&!named.has(n)&&signpost(g,o,L*.65,plateGeo,board('n'+n,512,120,x=>{x.fillStyle='#0b6b45';x.fillRect(0,0,512,120);x.fillStyle='#fff';x.font='bold 52px sans-serif';x.fillText(n,256,62,490)})))named.add(n)}}
  function make(c){const t0=performance.now(),g=new THREE.Group(),v=[];
   for(const o of c.roads){const[a,b]=o.p,y=.05+o.w*.002,L=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=-(b.z-a.z)/L*o.w/2,nz=(b.x-a.x)/L*o.w/2;
    v.push(a.x+nx,y,a.z+nz,a.x-nx,y,a.z-nz,b.x+nx,y,b.z+nz,b.x+nx,y,b.z+nz,a.x-nx,y,a.z-nz,b.x-nx,y,b.z-nz);
@@ -3312,10 +3335,13 @@ let last=performance.now(),t=0;
   if(v.length){const geo_=new THREE.BufferGeometry();geo_.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.add(new THREE.Mesh(geo_,roadMat))}
   if(c.blds.length){const was=[world,blds,bCache];try{world=g;blds=c.blds;makeBuildings()}finally{[world,blds,bCache]=was}}
   layer.add(g);cells.set(c.k,{g,roads:c.roads,blds:c.blds});roads=roads.concat(c.roads);blds=blds.concat(c.blds);
-  dress(c,g);
+  posts(c,g);sweep(c.roads);later.push(c);
   const ms=Math.round(performance.now()-t0);if(ms>worst){worst=ms;label()}}
  setInterval(()=>{if(!window.wdSmooth||window.paused||!world||!origin||grow)return;if(world!==at)reset();
-  if(queue.length)make(queue.shift());
+  const far=c=>{const[cx,cz]=mid(c.k);return Math.hypot(cx-car_.x,cz-car_.z)};
+  if(queue.length){queue.sort((a,b)=>far(a)-far(b));make(queue.shift())}
+  else if(later.length){const c=later.shift(),o=cells.get(c.k);if(o)dress(c,o.g)}
+  window.wdBusy=queue.length>0;
   const x=car_.x+Math.sin(car_.h)*200,z=car_.z+Math.cos(car_.h)*200;
   if(!fetching&&!queue.length&&(!last||Math.hypot(x-last.x,z-last.z)>100))fetchAhead(x,z);
   for(const k of cells.keys()){const[cx,cz]=mid(k);if(Math.hypot(cx-car_.x,cz-car_.z)>600){dropCell(k);break}}
