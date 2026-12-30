@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v96';
+<script>const GAME_VERSION='v97';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -242,12 +242,12 @@ let tileUrl=null;const vt=new Map();
 async function tile(x,y){const k=x+'/'+y;if(vt.has(k))return vt.get(k);
  const p=(async()=>{tileUrl=tileUrl||net_('https://tiles.openfreemap.org/planet',{signal:AbortSignal.timeout(15000)}).then(r=>r.json()).then(j=>j.tiles[0]).catch(e=>{tileUrl=null;throw e});
   const r=await net_((await tileUrl).replace('{z}',Z).replace('{x}',x).replace('{y}',y),{signal:AbortSignal.timeout(20000)});if(!r.ok)throw r.status;return decode(new Uint8Array(await r.arrayBuffer()),x,y)})();
- vt.set(k,p);p.catch(()=>vt.delete(k));if(vt.size>40)vt.delete(vt.keys().next().value);return p}
+ vt.set(k,p);p.catch(()=>vt.delete(k));if(vt.size>12)vt.delete(vt.keys().next().value);return p}
 function decode(b,tx,ty){const td=new TextDecoder(),str=f=>td.decode(b.subarray(f[1],f[2])),layers={};
  const packed=f=>{const r=[];let i=f[1];while(i<f[2]){let v=0,m=1,c;do{c=b[i++];v+=(c&127)*m;m*=128}while(c>127);r.push(v)}return r},z=v=>v%2?-(v+1)/2:v/2;
  for(const l of pbf(b).filter(f=>f[0]==3)){const F=pbf(b,l[1],l[2]),keys=F.filter(f=>f[0]==3).map(str),ext=(F.find(f=>f[0]==5)||[0,4096])[1];
   const vals=F.filter(f=>f[0]==4).map(f=>{const v=pbf(b,f[1],f[2])[0];return v&&(v.length==3?str(v):v[0]==6?z(v[1]):v[1])});
-  const list=layers[str(F.find(f=>f[0]==1))]=[];
+  const name=str(F.find(f=>f[0]==1));if(!/^(transportation|transportation_name|building|landcover|park|landuse|water|waterway|poi)$/.test(name))continue;const list=layers[name]=[];
   for(const fe of F.filter(f=>f[0]==2)){const P=pbf(b,fe[1],fe[2]),tg=P.find(f=>f[0]==2),g=P.find(f=>f[0]==4),type=(P.find(f=>f[0]==3)||[0,0])[1];if(!g)continue;
    const t={},a=tg?packed(tg):[];for(let i=0;i<a.length;i+=2)t[keys[a[i]]]=vals[a[i+1]];
    const c=packed(g),parts=[];let x=0,y=0,cur;for(let i=0;i<c.length;){const cmd=c[i]&7,n=c[i++]>>>3;if(cmd==7){cur.push(cur[0]);continue}for(let k=0;k<n;k++){x+=z(c[i++]);y+=z(c[i++]);if(cmd==1)parts.push(cur=[]);cur.push([x/ext,y/ext])}}
@@ -305,7 +305,7 @@ window.fetch=async(u,o)=>{if(!SERVERS.includes(u))return net_(u,o);
  await ready_;return new Response(JSON.stringify({elements:elements.concat(codes.map((c,i)=>({type:'area',id:-1-i,tags:{'ISO3166-1':c}})))}))};
 let grow=false;
 const $=i=>document.getElementById(i),R=new THREE.WebGLRenderer({antialias:true});
-R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,3));document.body.prepend(R.domElement);
+R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#8cc7ee');scene.fog=new THREE.Fog('#8cc7ee',150,600);
 const C=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.3,1000);
 scene.add(new THREE.HemisphereLight('#fff','#667755',.85));const sun=new THREE.DirectionalLight('#fff3d8',.6);sun.position.set(80,150,40);scene.add(sun);
@@ -1643,7 +1643,7 @@ async function loadLand(d){const[lat,lon]=d.center,mine=world,kx=111320*Math.cos
  put(new THREE.CylinderGeometry(.18,.28,2,6),'#5d4634',trees,1);put(new THREE.ConeGeometry(2,4.5,8),'#35622f',trees,4);
  put(new THREE.CylinderGeometry(.04,.04,2,5),'#e8e8e4',shade,1);put(new THREE.ConeGeometry(1.3,.55,10),'#e4573d',shade,2.1);
 }
-{const plain_=build;build=d=>{plain_(d);if(origin)loadLand(d)};
+{const plain_=build;build=d=>{plain_(d);const w=world;setTimeout(()=>{if(origin&&world===w)loadLand(d)},300)};
  /* the same ground on the mini-map */
  const roadsMap=drawMap,g=$('map').getContext('2d');
  drawMap=()=>{roadsMap();if(!land||!origin)return;
