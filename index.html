@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v97';
+<script>const GAME_VERSION='v98';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -1618,7 +1618,7 @@ function paintLand(L_){L_.painted=WX.s+WX.cover;const g=L_.canvas.getContext('2d
 async function loadLand(d){const[lat,lon]=d.center,mine=world,kx=111320*Math.cos(lat*Math.PI/180);
  const c=document.createElement('canvas');c.width=c.height=LW;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#f2efe9';g.fillRect(0,0,LW,LW);
  const X=o=>((o-lon)*kx+HALF)/(2*HALF)*LW,Y=a=>(HALF-(a-lat)*110540)/(2*HALF)*LW;
- let cls;try{const tiles=await tilesAround(lat,lon,HALF);if(world!==mine)return;
+ let cls;try{const tiles=await tilesAround(lat,lon,HALF);if(world!==mine)return;window.landT=performance.now();
   const paint=(layer,pick)=>{for(const T of tiles)for(const f of T.layers[layer]||[]){const col=pick(f.t);if(!col||f.type<2)continue;g.beginPath();
     for(const part of f.parts)part.forEach((p,i)=>{const q=geo(T,p);g[i?'lineTo':'moveTo'](X(q.lon),Y(q.lat))});
     if(f.type==3){g.fillStyle=col;g.fill('evenodd')}else{g.strokeStyle=col;g.lineWidth=5;g.stroke()}}};
@@ -1642,6 +1642,7 @@ async function loadLand(d){const[lat,lon]=d.center,mine=world,kx=111320*Math.cos
   list.forEach(([a,b,s],i)=>{O.position.set(a,y*s,b);O.scale.set(s,s,s);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;world.add(m)};
  put(new THREE.CylinderGeometry(.18,.28,2,6),'#5d4634',trees,1);put(new THREE.ConeGeometry(2,4.5,8),'#35622f',trees,4);
  put(new THREE.CylinderGeometry(.04,.04,2,5),'#e8e8e4',shade,1);put(new THREE.ConeGeometry(1.3,.55,10),'#e4573d',shade,2.1);
+ if(window.wdTime)wdTime('water/parks',performance.now()-window.landT);
 }
 {const plain_=build;build=d=>{plain_(d);const w=world;setTimeout(()=>{if(origin&&world===w)loadLand(d)},300)};
  /* the same ground on the mini-map */
@@ -3248,4 +3249,14 @@ let last=performance.now(),t=0;
 </script>
 <script>R.domElement.after($('cockpit'));</script>
 <style>body.playing #att,body.playing #att a{pointer-events:none!important}body.playing #att{font-size:9px!important;line-height:1.3!important;opacity:.75}body.playing #att a{color:inherit!important;text-decoration:none!important}</style>
+
+<script>
+/* temporary: show how long each part of a map update takes */
+{const box=document.createElement('div'),got={};let hide;
+ box.style.cssText='position:fixed;left:50%;top:35%;transform:translateX(-50%);z-index:999;background:#000c;color:#fff;font:14px system-ui;padding:8px 12px;border-radius:8px;white-space:pre;pointer-events:none;display:none';
+ document.body.append(box);
+ window.wdTime=(k,ms)=>{got[k]=Math.round(ms);box.textContent='Map update\n'+Object.entries(got).map(([a,b])=>a+': '+b+' ms').join('\n');box.style.display='block';clearTimeout(hide);hide=setTimeout(()=>box.style.display='none',12000)};
+ const inner=build;build=d=>{for(const k in got)delete got[k];const t=performance.now();inner(d);const done=performance.now();wdTime('build',done-t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>wdTime('first draw',performance.now()-done)))}}
+</script>
 </body></html>
