@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v98';
+<script>const GAME_VERSION='v99';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -1345,7 +1345,7 @@ const D=['N','NE','E','SE','S','SW','W','NW'];
 setInterval(()=>{const i=Math.round((((-car_.h*180/Math.PI)%360+360)%360)/45)%8;$('comp').textContent=`${D[(i+7)%8]}    ▸ ${D[i]} ◂    ${D[(i+1)%8]}`},200);
 window.here=()=>[origin[0]+car_.z/110540,origin[1]-car_.x/(111320*Math.cos(origin[0]*Math.PI/180))];
 let busy=false,moving=Date.now();
-setInterval(async()=>{if(Math.abs(car_.v)>=1.5||K.w||K.s||K.r)moving=Date.now();if(window.paused||busy||!origin||!grow&&!playing())return;
+setInterval(async()=>{if(Math.abs(car_.v)>=1.5||K.w||K.s||K.r)moving=Date.now();if(window.paused||busy||!origin||!grow&&(window.wdSmooth||!playing()))return;
  const k_=Math.cos(origin[0]*Math.PI/180)*111320,lead=grow?0:200,[y0,x0]=here(),snap=v=>+(Math.round(v/.001)*.001).toFixed(3);
  const tLat=snap(y0+Math.cos(car_.h)*lead/110540),tLon=snap(x0-Math.sin(car_.h)*lead/k_);
  if(!grow&&Math.hypot((tLat-origin[0])*110540,(tLon-origin[1])*k_)<(Date.now()-moving>4000?220:450)*($('msize').value=='light'?2/3:1))return;busy=true;
@@ -3259,4 +3259,46 @@ let last=performance.now(),t=0;
  const inner=build;build=d=>{for(const k in got)delete got[k];const t=performance.now();inner(d);const done=performance.now();wdTime('build',done-t);
   requestAnimationFrame(()=>requestAnimationFrame(()=>wdTime('first draw',performance.now()-done)))}}
 </script>
+<script>
+/* smooth test: add roads and buildings in 100 m squares ahead, drop them behind, no full rebuild */
+{const C=100,cells=new Map(),done=new Set();let at=null,layer=null,queue=[],last=null,fetching=false,worst=0;
+ const btn=document.createElement('button');
+ btn.style.cssText='position:fixed;right:8px;top:42%;z-index:50;background:#14202ecc;color:#fff;border:0;border-radius:10px;padding:8px 10px;font:13px system-ui';
+ const label=()=>btn.textContent=window.wdSmooth?'Smooth test: On'+(worst?' · '+worst+' ms':''):'Smooth test: Off';
+ label();document.body.append(btn);
+ btn.onclick=()=>{window.wdSmooth=!window.wdSmooth;at=null;label();if(!window.wdSmooth){clear();grow=true}};
+ const roadMat=new THREE.MeshBasicMaterial({color:'#4a4e55',side:2});
+ const key=(x,z)=>Math.floor(x/C)+','+Math.floor(z/C),mid=k=>k.split(',').map(n=>(+n+.5)*C);
+ function dropCell(k){const c=cells.get(k);layer.remove(c.g);c.g.traverse(o=>o.geometry&&o.geometry.dispose());cells.delete(k);done.delete(k);
+  const gone=new Set([...c.roads,...c.blds]);roads=roads.filter(a=>!gone.has(a));blds=blds.filter(a=>!gone.has(a))}
+ function clear(){if(layer){for(const k of[...cells.keys()])dropCell(k);scene.remove(layer)}layer=null;cells.clear();done.clear();queue=[];last=null}
+ function reset(){clear();at=world;layer=new THREE.Group();scene.add(layer);worst=0;
+  const R=(raw&&raw.r||180)-70;for(let x=-R;x<=R;x+=C/2)for(let z=-R;z<=R;z+=C/2)if(Math.hypot(x,z)<R)done.add(key(x,z))}
+ async function fetchAhead(x,z){fetching=true;const mine=at,[olat,olon]=origin,kx=111320*Math.cos(olat*Math.PI/180),R=350;
+  try{const d=await roadData(olat+z/110540,olon-x/kx,R);if(world!==mine||!window.wdSmooth)return;
+   const P=g=>({x:-(g.lon-olon)*kx,z:(g.lat-olat)*110540}),found=new Map();
+   const cell=(px,pz)=>{const k=key(px,pz),[cx,cz]=mid(k);if(done.has(k)||Math.hypot(cx-x,cz-z)>R-70)return null;
+    if(!found.has(k))found.set(k,{k,roads:[],blds:[]});return found.get(k)};
+   for(const e of d){const t=e.tags||{};if(!e.geometry)continue;const p=e.geometry.map(P);
+    if(t.highway&&DRIVE.test(t.highway)){const w=parseFloat(t.width)||(t.lanes?t.lanes*3.3:WIDTH[t.highway.replace('_link','')])||6,one=t.oneway=='yes'?1:t.oneway=='-1'?-1:0;
+     for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],c=cell((a.x+b.x)/2,(a.z+b.z)/2);if(c)c.roads.push({p:[a,b],w,t,one,id:e.id})}}
+    else if(t.building&&p.length>3){const c=cell(p[0].x,p[0].z);if(c)c.blds.push({p,h:parseFloat(t.height)||9+Math.abs(e.id)%4*3,est:!t.height,t,name:t.name,id:e.id})}}
+   for(const c of found.values()){done.add(c.k);queue.push(c)}last={x,z}}
+  catch(e){console.warn('smooth',e)}finally{fetching=false}}
+ function make(c){const t0=performance.now(),g=new THREE.Group(),v=[];
+  for(const o of c.roads){const[a,b]=o.p,y=.05+o.w*.002,L=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=-(b.z-a.z)/L*o.w/2,nz=(b.x-a.x)/L*o.w/2;
+   v.push(a.x+nx,y,a.z+nz,a.x-nx,y,a.z-nz,b.x+nx,y,b.z+nz,b.x+nx,y,b.z+nz,a.x-nx,y,a.z-nz,b.x-nx,y,b.z-nz);
+   for(const q of o.p)for(let k=0;k<8;k++){const u=k*Math.PI/4,n=u+Math.PI/4;v.push(q.x,y,q.z,q.x+Math.cos(u)*o.w/2,y,q.z+Math.sin(u)*o.w/2,q.x+Math.cos(n)*o.w/2,y,q.z+Math.sin(n)*o.w/2)}}
+  if(v.length){const geo_=new THREE.BufferGeometry();geo_.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.add(new THREE.Mesh(geo_,roadMat))}
+  if(c.blds.length){const was=[world,blds,bCache];try{world=g;blds=c.blds;makeBuildings()}finally{[world,blds,bCache]=was}}
+  layer.add(g);cells.set(c.k,{g,roads:c.roads,blds:c.blds});roads=roads.concat(c.roads);blds=blds.concat(c.blds);
+  const ms=Math.round(performance.now()-t0);if(ms>worst){worst=ms;label()}}
+ setInterval(()=>{if(!window.wdSmooth||window.paused||!world||!origin||grow)return;if(world!==at)reset();
+  if(queue.length)make(queue.shift());
+  const x=car_.x+Math.sin(car_.h)*200,z=car_.z+Math.cos(car_.h)*200;
+  if(!fetching&&!queue.length&&(!last||Math.hypot(x-last.x,z-last.z)>100))fetchAhead(x,z);
+  for(const k of cells.keys()){const[cx,cz]=mid(k);if(Math.hypot(cx-car_.x,cz-car_.z)>600){dropCell(k);break}}
+  const floor=world.children[0];if(floor&&Math.hypot(car_.x-floor.position.x,car_.z-floor.position.z)>500){floor.position.x=car_.x;floor.position.z=car_.z}},120)}
+</script>
+
 </body></html>
