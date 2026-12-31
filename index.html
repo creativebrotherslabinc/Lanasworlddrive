@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v105';
+<script>const GAME_VERSION='v103';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -3270,7 +3270,7 @@ let last=performance.now(),t=0;
 </script>
 <script>
 /* smooth test: add roads and buildings in 100 m squares ahead, drop them behind, no full rebuild */
-{const C=100,cells=new Map(),done=new Set();let at=null,layer=null,later=[],extras=[],queue=[],last=null,fetching=false,worst=0;
+{const C=100,cells=new Map(),done=new Set();let at=null,layer=null,later=[],queue=[],last=null,fetching=false,worst=0;
  const btn=document.createElement('button');
  btn.style.cssText='position:fixed;right:8px;top:42%;z-index:50;background:#14202ecc;color:#fff;border:0;border-radius:10px;padding:8px 10px;font:13px system-ui';
  const label=()=>btn.textContent=window.wdSmooth?'Smooth: On'+(worst?' · '+worst+' ms':''):'Smooth: Off';
@@ -3280,58 +3280,20 @@ let last=performance.now(),t=0;
  const key=(x,z)=>Math.floor(x/C)+','+Math.floor(z/C),mid=k=>k.split(',').map(n=>(+n+.5)*C);
  function dropCell(k){const c=cells.get(k);layer.remove(c.g);c.g.traverse(o=>o.geometry&&o.geometry.dispose());cells.delete(k);done.delete(k);
   const gone=new Set([...c.roads,...c.blds]);roads=roads.filter(a=>!gone.has(a));blds=blds.filter(a=>!gone.has(a))}
- function clear(){if(layer){for(const k of[...cells.keys()])dropCell(k);scene.remove(layer)}layer=null;cells.clear();done.clear();queue=[];later=[];extras=[];window.wdBusy=false;last=null}
+ function clear(){if(layer){for(const k of[...cells.keys()])dropCell(k);scene.remove(layer)}layer=null;cells.clear();done.clear();queue=[];later=[];window.wdBusy=false;last=null}
  function reset(){clear();at=world;layer=new THREE.Group();scene.add(layer);worst=0;
   const R=(raw&&raw.r||180)-70;for(let x=-R;x<=R;x+=C/2)for(let z=-R;z<=R;z+=C/2)if(Math.hypot(x,z)<R)done.add(key(x,z))}
  async function fetchAhead(x,z){fetching=true;const mine=at,[olat,olon]=origin,kx=111320*Math.cos(olat*Math.PI/180),R=350;
-  try{const d=await roadData(olat+z/110540,olon-x/kx,R),tiles=await tilesAround(olat+z/110540,olon-x/kx,R);if(world!==mine||!window.wdSmooth)return;
+  try{const d=await roadData(olat+z/110540,olon-x/kx,R);if(world!==mine||!window.wdSmooth)return;
    const P=g=>({x:-(g.lon-olon)*kx,z:(g.lat-olat)*110540}),found=new Map();
    const cell=(px,pz)=>{const k=key(px,pz),[cx,cz]=mid(k);if(done.has(k)||Math.hypot(cx-x,cz-z)>R-70)return null;
-    if(!found.has(k))found.set(k,{k,roads:[],blds:[],rails:[]});return found.get(k)};
+    if(!found.has(k))found.set(k,{k,roads:[],blds:[]});return found.get(k)};
    for(const e of d){const t=e.tags||{};if(!e.geometry)continue;const p=e.geometry.map(P);
     if(t.highway&&DRIVE.test(t.highway)){const w=parseFloat(t.width)||(t.lanes?t.lanes*3.3:WIDTH[t.highway.replace('_link','')])||6,one=t.oneway=='yes'?1:t.oneway=='-1'?-1:0;
      for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],c=cell((a.x+b.x)/2,(a.z+b.z)/2);if(c)c.roads.push({p:[a,b],w,t,one,id:e.id})}}
     else if(t.building&&p.length>3){const c=cell(p[0].x,p[0].z);if(c)c.blds.push({p,h:parseFloat(t.height)||9+Math.abs(e.id)%4*3,est:!t.height,t,name:t.name,id:e.id})}}
-   for(const e of d){const t=e.tags||{};if(!e.geometry||!t.railway||t.tunnel)continue;const p=e.geometry.map(P);
-    for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],c=cell((a.x+b.x)/2,(a.z+b.z)/2);if(c)c.rails.push([a,b])}}
-   const areas=landAreas(tiles,P);
-   for(let X=Math.floor((x-R)/C);X<=(x+R)/C;X++)for(let Z=Math.floor((z-R)/C);Z<=(z+R)/C;Z++){
-    const near=areas.filter(a=>a.x0<(X+1)*C&&a.x1>X*C&&a.z0<(Z+1)*C&&a.z1>Z*C);if(!near.length)continue;const c=cell((X+.5)*C,(Z+.5)*C);if(c)c.areas=near}
    for(const c of found.values()){done.add(c.k);queue.push(c)}last={x,z}}
   catch(e){console.warn('smooth',e)}finally{fetching=false}}
- /* parks, grass, woods and water from the map tiles */
- function landAreas(tiles,P){const out=[];
-  for(const T of tiles)for(const layer of['landcover','park','water'])for(const f of T.layers[layer]||[]){if(f.type!=3||f.t.brunnel=='tunnel')continue;
-   const kind=layer=='water'?'water':layer=='park'?'park':f.t.class=='wood'?'wood':f.t.class=='grass'?'park':null;if(!kind)continue;
-   let shape=null;for(const part of f.parts){let turn=0;for(let i=1;i<part.length;i++)turn+=part[i-1][0]*part[i][1]-part[i][0]*part[i-1][1];
-    const ring=part.map(q=>P(geo(T,q)));
-    if(turn>0){const xs=ring.map(q=>q.x),zs=ring.map(q=>q.z);out.push(shape={kind,ring,holes:[],x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)})}else if(shape)shape.holes.push(ring)}}
-  return out}
- /* trim an outline to one square */
- function trim(ring,x0,z0){for(const[axis,edge,sign]of[['x',x0,1],['x',x0+C,-1],['z',z0,1],['z',z0+C,-1]]){const out=[];
-   for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length],u=(a[axis]-edge)*sign,v=(b[axis]-edge)*sign;
-    if(u>=0)out.push(a);if(u*v<0){const f=u/(u-v);out.push({x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f})}}
-   ring=out;if(ring.length<3)break}return ring}
- const within=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].z>z)!=(p[j].z>z)&&x<(p[j].x-p[i].x)*(z-p[i].z)/(p[j].z-p[i].z)+p[i].x)c=!c;return c};
- const ground={park:new THREE.MeshLambertMaterial({color:'#70a652',side:2}),wood:new THREE.MeshLambertMaterial({color:'#406e3c',side:2}),water:new THREE.MeshLambertMaterial({color:'#347aaa',side:2})};
- const stem=new THREE.CylinderGeometry(.18,.28,2,6),cone=new THREE.ConeGeometry(2,4.5,8),pine=new THREE.MeshLambertMaterial({color:'#35622f'});
- const bed=new THREE.MeshBasicMaterial({color:'#6f675e',side:2}),steelRail=new THREE.MeshBasicMaterial({color:'#c4c9d0',side:2});
- function scenery(c,g){const[cx,cz]=mid(c.k),x0=cx-C/2,z0=cz-C/2;
-  /* train tracks */
-  const flat=[[],[]],strip=(v,a,b,off,half,y)=>{const L=Math.hypot(b.x-a.x,b.z-a.z);if(!L)return;const nx=-(b.z-a.z)/L,nz=(b.x-a.x)/L,q=(p,s)=>[p.x+nx*(off+s),y,p.z+nz*(off+s)];v.push(...q(a,half),...q(a,-half),...q(b,half),...q(b,half),...q(a,-half),...q(b,-half))};
-  for(const[a,b]of c.rails){strip(flat[0],a,b,0,1.6,.04);for(const o of[-.72,.72])strip(flat[1],a,b,o,.06,.14)}
-  flat.forEach((v,i)=>{if(!v.length)return;const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.add(new THREE.Mesh(q,i?steelRail:bed))});
-  /* the first map already paints and plants the ground around its own centre */
-  const areas=c.areas||[];
-  if(Math.max(Math.abs(cx),Math.abs(cz))>550)for(const a of areas){const ring=trim(a.ring,x0,z0);if(ring.length<3)continue;
-   const v=r=>r.map(q=>new THREE.Vector2(q.x,-q.z)),shape=new THREE.Shape(v(ring));for(const h of a.holes){const t=trim(h,x0,z0);if(t.length>2)shape.holes.push(new THREE.Path(v(t)))}
-   const q=new THREE.ShapeGeometry(shape);q.rotateX(-Math.PI/2);const m=new THREE.Mesh(q,ground[a.kind]);m.position.y=a.kind=='water'?-.008:-.014;g.add(m)}
-  if(Math.max(Math.abs(cx),Math.abs(cz))<=450)return;
-  const inArea=(a,x,z)=>within(x,z,a.ring)&&!a.holes.some(h=>within(x,z,h)),spots=[],streets=roads.concat(...queue.map(q=>q.roads));
-  for(let x=x0+10;x<x0+C;x+=20)for(let z=z0+10;z<z0+C;z+=20){const a=x+Math.random()*6-3,b=z+Math.random()*6-3,here_=areas.filter(q=>inArea(q,a,b));
-   if(!here_.some(q=>q.kind!='water')||here_.some(q=>q.kind=='water')||onRoad(a,b,4,streets)||inside(a,b))continue;spots.push([a,b,.7+Math.random()*.7])}
-  if(!spots.length)return;const O=new THREE.Object3D();
-  for(const[shape,mat_,y]of[[stem,bark,1],[cone,pine,4]]){const m=new THREE.InstancedMesh(shape,mat_,spots.length);spots.forEach(([a,b,s],i)=>{O.position.set(a,y*s,b);O.scale.set(s,s,s);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;g.add(m)}}
  /* street names, road lines and trees for one square */
  const yellow=new THREE.MeshBasicMaterial({color:'#f4c430',side:2}),white=new THREE.MeshBasicMaterial({color:'#e8eae4',side:2}),bark=new THREE.MeshLambertMaterial({color:'#5d4634'}),leaf=new THREE.MeshLambertMaterial({color:'#4f8a3a'});
  const trunk=new THREE.CylinderGeometry(.18,.28,3.2,6),crown=new THREE.IcosahedronGeometry(2,1),signs=new Map();
@@ -3385,8 +3347,7 @@ let last=performance.now(),t=0;
  setInterval(()=>{if(!window.wdSmooth||window.paused||!world||!origin||grow)return;if(world!==at)reset();
   const far=c=>{const[cx,cz]=mid(c.k);return Math.hypot(cx-car_.x,cz-car_.z)};
   if(queue.length){queue.sort((a,b)=>far(a)-far(b));make(queue.shift())}
-  else if(later.length){const c=later.shift(),o=cells.get(c.k);if(o){dress(c,o.g);extras.push(c)}}
-  else if(extras.length){const c=extras.shift(),o=cells.get(c.k);if(o){const t=performance.now();scenery(c,o.g);const ms=Math.round(performance.now()-t);if(ms>worst){worst=ms;label()}}}
+  else if(later.length){const c=later.shift(),o=cells.get(c.k);if(o)dress(c,o.g)}
   window.wdBusy=queue.length>0;
   const x=car_.x+Math.sin(car_.h)*200,z=car_.z+Math.cos(car_.h)*200;
   if(!fetching&&!queue.length&&(!last||Math.hypot(x-last.x,z-last.z)>100))fetchAhead(x,z);
