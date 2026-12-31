@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v106';
+<script>const GAME_VERSION='v107';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -277,11 +277,14 @@ async function roadData(lat,lon,R){const tiles=await tilesAround(lat,lon,R),els=
    const cx=ring.reduce((s,p)=>s+p[0],0)/ring.length,cy=ring.reduce((s,p)=>s+p[1],0)/ring.length;if(area<=0||cx<0||cx>=1||cy<0||cy>=1||f.t.hide_3d)continue;
    const g=ring.map(p=>geo(T,p));if(near(g))els.push({type:'way',id:Math.abs(Math.round(g[0].lat*1e5)*100003+Math.round(g[0].lon*1e5)),tags:{building:'yes',...(f.t.render_height>5&&{height:String(f.t.render_height)}),...(f.t.colour&&{'building:colour':f.t.colour})},geometry:g,nodes:g.map(()=>id++)})}}
  /* join side streets to the road they meet, so junctions share a point */
- const roads=ways.filter(w=>w.tags.highway);for(const w of roads)for(const end of[w.g[0],w.g[w.g.length-1]]){const p=xy(end);
-  for(const o of roads){if(o==w||o.tags.bridge!=w.tags.bridge||o.tags.tunnel!=w.tags.tunnel)continue;for(let i=1;i<o.g.length;i++){const a=xy(o.g[i-1]),b=xy(o.g[i]);if(Math.hypot(p[0]-a[0],p[1]-a[1])>1&&Math.hypot(p[0]-b[0],p[1]-b[1])>1&&dist(p,a,b)<1){o.g.splice(i,0,end);break}}}}
+ const rest=()=>new Promise(r=>setTimeout(r,16));await rest();
+ const roads=ways.filter(w=>w.tags.highway),boxes=new Map(roads.map(w=>{const q=w.g.map(xy),x=q.map(p=>p[0]),y=q.map(p=>p[1]);return[w,[Math.min(...x)-2,Math.max(...x)+2,Math.min(...y)-2,Math.max(...y)+2]]}));for(const w of roads)for(const end of[w.g[0],w.g[w.g.length-1]]){const p=xy(end);
+  for(const o of roads){const b_=boxes.get(o);if(p[0]<b_[0]||p[0]>b_[1]||p[1]<b_[2]||p[1]>b_[3]||o==w||o.tags.bridge!=w.tags.bridge||o.tags.tunnel!=w.tags.tunnel)continue;for(let i=1;i<o.g.length;i++){const a=xy(o.g[i-1]),b=xy(o.g[i]);if(Math.hypot(p[0]-a[0],p[1]-a[1])>1&&Math.hypot(p[0]-b[0],p[1]-b[1])>1&&dist(p,a,b)<1){o.g.splice(i,0,end);break}}}}
  /* name each stretch from the name line running alongside it, and split where the name changes */
+ await rest();
+ const G=new Map();for(const n of names){const[c,d]=n;for(let i=Math.floor((Math.min(c[0],d[0])-4)/40);i<=Math.floor((Math.max(c[0],d[0])+4)/40);i++)for(let j=Math.floor((Math.min(c[1],d[1])-4)/40);j<=Math.floor((Math.max(c[1],d[1])+4)/40);j++){const k=i+','+j,l=G.get(k);l?l.push(n):G.set(k,[n])}}
  const along=(a,b)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;let best,bd=3;
-  for(const[c,d,t]of names){const h=dist(m,c,d);if(h<bd&&Math.abs(dx*(d[0]-c[0])+dy*(d[1]-c[1]))>.9*L*Math.hypot(d[0]-c[0],d[1]-c[1])){best=t;bd=h}}return best};
+  for(const[c,d,t]of G.get(Math.floor(m[0]/40)+','+Math.floor(m[1]/40))||[]){const h=dist(m,c,d);if(h<bd&&Math.abs(dx*(d[0]-c[0])+dy*(d[1]-c[1]))>.9*L*Math.hypot(d[0]-c[0],d[1]-c[1])){best=t;bd=h}}return best};
  for(const w of ways){const seg=w.g.slice(1).map((p,i)=>w.tags.highway?along(xy(w.g[i]),xy(p)):null);
   for(let from=0,i=1;i<w.g.length;i++){const here=seg[from],next=seg[i];if(i<w.g.length-1&&(here&&here.name)==(next&&next.name))continue;
    const tags={...w.tags},g=w.g.slice(from,i+1);from=i;if(here){const name=here.name||here.name_en;if(name)tags.name=name;if(here.name_en)tags['name:en']=here.name_en}
@@ -3361,7 +3364,7 @@ let last=performance.now(),t=0;
    m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true});boards.set(key,m)}return m}
  function signpost(g,o,d,geo_,mat_){const[a,b]=o.p,L=Math.hypot(b.x-a.x,b.z-a.z),dir=o.one<0?-1:1,ux=(b.x-a.x)/L*dir,uz=(b.z-a.z)/L*dir,s=dir<0?L-d:d,
    off=(lht?-1:1)*(o.w/2+1),x=a.x+(b.x-a.x)/L*s-uz*off,z=a.z+(b.z-a.z)/L*s+ux*off;
-  if(inside(x,z)||onRoad(x,z,.4,roads))return false;
+  const hit=nearest({x,z});if(inside(x,z)||hit.r&&hit.d<hit.r.w/2+.4)return false;
   const p=new THREE.Mesh(post,steel);p.position.set(x,1.3,z);const f=new THREE.Mesh(geo_,mat_);f.position.set(x,2.8,z);f.rotation.y=Math.atan2(-ux,-uz);g.add(p,f);return true}
  function posts(c,g){const named=new Set(),limited=new Set();
   for(const o of c.roads){const[a,b]=o.p,n=o.t.name,v=parseInt(o.t.maxspeed),L=Math.hypot(b.x-a.x,b.z-a.z);if(L<10||/foot|path|cycle|steps|pedestrian|service/.test(o.t.highway))continue;
@@ -3371,28 +3374,32 @@ let last=performance.now(),t=0;
  const railMat=new THREE.MeshLambertMaterial({color:'#c3c9d1'});
  function bridgeRails(c,g){const list=[];
   for(const o of c.roads){if(!o.t.bridge||o.t.bridge=='no')continue;const[a,b]=o.p,L=Math.hypot(b.x-a.x,b.z-a.z);if(!L)continue;const ux=(b.x-a.x)/L,uz=(b.z-a.z)/L;
-   for(let d=0;d<L;d+=3){const len=Math.min(3,L-d),m=d+len/2;for(const side of[-1,1]){const off=side*(o.w/2+.3),x=a.x+ux*m-uz*off,z=a.z+uz*m+ux*off;if(!onRoad(x,z,0,roads))list.push([x,z,Math.atan2(ux,uz),len])}}}
+   for(let d=0;d<L;d+=3){const len=Math.min(3,L-d),m=d+len/2;for(const side of[-1,1]){const off=side*(o.w/2+.3),x=a.x+ux*m-uz*off,z=a.z+uz*m+ux*off;const hit=nearest({x,z});if(!hit.r||hit.d>=hit.r.w/2)list.push([x,z,Math.atan2(ux,uz),len])}}}
   if(!list.length)return;const m=new THREE.InstancedMesh(new THREE.BoxGeometry(.18,.8,1),railMat,list.length),O=new THREE.Object3D();
   list.forEach(([x,z,h,len],i)=>{O.position.set(x,.5,z);O.rotation.y=h;O.scale.set(1,1,len);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;g.add(m)}
+ function shapeSome(c){const t0=performance.now(),was=[roads,blds,bCache];c.cache=c.cache||new Map();c.near=c.near||roads.concat(c.roads);c.i=c.i||0;
+  try{roads=c.near;bCache=c.cache;do{blds=[c.blds[c.i++]];makeBuildings(true)}while(c.i<c.blds.length&&performance.now()-t0<6)}finally{[roads,blds,bCache]=was}
+  note(t0)}
+ const note=t0=>{const ms=Math.round(performance.now()-t0);if(ms>worst){worst=ms;label()}};
  function make(c){const t0=performance.now(),g=new THREE.Group(),v=[];
   for(const o of c.roads){const[a,b]=o.p,y=.05+o.w*.002,L=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=-(b.z-a.z)/L*o.w/2,nz=(b.x-a.x)/L*o.w/2;
    v.push(a.x+nx,y,a.z+nz,a.x-nx,y,a.z-nz,b.x+nx,y,b.z+nz,b.x+nx,y,b.z+nz,a.x-nx,y,a.z-nz,b.x-nx,y,b.z-nz);
    for(const q of o.p)for(let k=0;k<8;k++){const u=k*Math.PI/4,n=u+Math.PI/4;v.push(q.x,y,q.z,q.x+Math.cos(u)*o.w/2,y,q.z+Math.sin(u)*o.w/2,q.x+Math.cos(n)*o.w/2,y,q.z+Math.sin(n)*o.w/2)}}
   if(v.length){const geo_=new THREE.BufferGeometry();geo_.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.add(new THREE.Mesh(geo_,roadMat))}
-  if(c.blds.length){const was=[world,blds,bCache];try{world=g;blds=c.blds;makeBuildings()}finally{[world,blds,bCache]=was}}
-  layer.add(g);cells.set(c.k,{g,roads:c.roads,blds:c.blds});roads=roads.concat(c.roads);blds=blds.concat(c.blds);
+  if(c.blds.length){const was=[world,blds,bCache];try{world=g;blds=c.blds;bCache=c.cache||new Map();makeBuildings()}finally{[world,blds,bCache]=was}}
+  layer.add(g);cells.set(c.k,{g,roads:c.roads,blds:c.blds});for(const o of c.roads)roads.push(o);for(const b of c.blds)blds.push(b);c.near=c.cache=null;
   posts(c,g);bridgeRails(c,g);sweep(c.roads);later.push(c);
   const ms=Math.round(performance.now()-t0);if(ms>worst){worst=ms;label()}}
  setInterval(()=>{if(!window.wdSmooth||window.paused||!world||!origin||grow)return;if(world!==at)reset();
   const far=c=>{const[cx,cz]=mid(c.k);return Math.hypot(cx-car_.x,cz-car_.z)};
-  if(queue.length){queue.sort((a,b)=>far(a)-far(b));make(queue.shift())}
+  if(queue.length){queue.sort((a,b)=>far(a)-far(b));const c=queue[0];if((c.i||0)<c.blds.length)shapeSome(c);else make(queue.shift())}
   else if(later.length){const c=later.shift(),o=cells.get(c.k);if(o){dress(c,o.g);extras.push(c)}}
   else if(extras.length){const c=extras.shift(),o=cells.get(c.k);if(o){const t=performance.now();scenery(c,o.g);const ms=Math.round(performance.now()-t);if(ms>worst){worst=ms;label()}}}
   window.wdBusy=queue.length>0;
   const x=car_.x+Math.sin(car_.h)*200,z=car_.z+Math.cos(car_.h)*200;
   if(!fetching&&!queue.length&&(!last||Math.hypot(x-last.x,z-last.z)>100))fetchAhead(x,z);
-  for(const k of cells.keys()){const[cx,cz]=mid(k);if(Math.hypot(cx-car_.x,cz-car_.z)>600){dropCell(k);break}}
-  const floor=world.children[0];if(floor&&Math.hypot(car_.x-floor.position.x,car_.z-floor.position.z)>500){floor.position.x=car_.x;floor.position.z=car_.z}},120)}
+  const away=k=>{const[cx,cz]=mid(k);return Math.hypot(cx-car_.x,cz-car_.z)};if([...cells.keys()].some(k=>away(k)>750))for(const k of[...cells.keys()])if(away(k)>600)dropCell(k);
+  const floor=world.children[0];if(floor&&Math.hypot(car_.x-floor.position.x,car_.z-floor.position.z)>500){floor.position.x=car_.x;floor.position.z=car_.z}},60)}
 </script>
 
 </body></html>
