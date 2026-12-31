@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v109';
+<script>const GAME_VERSION='v111';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -295,7 +295,7 @@ async function roadData(lat,lon,R){const tiles=await tilesAround(lat,lon,R),els=
 /* real OpenStreetMap buildings: every outline, with type, levels and roof tags. null if no server answers in time */
 const osmB=new Map();
 function osmBuildings(lat,lon,r){const key=[lat,lon,r].join();if(osmB.has(key))return osmB.get(key);
- const body='data='+encodeURIComponent(`[out:json][timeout:12];(way[building](around:${r},${lat},${lon});way[highway][junction~"^(roundabout|circular)$"](around:${r},${lat},${lon});node[highway=mini_roundabout](around:${r},${lat},${lon});way[barrier~"^(guard_rail|jersey_barrier)$"](around:${r},${lat},${lon});way[highway][maxspeed](around:${r},${lat},${lon});way[highway][~"^cycleway"~"lane|track"](around:${r},${lat},${lon});node[highway~"^(give_way|bus_stop|traffic_signals|stop|crossing)$"](around:${r},${lat},${lon});node[barrier=toll_booth](around:${r},${lat},${lon});nwr[man_made~"^(tower|communications_tower|chimney|storage_tank|silo|obelisk)$"](around:${r},${lat},${lon});nwr[historic~"^(castle|ruins|fort|monument|memorial)$"](around:${r},${lat},${lon});nwr[leisure=stadium](around:${r},${lat},${lon});nwr[amenity~"^(parking|fuel)$"](around:${r},${lat},${lon}););out body geom qt;`);
+ const body='data='+encodeURIComponent(`[out:json][timeout:12];(way[building](around:${r},${lat},${lon});way[highway][junction~"^(roundabout|circular)$"](around:${r},${lat},${lon});node[highway=mini_roundabout](around:${r},${lat},${lon});way[barrier~"^(guard_rail|jersey_barrier)$"](around:${r},${lat},${lon});way[highway][maxspeed](around:${r},${lat},${lon});way[highway][~"^cycleway"~"lane|track"](around:${r},${lat},${lon});way[highway][~"^(width|lanes)$"~"."](around:${r},${lat},${lon});node[highway~"^(give_way|bus_stop|traffic_signals|stop|crossing)$"](around:${r},${lat},${lon});node[barrier=toll_booth](around:${r},${lat},${lon});nwr[man_made~"^(tower|communications_tower|chimney|storage_tank|silo|obelisk)$"](around:${r},${lat},${lon});nwr[historic~"^(castle|ruins|fort|monument|memorial)$"](around:${r},${lat},${lon});nwr[leisure=stadium](around:${r},${lat},${lon});nwr[amenity~"^(parking|fuel)$"](around:${r},${lat},${lon}););out body geom qt;`);
  const job=Promise.any(SERVERS.map(async u=>{const res=await net_(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:AbortSignal.timeout(12000)});
   if(!res.ok)throw res.status;const d=await res.json();if(d.remark)throw d.remark;return d.elements.filter(e=>e.geometry||e.bounds||e.type=='node')})).catch(e=>{osmB.delete(key);console.warn('OSM buildings',e);return null});
  osmB.set(key,job);if(osmB.size>20)osmB.delete(osmB.keys().next().value);return job}
@@ -362,6 +362,37 @@ async function warmBuildings(d){
   try{roads=nr;origin=d.center;do{blds=[nb[i++]];makeBuildings(true)}while(i<nb.length&&performance.now()-start<8)}
   finally{[roads,blds,origin]=was}
   await new Promise(r=>setTimeout(r,16))}}
+/* narrow a street so it fits between the buildings beside it */
+function roadFitter(polys){const G=new Map(),C=20;
+ for(const p of polys)for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];for(let x=Math.floor((Math.min(a.x,b.x)-7)/C);x<=Math.floor((Math.max(a.x,b.x)+7)/C);x++)for(let z=Math.floor((Math.min(a.z,b.z)-7)/C);z<=Math.floor((Math.max(a.z,b.z)+7)/C);z++){const k=x+','+z,l=G.get(k);l?l.push([a,b]):G.set(k,[[a,b]])}}
+ return(line,w,t)=>{if(w>10||t.bridge||t.tunnel||/motorway|trunk|_link/.test(t.highway))return w;const room=[];
+  for(let i=0;i<line.length-1;i++){const a=line[i],b=line[i+1],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/3));
+   for(let k=0;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,z=a.z+(b.z-a.z)*k/n;let d=7;
+    for(const[c,e]of G.get(Math.floor(x/C)+','+Math.floor(z/C))||[]){const dx=e.x-c.x,dz=e.z-c.z,f=Math.max(0,Math.min(1,((x-c.x)*dx+(z-c.z)*dz)/(dx*dx+dz*dz||1)));d=Math.min(d,Math.hypot(x-c.x-dx*f,z-c.z-dz*f))}
+    room.push(d)}}
+  if(!room.length)return w;room.sort((a,b)=>a-b);const tight=room[Math.floor(room.length*.1)];
+  /* where the centre line all but touches a wall, the map data conflicts: leave the width */
+  return tight<.8?w:Math.max(2.8,Math.min(w,2*tight-1.6))}}
+/* what the map records for this stretch of street, taken from the mapped ways running along it */
+function mapTags(line,list){const got=[];let n=0;
+ for(let i=0;i<line.length-1;i++){const a=line[i],b=line[i+1],L=Math.hypot(b.x-a.x,b.z-a.z);if(!L)continue;const m=Math.max(1,Math.round(L/8));
+  for(let k=0;k<m;k++){const x=a.x+(b.x-a.x)*(k+.5)/m,z=a.z+(b.z-a.z)*(k+.5)/m;n++;let best,bd=4;
+   for(const o of list){if(x<o.x0-4||x>o.x1+4||z<o.z0-4||z>o.z1+4)continue;for(let j=0;j<o.p.length-1;j++){const c=o.p[j],e=o.p[j+1],dx=e.x-c.x,dz=e.z-c.z,l=Math.hypot(dx,dz)||1;if(Math.abs((dx*(b.x-a.x)+dz*(b.z-a.z))/(l*L))<.9)continue;
+     const f=Math.max(0,Math.min(1,((x-c.x)*dx+(z-c.z)*dz)/(l*l))),D=Math.hypot(x-c.x-dx*f,z-c.z-dz*f);if(D<bd){bd=D;best=o.t}}}
+   if(best)got.push(best)}}
+ return got.length*2>n?got[got.length>>1]:null}
+const mapWay=(t,p)=>({t,p,x0:Math.min(...p.map(q=>q.x)),x1:Math.max(...p.map(q=>q.x)),z0:Math.min(...p.map(q=>q.z)),z1:Math.max(...p.map(q=>q.z))});
+/* width, in order of trust: recorded width, lane count, then the usual width trimmed to the gap between buildings */
+function streetWidth(line,t,list,fit){const m=mapTags(line,list)||{},width=parseFloat(t.width||m.width),lanes=parseInt(t.lanes||m.lanes);
+ if(width>=1.5&&width<=40)return width;
+ if(lanes>0){if(!t.lanes)t.lanes=String(lanes);return fit(line,lanes*3,t)}
+ return fit(line,WIDTH[t.highway.replace('_link','')]||6,t)}
+/* the same two facts for the new blocks, asked for once per half kilometre; the blocks do not wait long for it */
+const widthAsked=new Map();
+function widthsNear(lat,lon){const a=(Math.round(lat/.005)*.005).toFixed(3),o=(Math.round(lon/.005)*.005).toFixed(3),k=a+','+o;
+ if(!widthAsked.has(k)){const body='data='+encodeURIComponent(`[out:json][timeout:10];way[highway][~"^(width|lanes)$"~"."](around:800,${a},${o});out tags geom qt;`);
+  widthAsked.set(k,Promise.any(SERVERS.map(async u=>{const r=await net_(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:AbortSignal.timeout(10000)});if(!r.ok)throw r.status;return(await r.json()).elements.filter(e=>e.geometry&&e.tags)})).catch(()=>{setTimeout(()=>widthAsked.delete(k),60000);return[]}))}
+ return Promise.race([widthAsked.get(k),new Promise(r=>setTimeout(r,4000,[]))])}
 function build(d){
  raw=d;pad_.visible=false;const[lat,lon]=d.center;origin=d.center;
  let keep=null;if(world){const g=world.children.find(o=>o.userData.land);if(g){const[a,b]=g.userData.land,x=-(b-lon)*111320*Math.cos(lat*Math.PI/180),z=(a-lat)*110540;if(Math.hypot(x,z)<HALF){world.remove(g);g.position.set(x,-.03,z);keep=g}}scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.userData.ownMap){o.material.map.dispose();o.material.dispose()}o.geometry&&o.geometry.dispose();if(o.material&&o.material.transparent&&o.material.map)o.material.map.dispose()})}world=new THREE.Group();scene.add(world);if(keep)world.add(keep);roads=[];blds=[];nodes={};labels=[];route=[];routeLine=null;
@@ -369,9 +400,11 @@ function build(d){
  /* x is west, z is north: keeps left and right correct in the 3D view */
  const tris=[],lines=[];const tri=(a,...p)=>p.forEach(q=>a.push(q[0],q[1],q[2]));
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),mat('#9bb582'));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;world.add(ground);
+ const fit=roadFitter(d.elements.filter(e=>e.geometry&&e.tags&&e.tags.building).map(e=>e.geometry.map(P)));
+ const recorded=d.elements.filter(e=>e.type=='extra'&&e.geometry&&e.x&&e.x.highway&&(e.x.width||e.x.lanes)).map(e=>mapWay(e.x,e.geometry.map(P)));
  for(const e of d.elements){const t=e.tags||{};if(!e.geometry)continue;const p=e.geometry.map(P);
   if(t.highway&&DRIVE.test(t.highway)&&t.area!=='yes'){
-   const w=parseFloat(t.width)||(t.lanes?t.lanes*3.3:WIDTH[t.highway.replace('_link','')]);
+   const w=streetWidth(p,t,recorded,fit);
    let one=['yes','1','true'].includes(t.oneway)||t.junction==='roundabout'||t.highway==='motorway'?1:t.oneway==='-1'?-1:0;
    const priv=/^(no|private)$/.test(t.access||'');const y=.05+w*.002;roads.push({p,w,t,one,id:e.id});
    p.forEach((a,i)=>{
@@ -3293,12 +3326,14 @@ let last=performance.now(),t=0;
  function reset(){clear();at=world;layer=new THREE.Group();scene.add(layer);worst=0;
   const R=(raw&&raw.r||180)-70;for(let x=-R;x<=R;x+=C/2)for(let z=-R;z<=R;z+=C/2)if(Math.hypot(x,z)<R)done.add(key(x,z))}
  async function fetchAhead(x,z){fetching=true;const mine=at,[olat,olon]=origin,kx=111320*Math.cos(olat*Math.PI/180),R=350;
-  try{const d=await roadData(olat+z/110540,olon-x/kx,R),tiles=await tilesAround(olat+z/110540,olon-x/kx,R);if(world!==mine||!window.wdSmooth)return;
+  try{const d=await roadData(olat+z/110540,olon-x/kx,R),tiles=await tilesAround(olat+z/110540,olon-x/kx,R),widths=await widthsNear(olat+z/110540,olon-x/kx);if(world!==mine||!window.wdSmooth)return;
    const P=g=>({x:-(g.lon-olon)*kx,z:(g.lat-olat)*110540}),found=new Map();
    const cell=(px,pz)=>{const k=key(px,pz),[cx,cz]=mid(k);if(done.has(k)||Math.hypot(cx-x,cz-z)>R-70)return null;
     if(!found.has(k))found.set(k,{k,roads:[],blds:[],rails:[]});return found.get(k)};
+   const fit=roadFitter(d.filter(e=>e.tags&&e.tags.building).map(e=>e.geometry.map(P)).concat(blds.map(b=>b.p)));
+   const recorded=widths.map(e=>mapWay(e.tags,e.geometry.map(P)));
    for(const e of d){const t=e.tags||{};if(!e.geometry)continue;const p=e.geometry.map(P);
-    if(t.highway&&DRIVE.test(t.highway)){const w=parseFloat(t.width)||(t.lanes?t.lanes*3.3:WIDTH[t.highway.replace('_link','')])||6,one=t.oneway=='yes'?1:t.oneway=='-1'?-1:0;
+    if(t.highway&&DRIVE.test(t.highway)){const w=streetWidth(p,t,recorded,fit),one=t.oneway=='yes'?1:t.oneway=='-1'?-1:0;
      for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],c=cell((a.x+b.x)/2,(a.z+b.z)/2);if(c)c.roads.push({p:[a,b],w,t,one,id:e.id})}}
     else if(t.building&&p.length>3){const c=cell(p[0].x,p[0].z);if(c&&!inside(p.reduce((s,q)=>s+q.x,0)/p.length,p.reduce((s,q)=>s+q.z,0)/p.length))c.blds.push({p,h:parseFloat(t.height)||9+Math.abs(e.id)%4*3,est:!t.height,t,name:t.name,id:e.id})}}
    for(const e of d){const t=e.tags||{};if(!e.geometry||!t.railway||t.tunnel)continue;const p=e.geometry.map(P);
