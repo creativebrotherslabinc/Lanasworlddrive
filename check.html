@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map check – Lana's World Drive</title>
+<style>
+body{margin:0;padding:16px;background:#0e1420;color:#f5f1e8;font:16px/1.4 system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 12px}input,button{font:inherit;padding:10px;border-radius:10px;border:0;margin:0 6px 6px 0}
+button{background:#d9b77a;color:#0e1420;font-weight:600}
+.r{padding:10px 12px;border-radius:10px;background:#ffffff14;margin:8px 0;border-left:6px solid #888}
+.ok{border-color:#3ddc84}.no{border-color:#ff5a47}.warn{border-color:#ffc93c}
+#sum{font-size:18px;font-weight:600}footer{font-size:12px;opacity:.75;margin-top:16px}a{color:#8fd0ff}
+</style></head><body>
+<h1>Where is the map loading from?</h1>
+<input id="ll" size="20" placeholder="Latitude, longitude"><button id="go">Check this place</button>
+<div id="out"></div>
+<footer>Contains information licensed under the <a href="https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/">Open Government Licence – Toronto</a>. Maps: <a href="https://openfreemap.org">OpenFreeMap</a>, <a href="https://openmaptiles.org/">© OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</footer>
+<script>
+const $=i=>document.getElementById(i);
+const get=(u,o={})=>fetch(u,{cache:'no-store',signal:AbortSignal.timeout(15000),...o}).then(r=>{if(!r.ok)throw new Error('error '+r.status);return r});
+function row(cls,text){const d=document.createElement('div');d.className='r '+cls;d.textContent=text;$('out').append(d);return d}
+const tileOf=(lat,lon,z)=>[Math.floor((lon+180)/360*2**z),Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*2**z)];
+async function cityCheck(lat,lon){
+ let index;try{index=await(await get('city3d/index.json')).json()}catch(e){row('no','City building files: not found (city3d/index.json, '+e.message+')');return 0}
+ row('ok','City building files: found ('+(index.sets.map(s=>s.id+', '+s.tiles.length+' tiles').join('; ')||'none')+')');
+ const kx=111320*Math.cos(lat*Math.PI/180),dx=600/kx,dy=600/110540,seen=new Set();
+ for(const set of index.sets){const have=new Set(set.tiles),[x0,y0]=tileOf(lat+dy,lon-dx,15),[x1,y1]=tileOf(lat-dy,lon+dx,15);
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){if(!have.has(x+'_'+y))continue;
+   try{for(const b of(await(await get('city3d/'+set.id+'/'+x+'_'+y+'.json')).json()).b){
+     if(Math.hypot((b[2]/1e6-lon)*kx,(b[3]/1e6-lat)*110540)<500)seen.add(String(b))}}
+   catch(e){row('no','City tile '+set.id+'/'+x+'_'+y+' did not load: '+e.message)}}
+  if(seen.size)try{const s=await(await get('city3d/'+set.id+'/SOURCE.json')).json();row('ok','Dataset: '+s.dataset+', downloaded '+s.retrieved)}catch{}}
+ return seen.size}
+async function run(){
+ const[lat,lon]=$('ll').value.split(',').map(Number);$('out').textContent='';
+ if(!isFinite(lat)||!isFinite(lon)||!$('ll').value.includes(',')){row('no','Type a place like 43.6487, -79.3960');return}
+ $('go').disabled=true;const sum=row('warn','Checking…');sum.id='sum';
+ try{const v=(await(await get('index.html')).text()).match(/GAME_VERSION='([^']+)'/);row('ok','Game on this site: '+(v?v[1]:'version not found'))}catch(e){row('no','Game file: '+e.message)}
+ const city=await cityCheck(lat,lon);
+ let roads=false;try{const t=(await(await get('https://tiles.openfreemap.org/planet')).json()).tiles[0],[x,y]=tileOf(lat,lon,14);
+  await get(t.replace('{z}',14).replace('{x}',x).replace('{y}',y));roads=true;row('ok','Roads and ground (OpenFreeMap): working')}catch(e){row('no','Roads and ground (OpenFreeMap): '+e.message)}
+ for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'])
+  try{await get(u,{method:'POST',body:new URLSearchParams({data:'[out:json][timeout:5];node(1);out;'})});row('ok','Extra details ('+new URL(u).host+'): answering')}
+  catch(e){row('warn','Extra details ('+new URL(u).host+'): '+e.message)}
+ sum.className='r '+(city?'ok':'warn');
+ sum.textContent=city?'Buildings here: City of Toronto data ('+city+' within 500 m). OpenStreetMap fills any gaps.'
+  :'Buildings here: OpenStreetMap only. No city data within 500 m.';
+ if(!roads)sum.textContent+=' Roads are not loading right now.';
+ $('go').disabled=false}
+$('go').onclick=run;
+let start='43.6487, -79.3960';try{const s=JSON.parse(localStorage.getItem('wd-town'));if(s)start=s[1]}catch{}
+$('ll').value=start;run();
+</script></body></html>
