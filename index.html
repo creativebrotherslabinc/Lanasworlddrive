@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v108';
+<script>const GAME_VERSION='v109';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -153,11 +153,11 @@ function makeBuildings(warm){
   const before={};for(const n in bins)before[n]=[bins[n].p.length,bins[n].u.length,bins[n].c.length];
   let p=b.p.slice();const f=p[0],l=p[p.length-1];if(Math.hypot(f.x-l.x,f.z-l.z)<.05)p.pop();if(p.length<3)continue;
   let A=0;p.forEach((a,i)=>{const c=p[(i+1)%p.length];A+=a.x*c.z-c.x*a.z});A/=2;if(A<0)p.reverse();const area=Math.abs(A);
-  const t=b.t,k=b.kind=kindOf(b,area),id=b.id;
-  const H={house:area<90?3:5.6,garage:2.8,apartments:3.1*(3+id%3),shop:3.4*(1+id%3),office:3.5*(3+id%4),industrial:6,church:9,civic:7}[k];
+  const t=b.t,k=b.kind=kindOf(b,area),id=b.id,med=window.wdMed||0,plaster=med&&(k=='house'||k=='apartments');
+  const H=med&&k=='house'?3.1*(2+id%3):{house:area<90?3:5.6,garage:2.8,apartments:3.1*(3+id%3),shop:3.4*(1+id%3),office:3.5*(3+id%4),industrial:6,church:9,civic:7}[k];
   const tagged=parseFloat(t.height)||parseFloat(t['building:levels'])*3.1;
-  const paint=t['building:colour']||t['building:color'],hex=paint&&CSS.supports('color',paint)?paint:PAL[k][id%PAL[k].length];
-  const rc=t['roof:colour']||t['roof:color'],roofHex=rc&&CSS.supports('color',rc)?rc:ROOFS[(id>>2)%ROOFS.length];
+  const paint=t['building:colour']||t['building:color'],hex=paint&&CSS.supports('color',paint)?paint:plaster?(med==1?['#f6f2e9','#ece2cc','#f3e5cb','#e3c59c','#dcd7cc','#faf8f3','#d8b193']:['#e8c99a','#d99a6c','#f0ddb4','#c97f5e','#efe6d2','#dfb37c'])[id%(med==1?7:6)]:PAL[k][id%PAL[k].length];
+  const rc=t['roof:colour']||t['roof:color'],roofHex=rc&&CSS.supports('color',rc)?rc:med==2?['#b5583a','#a84e34','#c26a45'][(id>>2)%3]:ROOFS[(id>>2)%ROOFS.length];
   /* tightest rectangle round the footprint: its long side is the roof ridge */
   let best;for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length],L=Math.hypot(c.x-a.x,c.z-a.z);if(L<.3)continue;const ux=(c.x-a.x)/L,uz=(c.z-a.z)/L;
    let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const q of p){const u=q.x*ux+q.z*uz,v=q.z*ux-q.x*uz;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
@@ -165,7 +165,7 @@ function makeBuildings(warm){
   if(!best)continue;
   if(best.dv>best.du){const{ux,uz,du,dv,uc,vc}=best;best={ux:-uz,uz:ux,du:dv,dv:du,vc:-uc,uc:vc}}
   const{ux,uz}=best,across=q=>q.z*ux-q.x*uz-best.vc,along=q=>q.x*ux+q.z*uz,hw=best.dv/2||1;
-  const flatTag=t['roof:shape']=='flat',pitched=!flatTag&&(k=='house'||k=='church'||k=='garage'&&area>18||/gabled|hipped/.test(t['roof:shape']||''))&&area<1500;
+  const flatTag=t['roof:shape']=='flat',pitched=!flatTag&&(k=='house'&&med!=1||k=='church'||k=='garage'&&area>18||/gabled|hipped/.test(t['roof:shape']||''))&&area<1500;
   const rise=pitched?Math.min(k=='church'?5:3,hw*(k=='garage'?.4:.7)):0;
   /* a tagged height is the total, so the roof comes out of it */
   const wall=tagged?Math.max(2.4,tagged-(t.height?rise:0)):H;b.h=wall+rise;
@@ -178,7 +178,7 @@ function makeBuildings(warm){
    const n=L<1.8?0:Math.max(1,Math.round(L/bay)),u=n||.12,key=k=='civic'?'apartments':k;
    if(k=='garage')quad('plain',hex,a,c,0,wall,0,1,0,1);
    else if(k=='shop'){const g=Math.min(3.2,wall);quad('front',hex,a,c,0,g,0,n?Math.max(1,Math.round(L/6)):.04,0,1);if(wall>g+.1)quad('shop',hex,a,c,g,wall,0,u,0,Math.max(1,Math.round((wall-g)/3.2)))}
-   else quad(key,hex,a,c,0,wall,0,u,0,floors);
+   else quad(plaster?'plain':key,hex,a,c,0,wall,0,u,0,floors);
    if(pitched){
     /* gable ends, split where the ridge crosses the wall */
     const s=across(a),e=across(c),pts=[a];if(s*e<0){const f_=s/(s-e);pts.push({x:a.x+dx*f_,z:a.z+dz*f_})}pts.push(c);
@@ -194,12 +194,13 @@ function makeBuildings(warm){
    if(k!='garage')slab(e,0,L,0,.35,.08,'#77736c');
    if(pitched){slab(e,0,L,wall-.14,wall+.02,.2,trim_)}else if(k!='garage'){slab(e,0,L,wall-.1,wall+.12,.22,'#d9d2c3')}
    if(L<2)continue;
-   if(k=='house'){const n=Math.max(1,Math.floor(L/2.8)),step=L/n;
+   if(k=='house'||plaster){const n=Math.max(1,Math.floor(L/(med?3.2:2.8))),step=L/n;
     for(let f=0;f<floors;f++)for(let j=0;j<n;j++){const s=(j+.5)*step,y=f*floorH+.95,w=Math.min(1.15,step-1);if(w<.6||y+1.35>wall)continue;
      if(f==0&&e===door&&Math.abs(s-(L>4?L*.22:L/2))<1.4)continue;
-     pane(e,s-w/2,s+w/2,y,y+1.3,.07);slab(e,s-w/2-.1,s+w/2+.1,y-.12,y,.17,trim_);slab(e,s-w/2-.08,s+w/2+.08,y+1.3,y+1.42,.12,trim_);
-     if(id%2&&step-w>1.1)for(const o of[-w/2-.32,w/2+.04])slab(e,s+o,s+o+.28,y,y+1.3,.09,shut)}}
-   if((k=='apartments'||k=='civic')&&L>=3){const n=Math.max(1,Math.round(L/3));
+     pane(e,s-w/2,s+w/2,y,y+1.3,.07);slab(e,s-w/2-.1,s+w/2+.1,y-.12,y,.17,trim_);if(!med)slab(e,s-w/2-.08,s+w/2+.08,y+1.3,y+1.42,.12,trim_);
+     if(!med&&id%2&&step-w>1.1)for(const o of[-w/2-.32,w/2+.04])slab(e,s+o,s+o+.28,y,y+1.3,.09,shut)}}
+   if(plaster&&L>=3.4&&id%4)for(let f=1;f<floors;f++){const y=f*floorH,front={a:at_(e,0,.62),dx:e.dx,dz:e.dz};slab(e,.4,L-.4,y-.08,y+.08,.7,'#e4ded2');slab(front,.4,L-.4,y+.08,y+.85,.08,'#cbc3b4');slab(front,.4,L-.4,y+.95,y+1.03,.08,'#3d4450')}
+   if((k=='apartments'&&!med||k=='civic')&&L>=3){const n=Math.max(1,Math.round(L/3));
     for(let f=1;f<floors;f++){const y=f*floorH;slab(e,0,L,y-.06,y+.06,.1,'#d9d2c3');
      if(k=='apartments'&&id%2)for(let j=f%2;j<n;j+=2){const s=(j+.5)*L/n;slab(e,s-1,s+1,y+.06,y+.18,.9,'#bdb8ae');slab(e,s-1,s+1,y+1.02,y+1.1,.92,'#2b2f36');for(let r=-1;r<=1.01;r+=.4)slab(e,s+r-.02,s+r+.02,y+.18,y+1.02,.9,'#2b2f36')}}}
    if(k=='office')for(let f=1;f<floors;f++)slab(e,0,L,f*floorH-.08,f*floorH+.08,.12,'#dfe3e8');
@@ -207,7 +208,7 @@ function makeBuildings(warm){
     flat_(colr,A,B,C,D,3.05,2.6);quad('plain',colr,D,C,2.38,2.6,0,1,0,1);
     for(let f=3.4;f+2<wall;f+=3.2)for(let s=1.6;s<L-1;s+=2.4){pane(e,s-.55,s+.55,f+.7,f+2.2,.07);slab(e,s-.65,s+.65,f+.58,f+.7,.16,'#eee8da')}}}
   const clearOfRoad=()=>{const e=door,s=e.L>4?e.L*.22:e.L/2;return[-1.1,0,1.1].every(o=>{const n=nearest(at_(e,Math.max(0,Math.min(e.L,s+o)),1.8));return!n.r||n.d>n.r.w/2+.3})};
-  if(door&&k=='house'&&door.L>=2&&clearOfRoad()){const e=door,s=e.L>4?e.L*.22:e.L/2,a=Math.max(0,s-1.1),z=Math.min(e.L,s+1.1);
+  if(door&&k=='house'&&!med&&door.L>=2&&clearOfRoad()){const e=door,s=e.L>4?e.L*.22:e.L/2,a=Math.max(0,s-1.1),z=Math.min(e.L,s+1.1);
    slab(e,a,z,0,.22,1.3,'#a9a296');slab(e,a+.3,z-.3,0,.11,1.65,'#a9a296');
    if(wall>2.7){flat_(roofHex,at_(e,a,0),at_(e,z,0),at_(e,z,1.45),at_(e,a,1.45),2.95,2.55);const front={a:at_(e,0,1.18),dx:e.dx,dz:e.dz};slab(front,a+.06,a+.18,.22,2.6,.12,trim_);slab(front,z-.18,z-.06,.22,2.6,.12,trim_)}
    /* clipped shrubs along the front */
@@ -3179,6 +3180,9 @@ build=d=>{
    for(const c of window.wdCities||[]){const km=Math.hypot(c[2]-d.center[0],(c[3]-d.center[1])*Math.cos(d.center[0]*Math.PI/180))*111;if(km<best){best=km;side=left.test(c[1])}}
    d.lht=side}
  }
+ const cc=d.elements.map(e=>e.type=='area'&&e.tags&&e.tags['ISO3166-1']).find(Boolean);let land_=cc;
+ if(!land_){let best=150;for(const c of window.wdCities||[]){const km=Math.hypot(c[2]-d.center[0],(c[3]-d.center[1])*Math.cos(d.center[0]*Math.PI/180))*111;if(km<best){best=km;land_=c[1]}}}
+ window.wdMed=/^(GR|CY|MT|Greece|Cyprus|Malta)$/.test(land_)?1:/^(IT|ES|PT|HR|Italy|Spain|Portugal|Croatia)$/.test(land_)?2:0;
  lht=d.lht;base(d)};
 }
 </script>
