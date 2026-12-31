@@ -1,1 +1,27 @@
-
+name: Build city 3D tiles
+on:
+  workflow_dispatch:
+    inputs:
+      city:
+        description: Which city
+        type: choice
+        options: [toronto, luxembourg, all]
+        default: toronto
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyshp pyproj lxml
+      - run: python tools/build_city3d.py "${{ inputs.city }}"
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add city3d
+          git commit -m "Update city 3D tiles (${{ inputs.city }})" || exit 0
+          git push
