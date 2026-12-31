@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v111';
+<script>const GAME_VERSION='v112';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -299,6 +299,36 @@ function osmBuildings(lat,lon,r){const key=[lat,lon,r].join();if(osmB.has(key))r
  const job=Promise.any(SERVERS.map(async u=>{const res=await net_(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:AbortSignal.timeout(12000)});
   if(!res.ok)throw res.status;const d=await res.json();if(d.remark)throw d.remark;return d.elements.filter(e=>e.geometry||e.bounds||e.type=='node')})).catch(e=>{osmB.delete(key);console.warn('OSM buildings',e);return null});
  osmB.set(key,job);if(osmB.size>20)osmB.delete(osmB.keys().next().value);return job}
+/* official city 3D buildings, converted to small tiles hosted beside the game (see tools/build_city3d.py).
+   A credit is shown whenever its dataset is installed. */
+const CITY_CREDIT={
+ toronto:{short:'Buildings: <a href="https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/">Open Government Licence – Toronto</a>',
+  long:'Toronto 3D buildings: Contains information licensed under the <a href="https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/" target="_blank" rel="noopener">Open Government Licence – Toronto</a>. Source: <a href="https://open.toronto.ca/dataset/3d-massing/" target="_blank" rel="noopener">City of Toronto 3D Massing</a>, adapted. Illustrative only, with no warranty. The City of Toronto does not endorse this game.'},
+ luxembourg:{short:'',
+  long:'Luxembourg 3D buildings: <a href="https://data.public.lu/en/datasets/inspire-annex-iii-theme-buildings-building-3d/" target="_blank" rel="noopener">INSPIRE Building 3D, data.public.lu</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>), adapted.'}};
+let cityIdx=null;const cityTiles=new Map();
+function cityIndex(){return cityIdx=cityIdx||net_('city3d/index.json',{signal:AbortSignal.timeout(6000)}).then(r=>{if(r.status==404)return{sets:[]};if(!r.ok)throw r.status;return r.json()}).then(j=>{const sets=(j.sets||[]).filter(d=>CITY_CREDIT[d.id]).map(d=>({...d,have:new Set(d.tiles)}));if(sets.length)cityCredits(sets);return sets}).catch(()=>{cityIdx=null;return[]})}
+function cityCredits(sets){ready_.then(()=>{const c=sets.map(d=>CITY_CREDIT[d.id]),att=$('att'),h=[...document.querySelectorAll('#about h2')].find(e=>e.textContent=='Credits');
+ for(const x of c){if(x.short&&att)att.insertAdjacentHTML('beforeend',' · '+x.short);if(h)h.insertAdjacentHTML('afterend','<p>'+x.long+'</p>')}})}
+function cityTile(id,k){const u='city3d/'+id+'/'+k+'.json';if(!cityTiles.has(u)){cityTiles.set(u,net_(u,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>j.b).catch(()=>{cityTiles.delete(u);return[]}));if(cityTiles.size>60)cityTiles.delete(cityTiles.keys().next().value)}return cityTiles.get(u)}
+/* buildings within R metres, shaped like OpenStreetMap ways; an empty list means no city data here */
+async function cityBuildings(lat,lon,R){const sets=await cityIndex(),out=[];if(!sets.length)return out;
+ const n=2**15,tx=o=>Math.floor((o+180)/360*n),ty=a=>Math.floor((1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*n),kx=111320*Math.cos(lat*Math.PI/180),dx=(R+100)/kx,dy=(R+100)/110540;
+ for(const d of sets){const jobs=[];for(let x=tx(lon-dx);x<=tx(lon+dx);x++)for(let y=ty(lat+dy);y<=ty(lat-dy);y++)if(d.have.has(x+'_'+y))jobs.push(cityTile(d.id,x+'_'+y));
+  for(const list of await Promise.all(jobs))for(const[h,pitched,...c]of list){let o=c[0],a=c[1];const g=[{lon:o/1e6,lat:a/1e6}];for(let i=2;i<c.length;i+=2)g.push({lon:(o+=c[i])/1e6,lat:(a+=c[i+1])/1e6});
+   if(!g.some(p=>Math.hypot((p.lon-lon)*kx,(p.lat-lat)*110540)<R+30))continue;g.push(g[0]);
+   const id=Math.abs(c[0]*7919+c[1]*31+h);
+   out.push({type:'way',id,tags:{building:'yes',height:String(h/10),...(pitched===1&&{'roof:shape':'gabled'}),...(pitched===0&&{'roof:shape':'flat'})},geometry:g,nodes:g.map((q,i)=>id*1000+i)})}}
+ return out}
+/* official outlines and heights win; OpenStreetMap lends names and types, and fills only the gaps */
+function withCity(list,city){if(!city.length)return list;
+ const S=.001,mid=g=>[g.reduce((s,q)=>s+q.lon,0)/g.length,g.reduce((s,q)=>s+q.lat,0)/g.length],within=([x,y],p)=>{let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a.lat>y!=b.lat>y&&x<(b.lon-a.lon)*(y-a.lat)/(b.lat-a.lat)+a.lon)k=!k}return k};
+ const G=new Map();for(const c of city){c.c=mid(c.geometry);const k=Math.floor(c.c[0]/S)+','+Math.floor(c.c[1]/S);G.has(k)?G.get(k).push(c):G.set(k,[c])}
+ const rest=list.filter(e=>{if(!e.tags||!e.tags.building||!e.geometry)return true;const m=mid(e.geometry),xs=e.geometry.map(q=>q.lon),ys=e.geometry.map(q=>q.lat);let hit=false;
+  for(let i=Math.floor(Math.min(...xs)/S)-1;i<=Math.floor(Math.max(...xs)/S)+1;i++)for(let j=Math.floor(Math.min(...ys)/S)-1;j<=Math.floor(Math.max(...ys)/S)+1;j++)for(const c of G.get(i+','+j)||[]){const a=within(c.c,e.geometry);if(!a&&!within(m,c.geometry))continue;hit=true;
+    const t=e.tags;if(t.building!='yes')c.tags.building=t.building;for(const k of['name','brand','amenity','building:colour','roof:colour'])if(t[k]&&!c.tags[k])c.tags[k]=t[k]}
+  return!hit});
+ for(const c of city)delete c.c;return rest.concat(city)}
 const lands=new Map();
 function countryOf(lat,lon){const k=lat.toFixed(2)+','+lon.toFixed(2);if(!lands.has(k))lands.set(k,net_(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&lat=${lat}&lon=${lon}`,{signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(j=>{const a=j.address||{},v=Object.values(a);
  return[(a.country_code||'').toUpperCase(),v.includes('CN-HK')&&'HK',v.includes('CN-MO')&&'MO'].filter(Boolean)}).catch(()=>{lands.delete(k);return[]}));return lands.get(k)}
@@ -306,8 +336,9 @@ function countryOf(lat,lon){const k=lat.toFixed(2)+','+lon.toFixed(2);if(!lands.
 function covered(e,list){const g=e.geometry,mid=p=>[p.reduce((s,q)=>s+q.lon,0)/p.length,p.reduce((s,q)=>s+q.lat,0)/p.length],within=([x,y],p)=>{let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a.lat>y!=b.lat>y&&x<(b.lon-a.lon)*(y-a.lat)/(b.lat-a.lat)+a.lon)k=!k}return k},c=mid(g);
  return list.some(h=>{if(!h.geometry)return false;const m=mid(h.geometry);return Math.abs(m[0]-c[0])<.004&&Math.abs(m[1]-c[1])<.004&&(within(c,h.geometry)||within(m,g))})}
 window.fetch=async(u,o)=>{if(!SERVERS.includes(u))return net_(u,o);
- const m=decodeURIComponent(o.body.slice(5)).match(/around:([\d.]+),(-?[\d.]+),(-?[\d.]+)/),[tiled,real,codes]=await Promise.all([roadData(+m[2],+m[3],+m[1]),(origin?osmBuildings(+m[2],+m[3],+m[1]):Promise.race([osmBuildings(+m[2],+m[3],+m[1]),new Promise(r=>setTimeout(r,2500,null))])),countryOf(+m[2],+m[3])]),houses=(real||[]).filter(e=>e.tags&&e.tags.building),extra=(real||[]).filter(e=>e.tags&&(!e.tags.building||e.tags.amenity=='fuel')).map(e=>{const t=e.tags;return t.junction&&e.type=='way'?{type:'ring',id:e.id,tags:{},geometry:e.geometry}:t.barrier&&e.type=='way'?{type:'barrier',id:e.id,tags:{barrier:t.barrier},geometry:e.geometry}:t.highway=='mini_roundabout'?e:{type:'extra',id:e.id,tags:{},x:t,lat:e.lat!=null?e.lat:e.bounds&&(e.bounds.minlat+e.bounds.maxlat)/2,lon:e.lon!=null?e.lon:e.bounds&&(e.bounds.minlon+e.bounds.maxlon)/2,geometry:e.geometry,box:e.bounds}}),elements=(houses.length?tiled.filter(e=>!e.tags.building||!covered(e,houses)).concat(houses):tiled).concat(extra);
- await ready_;return new Response(JSON.stringify({elements:elements.concat(codes.map((c,i)=>({type:'area',id:-1-i,tags:{'ISO3166-1':c}})))}))};
+ const m=decodeURIComponent(o.body.slice(5)).match(/around:([\d.]+),(-?[\d.]+),(-?[\d.]+)/),[tiled,real,codes,city]=await Promise.all([roadData(+m[2],+m[3],+m[1]),(origin?osmBuildings(+m[2],+m[3],+m[1]):Promise.race([osmBuildings(+m[2],+m[3],+m[1]),new Promise(r=>setTimeout(r,2500,null))])),countryOf(+m[2],+m[3]),cityBuildings(+m[2],+m[3],+m[1]).catch(()=>[])]),houses=(real||[]).filter(e=>e.tags&&e.tags.building),extra=(real||[]).filter(e=>e.tags&&(!e.tags.building||e.tags.amenity=='fuel')).map(e=>{const t=e.tags;return t.junction&&e.type=='way'?{type:'ring',id:e.id,tags:{},geometry:e.geometry}:t.barrier&&e.type=='way'?{type:'barrier',id:e.id,tags:{barrier:t.barrier},geometry:e.geometry}:t.highway=='mini_roundabout'?e:{type:'extra',id:e.id,tags:{},x:t,lat:e.lat!=null?e.lat:e.bounds&&(e.bounds.minlat+e.bounds.maxlat)/2,lon:e.lon!=null?e.lon:e.bounds&&(e.bounds.minlon+e.bounds.maxlon)/2,geometry:e.geometry,box:e.bounds}}),elements=(houses.length?tiled.filter(e=>!e.tags.building||!covered(e,houses)).concat(houses):tiled).concat(extra);
+ const all=withCity(elements,city);
+ await ready_;return new Response(JSON.stringify({elements:all.concat(codes.map((c,i)=>({type:'area',id:-1-i,tags:{'ISO3166-1':c}})))}))};
 let grow=false;
 const $=i=>document.getElementById(i),R=new THREE.WebGLRenderer({antialias:true});
 R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
@@ -3326,7 +3357,7 @@ let last=performance.now(),t=0;
  function reset(){clear();at=world;layer=new THREE.Group();scene.add(layer);worst=0;
   const R=(raw&&raw.r||180)-70;for(let x=-R;x<=R;x+=C/2)for(let z=-R;z<=R;z+=C/2)if(Math.hypot(x,z)<R)done.add(key(x,z))}
  async function fetchAhead(x,z){fetching=true;const mine=at,[olat,olon]=origin,kx=111320*Math.cos(olat*Math.PI/180),R=350;
-  try{const d=await roadData(olat+z/110540,olon-x/kx,R),tiles=await tilesAround(olat+z/110540,olon-x/kx,R),widths=await widthsNear(olat+z/110540,olon-x/kx);if(world!==mine||!window.wdSmooth)return;
+  try{let d=await roadData(olat+z/110540,olon-x/kx,R);d=withCity(d,await cityBuildings(olat+z/110540,olon-x/kx,R).catch(()=>[]));const tiles=await tilesAround(olat+z/110540,olon-x/kx,R),widths=await widthsNear(olat+z/110540,olon-x/kx);if(world!==mine||!window.wdSmooth)return;
    const P=g=>({x:-(g.lon-olon)*kx,z:(g.lat-olat)*110540}),found=new Map();
    const cell=(px,pz)=>{const k=key(px,pz),[cx,cz]=mid(k);if(done.has(k)||Math.hypot(cx-x,cz-z)>R-70)return null;
     if(!found.has(k))found.set(k,{k,roads:[],blds:[],rails:[]});return found.get(k)};
