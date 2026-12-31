@@ -1,0 +1,11 @@
+{
+ "dataset": "City of Toronto - 3D Massing",
+ "file": "3DMassingShapefile_2026_WGS84.zip",
+ "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/387b2e3b-2a76-4199-8b3b-0b7d22e2ec10/resource/41b2075d-1aad-4b17-9f61-7bf2de404cd8/download/3dmassingshapefile_2026_wgs84.zip",
+ "sha256": "051d6131b9714df59742e440cee628cbc81f4f71140a14bed156b7c910d3467b",
+ "licence": "Open Government Licence - Toronto",
+ "licence_url": "https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/",
+ "retrieved": "2026-12-31",
+ "buildings": 757820,
+ "changes": "Converted to building outlines and heights, simplified and split into map tiles."
+}
