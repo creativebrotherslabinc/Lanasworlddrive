@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v107';
+<script>const GAME_VERSION='v108';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-94')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-94','1')}}catch{}
  // change the version here only
@@ -206,9 +206,10 @@ function makeBuildings(warm){
    if(k=='shop'&&L>=3){const colr=['#b5382e','#2f5d50','#27466b','#c98a1e'][id%4],A=at_(e,.2,0),B=at_(e,L-.2,0),C=at_(e,L-.2,1.1),D=at_(e,.2,1.1);
     flat_(colr,A,B,C,D,3.05,2.6);quad('plain',colr,D,C,2.38,2.6,0,1,0,1);
     for(let f=3.4;f+2<wall;f+=3.2)for(let s=1.6;s<L-1;s+=2.4){pane(e,s-.55,s+.55,f+.7,f+2.2,.07);slab(e,s-.65,s+.65,f+.58,f+.7,.16,'#eee8da')}}}
-  if(door&&k=='house'&&door.L>=2){const e=door,s=e.L>4?e.L*.22:e.L/2,a=Math.max(0,s-1.1),z=Math.min(e.L,s+1.1);
+  const clearOfRoad=()=>{const e=door,s=e.L>4?e.L*.22:e.L/2;return[-1.1,0,1.1].every(o=>{const n=nearest(at_(e,Math.max(0,Math.min(e.L,s+o)),1.8));return!n.r||n.d>n.r.w/2+.3})};
+  if(door&&k=='house'&&door.L>=2&&clearOfRoad()){const e=door,s=e.L>4?e.L*.22:e.L/2,a=Math.max(0,s-1.1),z=Math.min(e.L,s+1.1);
    slab(e,a,z,0,.22,1.3,'#a9a296');slab(e,a+.3,z-.3,0,.11,1.65,'#a9a296');
-   if(wall>2.7){flat_(roofHex,at_(e,a,0),at_(e,z,0),at_(e,z,1.45),at_(e,a,1.45),2.95,2.55);slab(e,a+.06,a+.18,.22,2.6,1.3,trim_);slab(e,z-.18,z-.06,.22,2.6,1.3,trim_)}
+   if(wall>2.7){flat_(roofHex,at_(e,a,0),at_(e,z,0),at_(e,z,1.45),at_(e,a,1.45),2.95,2.55);const front={a:at_(e,0,1.18),dx:e.dx,dz:e.dz};slab(front,a+.06,a+.18,.22,2.6,.12,trim_);slab(front,z-.18,z-.06,.22,2.6,.12,trim_)}
    /* clipped shrubs along the front */
    for(let q=.5;q<e.L-.4;q+=1.1)if(q<a-.3||q>z+.3){const c_=at_(e,q,.6);if(nearest(c_).d>5)slab(e,q-.4,q+.4,0,.55+(q%2)*.15,.75,(q|0)%2?'#4f7f3c':'#5e8f46')}}
   if(k=='garage'&&door){const e=door;if(nearest(at_(e,e.L/2,3)).d>4)flat_('#8e8b85',at_(e,.2,0),at_(e,e.L-.2,0),at_(e,e.L-.2,3),at_(e,.2,3),.04,.04)}
