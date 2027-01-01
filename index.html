@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v124';
+<script>const GAME_VERSION='v125';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-114')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-114','1')}}catch{}
  // change the version here only
@@ -2847,6 +2847,16 @@ function plan(d,P){
   let len=0;for(const g of group)g.pts.forEach((p,i)=>{if(i)len+=Math.hypot(p.x-g.pts[i-1].x,p.z-g.pts[i-1].z)});
   const y=Math.max(1,Math.min(3.5,len*.08));for(const g of group){g.span=true;for(const p of g.pts){h[p.id]=Math.max(h[p.id]||0,y);queue.push(p.id)}}}
  while(queue.length){const id=queue.pop();for(const[n,L]of next[id]||[]){const y=h[id]-L*SLOPE;if(y>(h[n]||0)+.05){h[n]=y;queue.push(n)}}}
+ /* headroom: where roads cross without meeting, a raised one must clear the one under it; lift the upper road and its ramps */
+ {const GAP=4.6,grid=new Map(),cells=(a,b,f)=>{for(let x=Math.floor(Math.min(a.x,b.x)/30);x<=Math.floor(Math.max(a.x,b.x)/30);x++)for(let z=Math.floor(Math.min(a.z,b.z)/30);z<=Math.floor(Math.max(a.z,b.z)/30);z++)f(x+','+z)};
+  for(const o of ways)if(!o.tunnel)o.pts.forEach((p,j)=>{if(j)cells(o.pts[j-1],p,k=>{let l=grid.get(k);if(!l)grid.set(k,l=[]);l.push([o,o.pts[j-1],p])})});
+  for(let pass=0,moved=true;moved&&pass<4;pass++){moved=false;
+   for(const w of ways)if(!w.tunnel)w.pts.forEach((b,i)=>{if(!i)return;const a=w.pts[i-1];cells(a,b,k=>{for(const[o,c,d]of grid.get(k)||[]){
+     if(o===w||o.layer>w.layer||[c.id,d.id].includes(a.id)||[c.id,d.id].includes(b.id)||!cross(a,b,c,d))continue;
+     const up=Math.max(h[a.id]||0,h[b.id]||0),under=Math.max(h[c.id]||0,h[d.id]||0);
+     if(Math.max(up,under)<.8||(o.layer==w.layer&&up<=under))continue;
+     const need=Math.min(17,under+GAP);for(const p of[a,b])if((h[p.id]||0)<need-.05){h[p.id]=need;queue.push(p.id);moved=true}}})});
+   while(queue.length){const id=queue.pop();for(const[n,L]of next[id]||[]){const y=h[id]-L*SLOPE;if(y>(h[n]||0)+.05){h[n]=y;queue.push(n)}}}}}
  const low={};for(const w of ways)if(w.tunnel&&!over.has(w))for(const p of w.pts){low[p.id]=-RISE;queue.push(p.id)}
  while(queue.length){const id=queue.pop();for(const[n,L]of next[id]||[]){const y=low[id]+L*SLOPE;if(y<(low[n]||0)-.05){low[n]=y;queue.push(n)}}}
  for(const id in low)if(!h[id])h[id]=low[id];
@@ -2867,7 +2877,9 @@ function deck(w,h){
  for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(!L)continue;
   const hd=Math.atan2(dx,dz),tilt=-Math.atan2(b.y-a.y,L),x=(a.x+b.x)/2,y=(a.y+b.y)/2,z=(a.z+b.z)/2,len=Math.hypot(L,b.y-a.y),nx=-dz/L,nz=dx/L;
   const at=(o,up,c,wd,ht,l)=>box(c,wd,ht,l,x+nx*o,y+up,z+nz*o,hd,tilt);
-  at(0,-.12,'#4a4e55',width,.4,len+.6);
+  /* same asphalt as the street: the picture is laid by map position, so it carries on across the join */
+  {const slab=at(0,-.12,'#4a4e55',width,.4,len+.6),g=slab.geometry,q=g.attributes.position,uv=g.attributes.uv,v=new THREE.Vector3();slab.updateMatrix();
+   for(let k=0;k<q.count;k++){v.fromBufferAttribute(q,k).applyMatrix4(slab.matrix);uv.setXY(k,v.x/8,v.z/8)}slab.material=own_(wdRoad.mat)}
   at(0,.09,one?'#e9ebe6':'#f2bd1d',.18,.02,one?0.01:len);
   for(const s of[-1,1]){at(s*(width/2-.25),.09,'#e9ebe6',.12,.02,len);walls.push({r,y,pts:[-.5,0,.5].map(k=>({x:x+dx*k+nx*s*(width/2+.15),z:z+dz*k+nz*s*(width/2+.15)})),build:()=>{if(w.span){at(s*(width/2+.15),.2,'#c3beb4',.3,.4,len+.4);at(s*(width/2+.15),1.05,'#8b929c',.14,.12,len+.4);const o=s*(width/2+.15);for(let u=-len/2;u<len/2;u+=2)box('#8b929c',.12,.9,.12,x+nx*o+dx/L*u,y+.6+(b.y-a.y)/L*u,z+nz*o+dz/L*u,hd)}else if(y>1)at(s*(width/2+.15),.45,'#c3beb4',.3,.9,len+.4)}})}
   if(w.tunnel||y<-.4){const top=w.tunnel?4.7:-y+.5;
