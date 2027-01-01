@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v123';
+<script>const GAME_VERSION='v124';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-114')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-114','1')}}catch{}
  // change the version here only
@@ -1126,11 +1126,21 @@ built='';rebuild(spec,$('paint').value);
 {
 /* one-time return to the starting car after the removed restyle */
 try{if(localStorage.getItem('wd-coast')){localStorage.removeItem('wd-coast');$('kind').value=0;$('paint').value='#1459d9';$('time').value=0}}catch{}
-/* crisp studio reflections: blue sky, bright horizon, dark ground */
-const sc=new THREE.Scene(),c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);
-[[0,'#5f86b8'],[.42,'#cfe0f2'],[.5,'#ffffff'],[.52,'#6d665c'],[1,'#17181a']].forEach(p=>gr.addColorStop(...p));x.fillStyle=gr;x.fillRect(0,0,512,256);x.fillStyle='#fff';for(let i=0;i<6;i++)x.fillRect(i*90+10,55,34,14);
-sc.add(new THREE.Mesh(new THREE.SphereGeometry(10,48,24),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.BackSide})));
-const env=new THREE.PMREMGenerator(R).fromScene(sc,.01).texture;
+/* reflections that follow the sky: one map for each time of day, clear or cloudy, made when first needed */
+const envCache={},pmrem=new THREE.PMREMGenerator(R);
+function skyEnv(t,dull){const k=t+(dull?'d':'c');if(envCache[k])return envCache[k];
+ const sc=new THREE.Scene(),c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);
+ const cols=(dull?[['#7d8794','#b4bcc5','#d6dbe0','#5b5a57','#17181a'],['#5c5563','#8d7f84','#b9a6a4','#4a4342','#151416'],['#080b12','#141a24','#2a3342','#121316','#050506']]
+  :[['#5f86b8','#cfe0f2','#ffffff','#6d665c','#17181a'],['#4a4f86','#e8947a','#ffd9a0','#5a4238','#181214'],['#060a1a','#1d2a4c','#56668f','#14151c','#050507']])[t];
+ [0,.42,.5,.52,1].forEach((p,i)=>gr.addColorStop(p,cols[i]));x.fillStyle=gr;x.fillRect(0,0,512,256);
+ /* soft boxes by day, street lamps at night */
+ x.fillStyle=t==2?'#ffd38a':dull?'#e4e8ec':t==1?'#ffe2b8':'#fff';for(let i=0;i<6;i++)t==2?x.fillRect(i*90+20,108,8,8):x.fillRect(i*90+10,55,34,14);
+ const map=new THREE.CanvasTexture(c),ball=new THREE.Mesh(new THREE.SphereGeometry(10,48,24),new THREE.MeshBasicMaterial({map,side:THREE.BackSide}));sc.add(ball);
+ const out=pmrem.fromScene(sc,.01).texture;map.dispose();ball.geometry.dispose();ball.material.dispose();return envCache[k]=out}
+let env=skyEnv(0,false);
+setInterval(()=>{if(typeof WX=='undefined')return;const garage=document.body.classList.contains('garage');
+ const next=garage?skyEnv(0,false):skyEnv(+WX.t,WX.w!='0');if(next===env)return;env=next;
+ for(const gp of[shell,roof])gp.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial)m.envMap=env})},500);
 const base=rebuild;
 rebuild=(v,paint)=>{const key=built;base(v,paint);if(key===built)return;
  for(const gp of[shell,roof])gp.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial){m.envMap=env;m.needsUpdate=true}});
@@ -3464,7 +3474,7 @@ let last=performance.now(),t=0;
  window.wdSetSmooth=()=>{window.wdSmooth=$('smooth').value=='1';window.wdBusy=false;at=null;if(!window.wdSmooth){clear();grow=true}};
  const roadMat=wdRoad.mat;
  const key=(x,z)=>Math.floor(x/C)+','+Math.floor(z/C),mid=k=>k.split(',').map(n=>(+n+.5)*C);
- function dropCell(k){const c=cells.get(k);layer.remove(c.g);c.g.traverse(o=>o.geometry&&o.geometry.dispose());cells.delete(k);done.delete(k);
+ function dropCell(k){const c=cells.get(k);layer.remove(c.g);c.g.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();o.geometry&&o.geometry.dispose()});cells.delete(k);done.delete(k);
   const gone=new Set([...c.roads,...c.blds]);roads=roads.filter(a=>!gone.has(a));blds=blds.filter(a=>!gone.has(a))}
  function clear(){if(layer){for(const k of[...cells.keys()])dropCell(k);scene.remove(layer)}layer=null;cells.clear();done.clear();queue=[];later=[];extras=[];window.wdBusy=false;last=null}
  function reset(){clear();at=world;layer=new THREE.Group();scene.add(layer);worst=0;
@@ -3549,11 +3559,15 @@ let last=performance.now(),t=0;
  function signpost(g,o,d,geo_,mat_){const[a,b]=o.p,L=Math.hypot(b.x-a.x,b.z-a.z),dir=o.one<0?-1:1,ux=(b.x-a.x)/L*dir,uz=(b.z-a.z)/L*dir,s=dir<0?L-d:d,
    off=(lht?-1:1)*(o.w/2+1),x=a.x+(b.x-a.x)/L*s-uz*off,z=a.z+(b.z-a.z)/L*s+ux*off;
   const hit=nearest({x,z});if(inside(x,z)||hit.r&&hit.d<hit.r.w/2+.4)return false;
-  const p=new THREE.Mesh(post,steel);p.position.set(x,1.3,z);const f=new THREE.Mesh(geo_,mat_);f.position.set(x,2.8,z);f.rotation.y=Math.atan2(-ux,-uz);g.add(p,f);return true}
+  const O=new THREE.Object3D(),add=(gm,m,y)=>{let e=batch.get(m);if(!e)batch.set(m,e={gm,list:[]});O.position.set(x,y,z);O.updateMatrix();e.list.push(O.matrix.clone())};
+  add(post,steel,1.3);O.rotation.y=Math.atan2(-ux,-uz);add(geo_,mat_,2.8);return true}
+ /* one draw for all the posts in a square, and one for each different sign face */
+ const batch=new Map();
  function posts(c,g){const named=new Set(),limited=new Set();
   for(const o of c.roads){const[a,b]=o.p,n=o.t.name,v=parseInt(o.t.maxspeed),L=Math.hypot(b.x-a.x,b.z-a.z);if(L<10||/foot|path|cycle|steps|pedestrian|service/.test(o.t.highway))continue;
    if(v&&!limited.has(n||o.id)&&signpost(g,o,L*.35,roundGeo,board('v'+v,128,128,x=>{x.fillStyle='#d0202a';x.beginPath();x.arc(64,64,63,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(64,64,49,0,7);x.fill();x.fillStyle='#111';x.font='bold 52px sans-serif';x.fillText(v,64,68,80)})))limited.add(n||o.id);
-   if(n&&!named.has(n)&&signpost(g,o,L*.65,plateGeo,board('n'+n,512,120,x=>{x.fillStyle='#0b6b45';x.fillRect(0,0,512,120);x.fillStyle='#fff';x.font='bold 52px sans-serif';x.fillText(n,256,62,490)})))named.add(n)}}
+   if(n&&!named.has(n)&&signpost(g,o,L*.65,plateGeo,board('n'+n,512,120,x=>{x.fillStyle='#0b6b45';x.fillRect(0,0,512,120);x.fillStyle='#fff';x.font='bold 52px sans-serif';x.fillText(n,256,62,490)})))named.add(n)}
+  for(const[m,{gm,list}]of batch){const o=new THREE.InstancedMesh(gm,m,list.length);list.forEach((M,i)=>o.setMatrixAt(i,M));o.frustumCulled=false;g.add(o)}batch.clear()}
  /* side rails along bridge roads, left open where another road joins */
  const railMat=new THREE.MeshLambertMaterial({color:'#c3c9d1'});
  function bridgeRails(c,g){const list=[];
@@ -3616,5 +3630,16 @@ R.render=(s,c)=>{if(s===scene&&c===C){if(n++%30==0)sort();const p=car.position;
   const x=Math.round(p.x),z=Math.round(p.z);sun.position.set(x+80,150,z+40);sun.target.position.set(x,0,z);catcher.position.set(x,.13,z);
   catcher.material.opacity=.32*Math.min(1,sun.intensity/.6)}
  draw(s,c)}}
+</script>
+<script>
+/* squash and stretch: the car body is on a spring, pulled long by speeding up and pushed short by braking or crashing */
+{let s=0,vel=0,prev=0,then=0;const draw=R.render.bind(R);
+R.render=(sc,cam)=>{if(sc===scene&&cam===C){const now=performance.now(),dt=(now-then)/1000,v=Math.abs(car_.v);then=now;
+  if(window.paused||!document.body.classList.contains('playing')||!(dt<.25)){s=vel=0;prev=v}
+  else if(dt>.001){const target=Math.max(-.14,Math.min(.09,(v-prev)/dt*.008));prev=v;
+   for(let left=dt;left>0;left-=1/120){const h=Math.min(left,1/120);vel+=((target-s)*180-vel*9)*h;s+=vel*h}
+   s=Math.max(-.18,Math.min(.14,s))}
+  for(const g of[shell,roof])g.scale.set(1-s*.4,1-s*.7,1+s)}
+ draw(sc,cam)}}
 </script>
 </body></html>
