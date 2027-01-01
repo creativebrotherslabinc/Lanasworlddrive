@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>const GAME_VERSION='v119';
+<script>const GAME_VERSION='v120';
 /* rescue: once only, forget the saved place so a place that crashes is not reloaded */
 try{if(!localStorage.getItem('wd-rescue-114')){localStorage.removeItem('wd-town');localStorage.removeItem('wd-pending');localStorage.setItem('wd-rescue-114','1')}}catch{}
  // change the version here only
@@ -407,7 +407,7 @@ const wdWater=(()=>{
  R.render=(s,cm)=>{if(s===scene&&cm===C){const el=document.getElementById('mirror');
    if(++frame%15==0)near_=waterNear();
    /* if a phone cannot do it, carry on without reflections */
-   let on=false;if(!broken&&el&&el.value=='1'&&!shared.ice.value&&(near_||frame-seenAt<3))try{on=reflect()}catch(e){broken=true;console.warn('reflection',e)}shared.mirrorOn.value=on?1:0}
+   let on=false;if(!broken&&false&&el&&el.value=='1'&&!shared.ice.value&&(near_||frame-seenAt<3))try{on=reflect()}catch(e){broken=true;console.warn('reflection',e)}shared.mirrorOn.value=on?1:0}
   draw(s,cm)};
  const tick=ms=>{requestAnimationFrame(tick);const u=shared;u.t.value=ms/1000%3600;
   if(!scene.fog)return;u.sky.value.copy(scene.fog.color);u.near.value=scene.fog.near;u.far.value=scene.fog.far;
